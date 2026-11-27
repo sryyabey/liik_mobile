@@ -7,6 +7,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'helpers/billing_api.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 final sampleAppointment = {
@@ -91,6 +92,30 @@ Finder fieldWithLabel(String label) => find.byWidgetPredicate(
 void main() {
   setUp(() =>
       SharedPreferences.setMockInitialValues({'bearer_token': 'test-token'}));
+  testWidgets('Booking quota uses ISO date accepted by the billing API',
+      (tester) async {
+    final dates = <String>[];
+    await http.runWithClient(() async {
+      await tester.pumpWidget(appointmentsApp(defaultLiikLocale, quick: true));
+      await tester.pumpAndSettle();
+      final loc = AppLocalizations.of(tester.element(find.byType(AppointmentsPage)));
+      expect(dates, contains('2026-10-20'));
+      expect(find.text(loc.premiumStatusUnknown), findsNothing);
+      expect(tester.takeException(), isNull);
+    }, () => MockClient((request) async {
+      if (request.url.path == '/api/billing/status') {
+        final date = request.url.queryParameters['date'];
+        if (date != null) {
+          dates.add(date);
+          if (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(date)) {
+            return http.Response('{"message":"Invalid date format"}', 422);
+          }
+        }
+        return billingStatusResponse();
+      }
+      return appointmentResponse(request);
+    }));
+  });
   for (final locale in liikLocales) {
     for (final scale in [1.0, 1.8]) {
       testWidgets('Appointment list, filters and form: $locale at $scale',
@@ -164,14 +189,15 @@ void main() {
           expect(tester.takeException(), isNull);
           expect(find.textContaining('SMS'), findsNothing);
         },
-            () => MockClient((request) async {
+            () => billingMockClient((request) async {
                   requested.add(request.url.toString());
                   return appointmentResponse(request);
                 }));
       });
     }
   }
-  testWidgets('Quick creation preserves long phone numbers and disables SMS',
+  for (final phone in ['', '11987654321']) {
+  testWidgets('Quick creation accepts optional phone [$phone] and disables SMS',
       (tester) async {
     Map<String, dynamic>? saved;
     await http.runWithClient(() async {
@@ -185,13 +211,13 @@ void main() {
       await tester.enterText(
           fieldWithLabel(loc.appointmentsFieldLastName), 'Morgan');
       await tester.enterText(
-          fieldWithLabel(loc.appointmentsFieldPhone), '11987654321');
+          fieldWithLabel(loc.contactsPhoneOptional), phone);
       expect(
           tester
-              .widget<TextField>(fieldWithLabel(loc.appointmentsFieldPhone))
+              .widget<TextField>(fieldWithLabel(loc.contactsPhoneOptional))
               .controller!
               .text,
-          '11987654321');
+          phone);
       final fetchSlots = find.text(loc.calendarFetchAvailableSlots);
       await tester.ensureVisible(fetchSlots);
       await tester.tap(fetchSlots);
@@ -210,12 +236,13 @@ void main() {
       await tester.tap(save);
       await tester.pumpAndSettle();
       expect(saved, isNotNull);
-      expect(saved!['phone'], '11987654321');
+      expect(saved!['phone'], phone.isEmpty ? isNull : phone);
+      expect(saved!['email'], isNull);
       expect(saved!['no_sms'], isTrue);
       expect(saved!['no_reminder'], isTrue);
       expect(tester.takeException(), isNull);
     },
-        () => MockClient((request) async {
+        () => billingMockClient((request) async {
               if (request.method == 'POST' &&
                   request.url.path.endsWith('quick_appointment')) {
                 saved = jsonDecode(request.body) as Map<String, dynamic>;
@@ -224,6 +251,7 @@ void main() {
               return appointmentResponse(request);
             }));
   });
+  }
   testWidgets('Editing an appointment sends no SMS flags', (tester) async {
     Map<String, dynamic>? updated;
     await http.runWithClient(() async {
@@ -244,7 +272,7 @@ void main() {
       expect(updated!['no_reminder'], isTrue);
       expect(tester.takeException(), isNull);
     },
-        () => MockClient((request) async {
+        () => billingMockClient((request) async {
               if (request.method == 'PUT') {
                 updated = jsonDecode(request.body) as Map<String, dynamic>;
                 return http.Response('{"data":{},"code":"UPDATED"}', 200);
@@ -288,7 +316,7 @@ void main() {
       expect(created!['no_reminder'], isTrue);
       expect(tester.takeException(), isNull);
     },
-        () => MockClient((request) async {
+        () => billingMockClient((request) async {
               if (request.method == 'POST' &&
                   request.url.path.endsWith('/validate')) {
                 validated = true;

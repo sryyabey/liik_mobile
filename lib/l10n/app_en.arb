@@ -37,7 +37,10 @@
   "customersEmail": "Email",
   "customersAddress": "Address",
   "customersNotes": "Notes",
-  "customersValidation": "Full Name and Phone are required.",
+  "contactsPhoneOptional": "Phone (optional)",
+  "contactsEmailOptional": "Email (optional)",
+  "contactsReuseSuccess": "Existing contact selected.",
+  "customersValidation": "Full Name is required.",
   "customersCreateSuccess": "Contact created.",
   "customersUpdateSuccess": "Contact updated.",
   "customersSaveFailedStatus": "Could not be saved (HTTP {status}).",
@@ -100,7 +103,7 @@
   "dashboardAppointments": "Appointments",
   "dashboardHome": "Home",
   "dashboardWeeklyCalendar": "Weekly Calendar",
-  "dashboardSmsPacks": "SMS Packs",
+  "dashboardSmsPacks": "Premium",
   "dashboardOrders": "Orders",
   "dashboardWorkingHours": "Working Hours",
   "dashboardSmsTemplates": "SMS Templates",
@@ -159,6 +162,8 @@
   "googleLoginButton": "Sign in with Google",
   "googleConnecting": "Connecting...",
   "createAccountEmail": "Create account with email",
+  "appearanceTitle": "Appearance",
+  "appointmentsListTab": "List",
   "appointmentsTitle": "Appointments",
   "appointmentsEmpty": "No appointments yet.",
   "appointmentsCountLabel": "{count} records",
@@ -196,7 +201,7 @@
   },
   "appointmentsInvalidStartTime": "Invalid start time. Format HH:MM",
   "appointmentsInvalidEndTime": "Invalid end time. Format HH:MM",
-  "appointmentsRequiredFields": "Name, lastname, country, phone, date and time are required.",
+  "appointmentsRequiredFields": "Name, lastname, date and time are required.",
   "appointmentsSelectAvailableTime": "Please select an available time.",
   "appointmentsCreateSuccess": "Appointment created.",
   "appointmentsCreateFailedStatus": "Appointment could not be created (HTTP {status}).",
@@ -518,7 +523,7 @@
   "smsPacksNote": "Note",
   "smsPacksNoteHint": "Note or special requests to add to invoice",
   "smsPacksAgreementTitle": "I have read and accept the purchase agreement.",
-  "smsPacksPaymentSecurityNote": "Payment is completed on PayTR's secure payment page. The app does not collect or store your credit card details.",
+  "smsPacksPaymentSecurityNote": "Subscriptions are purchased securely in the Liik app through the App Store or Google Play.",
   "smsPacksSummaryTitle": "Purchase Summary",
   "smsPacksSummaryPurchaseInfo": "Purchase Information",
   "smsPacksSmsLabel": "SMS",
@@ -795,7 +800,7 @@
   "profileDeleteSectionTitle": "Delete Account",
   "profileDeleteSectionSubtitle": "This action cannot be undone.",
   "profileDeleteConfirmTitle": "Delete account",
-  "profileDeleteConfirmBody": "Are you sure you want to delete your account? This action cannot be undone.",
+  "profileDeleteConfirmBody": "Your account, public profile, customers, appointments and associated data will be permanently deleted. Minimal payment metadata may be retained for a limited period. This does not cancel your App Store or Google Play subscription; cancel it separately in your store settings. This action cannot be undone.",
   "profileDeleteCancel": "Cancel",
   "profileDeleteAction": "Delete account",
   "profileDeleteProcessing": "Processing...",
@@ -999,6 +1004,8 @@
   "aiProfilePageTitle": "Page title",
   "aiProfileMetaPlaceholder": "Your meta description appears here. Describe your page for search results.",
   "aiProfileGooglePreview": "Google search preview",
+  "aiProfileIncompleteResponse": "The AI response is incomplete. Your existing content was kept. Please try again.",
+  "aiProfileSeoScore": "SEO Score:",
   "aiProfileSeoWeak": "Weak",
   "aiProfileSeoExcellent": "Excellent",
   "aiProfileThemeAutoSave": "Tap a theme to save it automatically",
@@ -1318,5 +1325,125 @@
   "appointmentShareFailed": "Could not share the appointment. Try copying the link.",
   "appointmentTimezone": "Time zone",
   "calendarSubtitle": "Plan your week, view appointment details and share bookings.",
-  "profileDesignIntro": "Make your profile yours. Manage your details, visibility and account settings."
+  "profileDesignIntro": "Make your profile yours. Manage your details, visibility and account settings.",
+  "premiumTitle": "Liik Premium",
+  "premiumIntro": "More room for your growing business. Monthly and annual plans include the same benefits.",
+  "premiumStatusUnknown": "Subscription status unavailable. Refresh to try again.",
+  "premiumCurrentPremium": "Your plan: Premium",
+  "premiumCurrentFree": "Your plan: Free",
+  "premiumAccessUntil": "Access until {date}",
+  "premiumRenewalOff": "Renewal is off. Access continues until the paid period ends.",
+  "premiumReviewStore": "Review your subscription and payment status in the store.",
+  "premiumAppointments": "Appointments",
+  "premiumCustomers": "Customers",
+  "premiumAnalytics": "Analytics",
+  "premiumThemes": "Themes",
+  "premiumDailyFive": "5 per day",
+  "premiumUnlimited": "Unlimited",
+  "premiumDays": "days",
+  "premiumFreeThemes": "Free themes",
+  "premiumAllThemes": "All themes",
+  "premiumMonthly": "Monthly",
+  "premiumAnnual": "Annual",
+  "premiumUnavailable": "Unavailable",
+  "premiumStoreNotReady": "This plan is not available for purchase right now.",
+  "premiumSubscribe": "Subscribe to Premium",
+  "premiumRenewalTerms": "Payment is charged to your store account. Your subscription renews automatically at the displayed price for the selected monthly or annual period unless cancelled. Manage or cancel renewal in your store account before the next billing date.",
+  "premiumRestore": "Restore purchases",
+  "premiumManage": "Manage subscription",
+  "premiumPrivacy": "Privacy policy",
+  "premiumTerms": "Terms of use",
+  "premiumError": "Unable to connect. Please try again.",
+  "premiumPending": "Waiting for the store to complete your payment.",
+  "premiumVerifying": "Verifying your purchase…",
+  "premiumRestoring": "Checking previous purchases…",
+  "premiumCancelled": "Purchase cancelled. Your plan has not changed.",
+  "premiumVerified": "Your purchase was verified. Premium is ready.",
+  "premiumInactive": "This purchase does not currently provide Premium access.",
+  "premiumVerificationFailed": "We could not verify your purchase yet. Return to the app or use Restore purchases to retry.",
+  "premiumAccountMismatch": "This purchase is linked to another Liik account. Sign in to the account used for the purchase.",
+  "premiumRestoreFinished": "The store check is complete. Any returned purchases are verified before your plan changes.",
+  "premiumUpgrade": "View Premium",
+  "premiumLimitReached": "Your Free limit has been reached. Existing records remain available. Upgrade to add more.",
+  "premiumLocked": "This feature is included in Premium.",
+  "premiumQuota": "{used} / {limit} {feature}",
+  "premiumQuotaDate": "Appointments on {date} ({timezone})",
+  "@premiumAccessUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@premiumQuota": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      },
+      "feature": {
+        "type": "String"
+      }
+    }
+  },
+  "@premiumQuotaDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "timezone": {
+        "type": "String"
+      }
+    }
+  },
+  "forgotPasswordTitle": "Forgot password?",
+  "forgotPasswordIntro": "Enter your account email. We will send a link to choose a new password.",
+  "forgotPasswordSend": "Send reset link",
+  "forgotPasswordSending": "Sending…",
+  "forgotPasswordSent": "If an account exists for this email, a reset link will arrive shortly. Check your spam folder too. Open the link, choose a new password, then return to Liik to sign in.",
+  "forgotPasswordBack": "Back to sign in",
+  "forgotPasswordThrottled": "Please wait a minute before trying again.",
+  "forgotPasswordError": "We could not send your request. Check your connection and try again.",
+  "contactsInternationalPhoneHint": "For a new contact, include + and the country calling code, e.g. +1 202 555 0123.",
+  "customerCsvTitle": "CSV import / export",
+  "customerCsvIntro": "Export all contacts matching your current search and letter filter, or import a client list.",
+  "customerCsvExport": "Export CSV",
+  "customerCsvTemplate": "Sample CSV",
+  "customerCsvImport": "Import CSV",
+  "customerCsvFileLimit": "UTF-8 CSV or TXT, up to 2 MB and 5,000 clients. The first row must contain column headers.",
+  "customerCsvChoose": "Choose file",
+  "customerCsvChange": "Change file",
+  "customerCsvPreview": "Preview and match columns",
+  "customerCsvProcessing": "Processing CSV…",
+  "customerCsvMapping": "Match columns",
+  "customerCsvMappingHelp": "Match each contact field to a CSV column. Fields marked * are required. Country values must be two-letter codes such as US.",
+  "customerCsvUnmapped": "Not mapped",
+  "customerCsvRequired": "Choose a column for this required field.",
+  "customerCsvDuplicate": "Use each column only once.",
+  "customerCsvSamples": "Sample values",
+  "customerCsvSafeHint": "Existing contacts, including archived contacts, stay unchanged. Duplicate names are skipped. A row error cancels the entire import.",
+  "customerCsvFailed": "CSV operation failed. Check your connection and try again.",
+  "customerCsvCountry": "Country",
+  "customerCsvImported": "{created} contacts imported; {skipped} duplicates skipped.",
+  "@customerCsvImported": {
+    "placeholders": {
+      "created": {
+        "type": "String"
+      },
+      "skipped": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumFirstYear": "First year offer",
+  "premiumAnnualRenewal": "Then {price}/year. Renews automatically unless cancelled.",
+  "@premiumAnnualRenewal": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  }
 }

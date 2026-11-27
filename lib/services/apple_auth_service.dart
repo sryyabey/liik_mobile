@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 import '../config.dart';
+import '../api_locale.dart';
 
 enum AppleAuthErrorType {
   canceled,
@@ -91,9 +92,10 @@ class AppleAuthService {
 
       final response = await _client.post(
         Uri.parse('$apiBaseUrl/api/login/apple'),
-        headers: const {
+        headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
+          'Accept-Language': apiLanguageTag,
         },
         body: jsonEncode(payload),
       );

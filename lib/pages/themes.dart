@@ -1,3 +1,4 @@
+import '../billing/plan_widgets.dart';
 import 'dart:convert';
 import 'package:liik_mobile/widgets/theme_tier_badge.dart';
 
@@ -8,8 +9,13 @@ import 'package:webview_flutter/webview_flutter.dart';
 import 'package:liik_mobile/l10n/app_localizations.dart';
 import 'package:liik_mobile/main_tabs_page.dart';
 
+import '../widgets/studio_page.dart';
+
 class ThemesPage extends StatefulWidget {
-  const ThemesPage({super.key});
+  const ThemesPage({super.key, this.sectionTabs, this.sectionActive = true});
+
+  final PreferredSizeWidget? sectionTabs;
+  final bool sectionActive;
 
   @override
   State<ThemesPage> createState() => _ThemesPageState();
@@ -29,6 +35,18 @@ class _ThemesPageState extends State<ThemesPage> {
   final _themeScroll = ScrollController();
   double get _themeCardWidth =>
       MediaQuery.textScalerOf(context).scale(15) > 21 ? 180 : 160;
+
+  @override
+  void didUpdateWidget(covariant ThemesPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.sectionActive &&
+        !oldWidget.sectionActive &&
+        _previewUrl != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && widget.sectionActive) _updatePreview();
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -307,6 +325,11 @@ class _ThemesPageState extends State<ThemesPage> {
 
   Future<void> _saveTheme() async {
     if (_saving || _selectedThemeId == _savedThemeId) return;
+    final selected =
+        _themes.where((theme) => _parseInt(theme['id']) == _selectedThemeId);
+    if (selected.isNotEmpty && isPremiumTheme(selected.first)) {
+      if (!await requirePlanFeature(context, theme: true) || !mounted) return;
+    }
     final themeId = _selectedThemeId;
     final token = await _getToken();
     if (!mounted) return;
@@ -429,22 +452,22 @@ class _ThemesPageState extends State<ThemesPage> {
     final active = id != null && id == _savedThemeId;
     final image = _imageUrl(theme);
     Widget fallback() => const ColoredBox(
-        color: Color(0xFFF1F5FA),
+        color: StudioPageStyle.soft,
         child: Center(
             child: Icon(Icons.palette_outlined,
-                color: Color(0xFF8CA1B8), size: 36)));
+                color: StudioPageStyle.secondary, size: 36)));
     return Semantics(
         selected: selected,
         button: true,
         label: _themeName(theme),
         child: Material(
-            color: Colors.white,
+            color: selected ? StudioPageStyle.mint : StudioPageStyle.surface,
             shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: StudioPageStyle.cardCorners,
                 side: BorderSide(
                     color: selected
-                        ? const Color(0xFF0866EB)
-                        : const Color(0xFFE5EAF1),
+                        ? StudioPageStyle.primary
+                        : StudioPageStyle.border,
                     width: selected ? 2 : 1)),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
@@ -481,7 +504,7 @@ class _ThemesPageState extends State<ThemesPage> {
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: const TextStyle(
-                                              color: Color(0xFF0C2032),
+                                              color: StudioPageStyle.ink,
                                               fontSize: 15,
                                               fontWeight: FontWeight.w700)),
                                       if (active) ...[
@@ -490,7 +513,7 @@ class _ThemesPageState extends State<ThemesPage> {
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: const TextStyle(
-                                                color: Color(0xFF008577),
+                                                color: StudioPageStyle.primary,
                                                 fontSize: 12,
                                                 fontWeight: FontWeight.w600))
                                       ]
@@ -501,8 +524,8 @@ class _ThemesPageState extends State<ThemesPage> {
                                         ? Icons.check_circle_rounded
                                         : Icons.circle_outlined,
                                     color: selected
-                                        ? const Color(0xFF0866EB)
-                                        : const Color(0xFFCBD5E1),
+                                        ? StudioPageStyle.primary
+                                        : StudioPageStyle.border,
                                     size: 22)
                               ])),
                     ]))));
@@ -513,11 +536,12 @@ class _ThemesPageState extends State<ThemesPage> {
           padding: const EdgeInsets.all(24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Icon(retry ? Icons.cloud_off_outlined : Icons.phone_iphone_rounded,
-                color: const Color(0xFF8CA1B8), size: 34),
+                color: StudioPageStyle.secondary, size: 34),
             const SizedBox(height: 16),
             Text(message,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Color(0xFF627183), height: 1.5)),
+                style: const TextStyle(
+                    color: StudioPageStyle.secondary, height: 1.5)),
             if (retry) ...[
               const SizedBox(height: 16),
               OutlinedButton.icon(
@@ -533,7 +557,7 @@ class _ThemesPageState extends State<ThemesPage> {
               decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(28),
-                  border: Border.all(color: const Color(0xFFE5EAF1), width: 6)),
+                  border: Border.all(color: StudioPageStyle.border, width: 6)),
               clipBehavior: Clip.antiAlias,
               child: AspectRatio(
                   aspectRatio: 9 / 19.5,
@@ -552,7 +576,7 @@ class _ThemesPageState extends State<ThemesPage> {
                               color: Colors.white,
                               child: Center(
                                   child: CircularProgressIndicator(
-                                      color: Color(0xFF0866EB))))),
+                                      color: StudioPageStyle.primary)))),
                     if (_previewError != null)
                       Positioned.fill(
                           child: ColoredBox(
@@ -567,16 +591,17 @@ class _ThemesPageState extends State<ThemesPage> {
         Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-                color: const Color(0xFFEAF1FF),
+                color: StudioPageStyle.mint,
                 borderRadius: BorderRadius.circular(20)),
             child: Icon(
                 retry ? Icons.cloud_off_outlined : Icons.palette_outlined,
-                color: const Color(0xFF0866EB),
+                color: StudioPageStyle.primary,
                 size: 34)),
         const SizedBox(height: 16),
         Text(message,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Color(0xFF627183), height: 1.5)),
+            style:
+                const TextStyle(color: StudioPageStyle.secondary, height: 1.5)),
         if (retry) ...[
           const SizedBox(height: 16),
           OutlinedButton.icon(
@@ -588,21 +613,25 @@ class _ThemesPageState extends State<ThemesPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: const Color(0xFFFAFBFD),
+        backgroundColor: StudioPageStyle.background,
         appBar: AppBar(
-            backgroundColor: const Color(0xFFFAFBFD),
-            foregroundColor: const Color(0xFF0C2032),
+            backgroundColor: StudioPageStyle.background,
+            foregroundColor: StudioPageStyle.ink,
             elevation: 0,
             scrolledUnderElevation: 0,
             leading: IconButton(
                 tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                 onPressed: _goBack,
                 icon: const Icon(Icons.arrow_back_rounded)),
-            title: Text(loc.themesTitle,
+            title: Text(
+                widget.sectionTabs == null
+                    ? loc.themesTitle
+                    : loc.appearanceTitle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style:
                     const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+            bottom: widget.sectionTabs,
             actions: [
               IconButton(
                   onPressed:
@@ -613,7 +642,7 @@ class _ThemesPageState extends State<ThemesPage> {
         body: SafeArea(
             child: RefreshIndicator(
                 onRefresh: _fetchThemesAndProfile,
-                color: const Color(0xFF0866EB),
+                color: StudioPageStyle.primary,
                 child: SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
@@ -622,15 +651,17 @@ class _ThemesPageState extends State<ThemesPage> {
                         children: [
                           Text(loc.themesTitle,
                               style: const TextStyle(
-                                  color: Color(0xFF0C2032),
-                                  fontSize: 30,
+                                  color: StudioPageStyle.ink,
+                                  fontFamily: 'Georgia',
+                                  fontFamilyFallback: StudioPageStyle.serif,
+                                  fontSize: 32,
                                   height: 1.15,
                                   fontWeight: FontWeight.w800,
                                   letterSpacing: -1)),
                           const SizedBox(height: 9),
                           Text(loc.themesSubtitle,
                               style: const TextStyle(
-                                  color: Color(0xFF627183),
+                                  color: StudioPageStyle.secondary,
                                   fontSize: 14,
                                   height: 1.5)),
                           const SizedBox(height: 24),
@@ -639,7 +670,7 @@ class _ThemesPageState extends State<ThemesPage> {
                                 padding: EdgeInsets.all(40),
                                 child: Center(
                                     child: CircularProgressIndicator(
-                                        color: Color(0xFF0866EB))))
+                                        color: StudioPageStyle.primary)))
                           else if (_errorMessage != null)
                             _stateMessage(_errorMessage!, retry: true)
                           else if (_themes.isEmpty)
@@ -669,7 +700,7 @@ class _ThemesPageState extends State<ThemesPage> {
                               Expanded(
                                   child: Text(loc.themesLivePreview,
                                       style: const TextStyle(
-                                          color: Color(0xFF0C2032),
+                                          color: StudioPageStyle.ink,
                                           fontSize: 20,
                                           fontWeight: FontWeight.w700))),
                               IconButton(
@@ -678,7 +709,7 @@ class _ThemesPageState extends State<ThemesPage> {
                                       : _updatePreview,
                                   tooltip: loc.themesRefreshPreview,
                                   icon: const Icon(Icons.refresh_rounded,
-                                      color: Color(0xFF627183)))
+                                      color: StudioPageStyle.secondary))
                             ]),
                             if (_selectedThemeName != null) ...[
                               const SizedBox(height: 4),
@@ -687,7 +718,8 @@ class _ThemesPageState extends State<ThemesPage> {
                                       ? loc.themesClassic
                                       : _selectedThemeName!,
                                   style: const TextStyle(
-                                      color: Color(0xFF627183), fontSize: 13))
+                                      color: StudioPageStyle.secondary,
+                                      fontSize: 13))
                             ],
                             const SizedBox(height: 16),
                             _buildPreview(),
@@ -702,9 +734,9 @@ class _ThemesPageState extends State<ThemesPage> {
                 child: Container(
                     padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
                     decoration: const BoxDecoration(
-                        color: Colors.white,
-                        border:
-                            Border(top: BorderSide(color: Color(0xFFE5EAF1)))),
+                        color: StudioPageStyle.surface,
+                        border: Border(
+                            top: BorderSide(color: StudioPageStyle.border))),
                     child: Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -717,8 +749,8 @@ class _ThemesPageState extends State<ThemesPage> {
                                         : loc.themesUnsaved,
                                     style: TextStyle(
                                         color: _selectedThemeId == _savedThemeId
-                                            ? const Color(0xFF008577)
-                                            : const Color(0xFF627183),
+                                            ? StudioPageStyle.primary
+                                            : StudioPageStyle.secondary,
                                         fontSize: 12,
                                         fontWeight: FontWeight.w600))),
                             IconButton(
@@ -733,7 +765,7 @@ class _ThemesPageState extends State<ThemesPage> {
                                   }
                                 },
                                 icon: const Icon(Icons.visibility_outlined,
-                                    color: Color(0xFF0866EB))),
+                                    color: StudioPageStyle.primary)),
                           ]),
                           const SizedBox(height: 10),
                           SizedBox(
@@ -763,7 +795,7 @@ class _ThemesPageState extends State<ThemesPage> {
                                           ? loc.themesApplied
                                           : loc.themesSaveButton),
                                   style: FilledButton.styleFrom(
-                                      backgroundColor: const Color(0xFF0866EB),
+                                      backgroundColor: StudioPageStyle.primary,
                                       padding: const EdgeInsets.symmetric(
                                           horizontal: 16, vertical: 15),
                                       shape: RoundedRectangleBorder(

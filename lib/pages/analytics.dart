@@ -1,3 +1,5 @@
+import '../billing/billing_service.dart';
+import '../billing/plan_widgets.dart';
 import 'dart:convert';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -6,10 +8,11 @@ import '../auth.dart';
 import '../config.dart';
 import '../main_tabs_page.dart';
 import '../l10n/app_localizations.dart';
+import '../widgets/studio_page.dart';
 
-const _blue = Color(0xFF0866EB),
-    _ink = Color(0xFF0C2032),
-    _muted = Color(0xFF627183);
+const _accent = StudioPageStyle.primary,
+    _ink = StudioPageStyle.ink,
+    _muted = StudioPageStyle.secondary;
 
 class AnalyticsPage extends StatefulWidget {
   const AnalyticsPage({super.key});
@@ -25,7 +28,26 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
   @override
   void initState() {
     super.initState();
+    BillingService.instance.addListener(_rightsChanged);
     _load();
+  }
+
+  void _rightsChanged() {
+    if (!mounted) return;
+    if (_period > 7 &&
+        BillingService.instance.status?.allowsPeriod(_period) != true) {
+      _period = 7;
+      _data = null;
+      _load();
+    } else {
+      setState(() {});
+    }
+  }
+
+  @override
+  void dispose() {
+    BillingService.instance.removeListener(_rightsChanged);
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -35,6 +57,14 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
       _failed = false;
     });
     try {
+      if (_period > 7) {
+        await BillingService.instance.refresh();
+        if (!mounted || version != _version) return;
+        if (BillingService.instance.status?.allowsPeriod(_period) != true) {
+          _period = 7;
+          _data = null;
+        }
+      }
       final response = await authGet(
           Uri.parse('$apiBaseUrl/api/analytics')
               .replace(queryParameters: {'period': '$_period', 'tab': _tab}),
@@ -83,9 +113,9 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
           margin: const EdgeInsets.only(bottom: 16),
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFFE5EAF1))),
+              color: StudioPageStyle.surface,
+              borderRadius: StudioPageStyle.cardCorners,
+              border: Border.all(color: StudioPageStyle.border)),
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(title,
@@ -105,16 +135,20 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
       Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: const Color(0xFFE5EAF1))),
+              color: StudioPageStyle.surface,
+              borderRadius: StudioPageStyle.cardCorners,
+              border: Border.all(color: StudioPageStyle.border)),
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(title, style: const TextStyle(color: _muted)),
             const SizedBox(height: 8),
             Text(number(value, percent: percent),
                 style: const TextStyle(
-                    fontSize: 27, fontWeight: FontWeight.w800, color: _ink)),
+                    fontFamily: 'Georgia',
+                    fontFamilyFallback: StudioPageStyle.serif,
+                    fontSize: 29,
+                    fontWeight: FontWeight.w700,
+                    color: StudioPageStyle.deep)),
             const SizedBox(height: 5),
             Text(
                 change == null
@@ -127,7 +161,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                     color: change == null || change == 0
                         ? _muted
                         : change > 0
-                            ? const Color(0xFF008577)
+                            ? StudioPageStyle.primary
                             : const Color(0xFFB04D35)))
           ]));
 
@@ -160,8 +194,8 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                           child: LinearProgressIndicator(
                               value:
                                   total == 0 ? 0 : (value / total).clamp(0, 1),
-                              color: _blue,
-                              backgroundColor: const Color(0xFFEDF3FE),
+                              color: _accent,
+                              backgroundColor: StudioPageStyle.soft,
                               minHeight: 5))
                     ]));
               }).toList());
@@ -184,9 +218,9 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
         [
           Wrap(spacing: 18, runSpacing: 8, children: [
             Text('● ${loc.analyticsClicks}',
-                style: const TextStyle(color: _blue)),
+                style: const TextStyle(color: _accent)),
             Text('● ${loc.analyticsUniqueClicks}',
-                style: const TextStyle(color: Color(0xFF00A895)))
+                style: const TextStyle(color: StudioPageStyle.primary))
           ]),
           const SizedBox(height: 18),
           SingleChildScrollView(
@@ -215,7 +249,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                                                   (day['clicks'] as num) /
                                                   peak,
                                               decoration: BoxDecoration(
-                                                  color: _blue,
+                                                  color: _accent,
                                                   borderRadius:
                                                       BorderRadius.circular(
                                                           4))),
@@ -228,7 +262,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                                                   peak,
                                               decoration: BoxDecoration(
                                                   color:
-                                                      const Color(0xFF00A895),
+                                                      StudioPageStyle.primary,
                                                   borderRadius:
                                                       BorderRadius.circular(4)))
                                         ])),
@@ -302,10 +336,10 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                             children: [
                               CircleAvatar(
                                   radius: 15,
-                                  backgroundColor: const Color(0xFFEDF3FE),
+                                  backgroundColor: StudioPageStyle.soft,
                                   child: Text('${entry.key + 1}',
                                       style: const TextStyle(
-                                          fontSize: 12, color: _blue))),
+                                          fontSize: 12, color: _accent))),
                               const SizedBox(width: 10),
                               Expanded(
                                   child: Column(
@@ -334,7 +368,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                               const SizedBox(width: 8),
                               Text(number(link['clicks']),
                                   style: const TextStyle(
-                                      color: _blue,
+                                      color: _accent,
                                       fontWeight: FontWeight.w800))
                             ]));
                   }).toList()),
@@ -347,7 +381,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
               metric(loc.analyticsVisitors, summary['unique_views'], null),
               const Padding(
                   padding: EdgeInsets.all(8),
-                  child: Icon(Icons.south_rounded, color: _blue)),
+                  child: Icon(Icons.south_rounded, color: _accent)),
               metric(loc.analyticsUniqueClicks, summary['unique_clicks'], null),
               const SizedBox(height: 12),
               Text(loc.analyticsRateNote, style: const TextStyle(color: _muted))
@@ -368,7 +402,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                       Expanded(child: Text(entry.$1)),
                       Text(number(entry.$2),
                           style: const TextStyle(
-                              fontWeight: FontWeight.w700, color: _blue))
+                              fontWeight: FontWeight.w700, color: _accent))
                     ]))
             ],
             hint: loc.analyticsNavigationHint)
@@ -404,7 +438,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                                   '${loc.analyticsVisitors}: ${number(item['views'])} · ${loc.analyticsUniqueClicks}: ${number(item['clicks'])}',
                                   style: const TextStyle(color: _muted)),
                               Text('CTR ${number(item['ctr'], percent: true)}',
-                                  style: const TextStyle(color: _blue))
+                                  style: const TextStyle(color: _accent))
                             ])))
                     .toList()),
         distribution(loc.analyticsHours, data['hours'] as List,
@@ -418,7 +452,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-      backgroundColor: const Color(0xFFFAFBFD),
+      backgroundColor: StudioPageStyle.background,
       appBar: AppBar(
           leading: IconButton(
               tooltip: MaterialLocalizations.of(context).backButtonTooltip,
@@ -426,8 +460,10 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
               icon: const Icon(Icons.arrow_back_rounded)),
           title: Text(loc.analyticsTitle,
               maxLines: 1, overflow: TextOverflow.ellipsis),
-          backgroundColor: const Color(0xFFFAFBFD),
+          backgroundColor: StudioPageStyle.background,
           foregroundColor: _ink,
+          elevation: 0,
+          scrolledUnderElevation: 0,
           actions: [
             IconButton(
                 onPressed: _loading ? null : _load,
@@ -437,6 +473,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
       body: SafeArea(
           child: RefreshIndicator(
               onRefresh: _load,
+              color: _accent,
               child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   children: [
@@ -453,10 +490,25 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                                 for (final days in [7, 30, 90])
                                   ChoiceChip(
                                       label: Text(loc.analyticsDays(days)),
+                                      avatar: days > 7 &&
+                                              BillingService.instance.status
+                                                      ?.allowsPeriod(days) !=
+                                                  true
+                                          ? const Icon(Icons.lock_outline,
+                                              size: 16)
+                                          : null,
                                       selected: _period == days,
-                                      selectedColor: const Color(0xFFE5EFFF),
-                                      onSelected: (_) {
+                                      selectedColor: StudioPageStyle.mint,
+                                      backgroundColor: StudioPageStyle.surface,
+                                      side: const BorderSide(
+                                          color: StudioPageStyle.border),
+                                      onSelected: (_) async {
                                         if (_period == days) {
+                                          return;
+                                        }
+                                        if (!await requirePlanFeature(context,
+                                                period: days) ||
+                                            !mounted) {
                                           return;
                                         }
                                         setState(() => _period = days);
@@ -479,7 +531,10 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                                 child: ChoiceChip(
                                     label: Text(tab.$2),
                                     selected: _tab == tab.$1,
-                                    selectedColor: const Color(0xFFE5EFFF),
+                                    selectedColor: StudioPageStyle.mint,
+                                    backgroundColor: StudioPageStyle.surface,
+                                    side: const BorderSide(
+                                        color: StudioPageStyle.border),
                                     onSelected: (_) {
                                       if (_tab == tab.$1) {
                                         return;
@@ -493,7 +548,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                       const Padding(
                           padding: EdgeInsets.all(48),
                           child: Center(
-                              child: CircularProgressIndicator(color: _blue)))
+                              child: CircularProgressIndicator(color: _accent)))
                     else if (_failed)
                       Padding(
                           padding: const EdgeInsets.all(24),

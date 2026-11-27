@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
+import 'helpers/billing_api.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Map<String, dynamic> fixture(int period, {bool empty = false}) => {
@@ -87,11 +87,15 @@ Widget app(Locale locale, {double scale = 1}) => MaterialApp(
         child: child!),
     home: const AnalyticsPage());
 Future<void> select(WidgetTester tester, String title) async {
-  tester.state<ScrollableState>(find.byType(Scrollable).first).position.jumpTo(0);
+  tester
+      .state<ScrollableState>(find.byType(Scrollable).first)
+      .position
+      .jumpTo(0);
   await tester.pumpAndSettle();
   final chip = find.widgetWithText(ChoiceChip, title);
   if (chip.evaluate().isEmpty) {
-    await tester.scrollUntilVisible(chip, 100, scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(chip, 100,
+        scrollable: find.byType(Scrollable).first);
   }
   await tester.ensureVisible(chip);
   await tester.pumpAndSettle();
@@ -129,7 +133,7 @@ void main() {
           expect(requests.last.queryParameters['period'], '90');
           expect(tester.takeException(), isNull);
         },
-            () => MockClient((request) async {
+            () => billingMockClient((request) async {
                   requests.add(request.url);
                   expect(request.headers['Authorization'], 'Bearer test-token');
                   return response(fixture(
@@ -152,7 +156,7 @@ void main() {
       expect(find.text('No activity in this period'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
-        () => MockClient((_) async {
+        () => billingMockClient((_) async {
               calls++;
               return calls == 1
                   ? http.Response('Unavailable', 503)
@@ -171,8 +175,25 @@ void main() {
       expect(find.text('No activity in this period'), findsNothing);
       expect(tester.takeException(), isNull);
     },
-        () => MockClient((r) => r.url.queryParameters['period'] == '7'
+        () => billingMockClient((r) => r.url.queryParameters['period'] == '7'
             ? old.future
             : Future.value(response(fixture(30)))));
+  });
+  testWidgets('Free analytics offers Premium without requesting 30/90 day data',
+      (tester) async {
+    final periods = <String?>[];
+    await http.runWithClient(() async {
+      await tester.pumpWidget(app(const Locale('en', 'US')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ChoiceChip, '30 days'));
+      await tester.pumpAndSettle();
+      expect(find.text('This feature is included in Premium.'), findsOneWidget);
+      expect(periods, ['7']);
+      expect(tester.takeException(), isNull);
+    },
+        () => billingMockClient((request) async {
+              periods.add(request.url.queryParameters['period']);
+              return response(fixture(7));
+            }, premium: false));
   });
 }

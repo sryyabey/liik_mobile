@@ -129,7 +129,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get customersNotes => 'Notes';
 
   @override
-  String get customersValidation => 'Full Name and Phone are required.';
+  String get contactsPhoneOptional => 'Phone (optional)';
+
+  @override
+  String get contactsEmailOptional => 'Email (optional)';
+
+  @override
+  String get contactsReuseSuccess => 'Existing contact selected.';
+
+  @override
+  String get customersValidation => 'Full Name is required.';
 
   @override
   String get customersCreateSuccess => 'Contact created.';
@@ -324,7 +333,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardWeeklyCalendar => 'Weekly Calendar';
 
   @override
-  String get dashboardSmsPacks => 'SMS Packs';
+  String get dashboardSmsPacks => 'Premium';
 
   @override
   String get dashboardOrders => 'Orders';
@@ -515,6 +524,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createAccountEmail => 'Create account with email';
 
   @override
+  String get appearanceTitle => 'Appearance';
+
+  @override
+  String get appointmentsListTab => 'List';
+
+  @override
   String get appointmentsTitle => 'Appointments';
 
   @override
@@ -565,7 +580,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appointmentsRequiredFields =>
-      'Name, lastname, country, phone, date and time are required.';
+      'Name, lastname, date and time are required.';
 
   @override
   String get appointmentsSelectAvailableTime =>
@@ -1491,7 +1506,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get smsPacksPaymentSecurityNote =>
-      'Payment is completed on PayTR\'s secure payment page. The app does not collect or store your credit card details.';
+      'Subscriptions are purchased securely in the Liik app through the App Store or Google Play.';
 
   @override
   String get smsPacksSummaryTitle => 'Purchase Summary';
@@ -2240,7 +2255,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileDeleteConfirmBody =>
-      'Are you sure you want to delete your account? This action cannot be undone.';
+      'Your account, public profile, customers, appointments and associated data will be permanently deleted. Minimal payment metadata may be retained for a limited period. This does not cancel your App Store or Google Play subscription; cancel it separately in your store settings. This action cannot be undone.';
 
   @override
   String get profileDeleteCancel => 'Cancel';
@@ -2761,6 +2776,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiProfileGooglePreview => 'Google search preview';
+
+  @override
+  String get aiProfileIncompleteResponse =>
+      'The AI response is incomplete. Your existing content was kept. Please try again.';
+
+  @override
+  String get aiProfileSeoScore => 'SEO Score:';
 
   @override
   String get aiProfileSeoWeak => 'Weak';
@@ -3406,6 +3428,258 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get profileDesignIntro =>
       'Make your profile yours. Manage your details, visibility and account settings.';
+
+  @override
+  String get premiumTitle => 'Liik Premium';
+
+  @override
+  String get premiumIntro =>
+      'More room for your growing business. Monthly and annual plans include the same benefits.';
+
+  @override
+  String get premiumStatusUnknown =>
+      'Subscription status unavailable. Refresh to try again.';
+
+  @override
+  String get premiumCurrentPremium => 'Your plan: Premium';
+
+  @override
+  String get premiumCurrentFree => 'Your plan: Free';
+
+  @override
+  String premiumAccessUntil(String date) {
+    return 'Access until $date';
+  }
+
+  @override
+  String get premiumRenewalOff =>
+      'Renewal is off. Access continues until the paid period ends.';
+
+  @override
+  String get premiumReviewStore =>
+      'Review your subscription and payment status in the store.';
+
+  @override
+  String get premiumAppointments => 'Appointments';
+
+  @override
+  String get premiumCustomers => 'Customers';
+
+  @override
+  String get premiumAnalytics => 'Analytics';
+
+  @override
+  String get premiumThemes => 'Themes';
+
+  @override
+  String get premiumDailyFive => '5 per day';
+
+  @override
+  String get premiumUnlimited => 'Unlimited';
+
+  @override
+  String get premiumDays => 'days';
+
+  @override
+  String get premiumFreeThemes => 'Free themes';
+
+  @override
+  String get premiumAllThemes => 'All themes';
+
+  @override
+  String get premiumMonthly => 'Monthly';
+
+  @override
+  String get premiumAnnual => 'Annual';
+
+  @override
+  String get premiumUnavailable => 'Unavailable';
+
+  @override
+  String get premiumStoreNotReady =>
+      'This plan is not available for purchase right now.';
+
+  @override
+  String get premiumSubscribe => 'Subscribe to Premium';
+
+  @override
+  String get premiumRenewalTerms =>
+      'Payment is charged to your store account. Your subscription renews automatically at the displayed price for the selected monthly or annual period unless cancelled. Manage or cancel renewal in your store account before the next billing date.';
+
+  @override
+  String get premiumRestore => 'Restore purchases';
+
+  @override
+  String get premiumManage => 'Manage subscription';
+
+  @override
+  String get premiumPrivacy => 'Privacy policy';
+
+  @override
+  String get premiumTerms => 'Terms of use';
+
+  @override
+  String get premiumError => 'Unable to connect. Please try again.';
+
+  @override
+  String get premiumPending =>
+      'Waiting for the store to complete your payment.';
+
+  @override
+  String get premiumVerifying => 'Verifying your purchase…';
+
+  @override
+  String get premiumRestoring => 'Checking previous purchases…';
+
+  @override
+  String get premiumCancelled =>
+      'Purchase cancelled. Your plan has not changed.';
+
+  @override
+  String get premiumVerified => 'Your purchase was verified. Premium is ready.';
+
+  @override
+  String get premiumInactive =>
+      'This purchase does not currently provide Premium access.';
+
+  @override
+  String get premiumVerificationFailed =>
+      'We could not verify your purchase yet. Return to the app or use Restore purchases to retry.';
+
+  @override
+  String get premiumAccountMismatch =>
+      'This purchase is linked to another Liik account. Sign in to the account used for the purchase.';
+
+  @override
+  String get premiumRestoreFinished =>
+      'The store check is complete. Any returned purchases are verified before your plan changes.';
+
+  @override
+  String get premiumUpgrade => 'View Premium';
+
+  @override
+  String get premiumLimitReached =>
+      'Your Free limit has been reached. Existing records remain available. Upgrade to add more.';
+
+  @override
+  String get premiumLocked => 'This feature is included in Premium.';
+
+  @override
+  String premiumQuota(String used, String limit, String feature) {
+    return '$used / $limit $feature';
+  }
+
+  @override
+  String premiumQuotaDate(String date, String timezone) {
+    return 'Appointments on $date ($timezone)';
+  }
+
+  @override
+  String get forgotPasswordTitle => 'Forgot password?';
+
+  @override
+  String get forgotPasswordIntro =>
+      'Enter your account email. We will send a link to choose a new password.';
+
+  @override
+  String get forgotPasswordSend => 'Send reset link';
+
+  @override
+  String get forgotPasswordSending => 'Sending…';
+
+  @override
+  String get forgotPasswordSent =>
+      'If an account exists for this email, a reset link will arrive shortly. Check your spam folder too. Open the link, choose a new password, then return to Liik to sign in.';
+
+  @override
+  String get forgotPasswordBack => 'Back to sign in';
+
+  @override
+  String get forgotPasswordThrottled =>
+      'Please wait a minute before trying again.';
+
+  @override
+  String get forgotPasswordError =>
+      'We could not send your request. Check your connection and try again.';
+
+  @override
+  String get contactsInternationalPhoneHint =>
+      'For a new contact, include + and the country calling code, e.g. +1 202 555 0123.';
+
+  @override
+  String get customerCsvTitle => 'CSV import / export';
+
+  @override
+  String get customerCsvIntro =>
+      'Export all contacts matching your current search and letter filter, or import a client list.';
+
+  @override
+  String get customerCsvExport => 'Export CSV';
+
+  @override
+  String get customerCsvTemplate => 'Sample CSV';
+
+  @override
+  String get customerCsvImport => 'Import CSV';
+
+  @override
+  String get customerCsvFileLimit =>
+      'UTF-8 CSV or TXT, up to 2 MB and 5,000 clients. The first row must contain column headers.';
+
+  @override
+  String get customerCsvChoose => 'Choose file';
+
+  @override
+  String get customerCsvChange => 'Change file';
+
+  @override
+  String get customerCsvPreview => 'Preview and match columns';
+
+  @override
+  String get customerCsvProcessing => 'Processing CSV…';
+
+  @override
+  String get customerCsvMapping => 'Match columns';
+
+  @override
+  String get customerCsvMappingHelp =>
+      'Match each contact field to a CSV column. Fields marked * are required. Country values must be two-letter codes such as US.';
+
+  @override
+  String get customerCsvUnmapped => 'Not mapped';
+
+  @override
+  String get customerCsvRequired => 'Choose a column for this required field.';
+
+  @override
+  String get customerCsvDuplicate => 'Use each column only once.';
+
+  @override
+  String get customerCsvSamples => 'Sample values';
+
+  @override
+  String get customerCsvSafeHint =>
+      'Existing contacts, including archived contacts, stay unchanged. Duplicate names are skipped. A row error cancels the entire import.';
+
+  @override
+  String get customerCsvFailed =>
+      'CSV operation failed. Check your connection and try again.';
+
+  @override
+  String get customerCsvCountry => 'Country';
+
+  @override
+  String customerCsvImported(String created, String skipped) {
+    return '$created contacts imported; $skipped duplicates skipped.';
+  }
+
+  @override
+  String get premiumFirstYear => 'First year offer';
+
+  @override
+  String premiumAnnualRenewal(String price) {
+    return 'Then $price/year. Renews automatically unless cancelled.';
+  }
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).

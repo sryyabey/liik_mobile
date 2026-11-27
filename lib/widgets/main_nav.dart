@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../dashboard_page.dart';
-import '../pages/appointments.dart';
-import '../pages/calendar.dart';
-import '../pages/customers.dart';
+import '../main_tabs_page.dart';
+import 'studio_page.dart';
 import 'package:liik_mobile/l10n/app_localizations.dart';
 
 class MainNavBar extends StatelessWidget {
@@ -25,68 +23,64 @@ class MainNavBar extends StatelessWidget {
       onIndexSelected!(index);
       return;
     }
-    Widget page;
-    switch (index) {
-      case 0:
-        page = const DashboardPage();
-        break;
-      case 1:
-        page = const AppointmentsPage();
-        break;
-      case 2:
-        page = const CalendarPage();
-        break;
-      case 3:
-      default:
-        page = const CustomersPage();
-        break;
-    }
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (_) => page),
+      MaterialPageRoute(builder: (_) => MainTabsPage(initialIndex: index)),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
-    return NavigationBarTheme(
-      data: NavigationBarThemeData(
-        backgroundColor: Colors.white,
-        indicatorColor: const Color(0xFFEAF1FF),
-        labelTextStyle: const WidgetStatePropertyAll(TextStyle(
-            color: Color(0xFF0C2032),
-            fontSize: 11,
-            fontWeight: FontWeight.w600)),
-        iconTheme: WidgetStateProperty.resolveWith((states) => IconThemeData(
-            color: states.contains(WidgetState.selected)
-                ? const Color(0xFF0866EB)
-                : const Color(0xFF7A8798),
-            size: 23)),
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: StudioPageStyle.border)),
       ),
-      child: NavigationBar(
-        elevation: 0,
-        selectedIndex: currentIndex,
-        onDestinationSelected: (index) => _onTap(context, index),
-        labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
-        destinations: [
-          NavigationDestination(
-              icon: const Icon(Icons.home_outlined),
-              selectedIcon: const Icon(Icons.home_rounded),
-              label: loc.dashboardHome),
-          NavigationDestination(
-              icon: const Icon(Icons.event_note_outlined),
-              selectedIcon: const Icon(Icons.event_note_rounded),
-              label: loc.appointmentsTitle),
-          NavigationDestination(
-              icon: const Icon(Icons.calendar_today_outlined),
-              selectedIcon: const Icon(Icons.calendar_month_rounded),
-              label: loc.dashboardCalendar),
-          NavigationDestination(
-              icon: const Icon(Icons.people_outline_rounded),
-              selectedIcon: const Icon(Icons.people_rounded),
-              label: loc.customersTitle),
-        ],
+      child: Padding(
+        padding: const EdgeInsets.only(top: 1),
+        child: NavigationBarTheme(
+          data: NavigationBarThemeData(
+            backgroundColor: StudioPageStyle.surface,
+            indicatorColor: StudioPageStyle.mint,
+            indicatorShape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+            labelTextStyle: WidgetStateProperty.resolveWith((states) =>
+                TextStyle(
+                    color: states.contains(WidgetState.selected)
+                        ? StudioPageStyle.deep
+                        : StudioPageStyle.secondary,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600)),
+            iconTheme: WidgetStateProperty.resolveWith((states) =>
+                IconThemeData(
+                    color: states.contains(WidgetState.selected)
+                        ? StudioPageStyle.deep
+                        : StudioPageStyle.secondary,
+                    size: 23)),
+          ),
+          child: NavigationBar(
+            elevation: 0,
+            selectedIndex: currentIndex,
+            onDestinationSelected: (index) => _onTap(context, index),
+            labelBehavior: MediaQuery.textScalerOf(context).scale(10) > 13
+                ? NavigationDestinationLabelBehavior.onlyShowSelected
+                : NavigationDestinationLabelBehavior.alwaysShow,
+            destinations: [
+              NavigationDestination(
+                  icon: const Icon(Icons.home_outlined),
+                  selectedIcon: const Icon(Icons.home_rounded),
+                  label: loc.dashboardHome),
+              NavigationDestination(
+                  icon: const Icon(Icons.event_note_outlined),
+                  selectedIcon: const Icon(Icons.event_note_rounded),
+                  label: loc.appointmentsTitle),
+              NavigationDestination(
+                  icon: const Icon(Icons.people_outline_rounded),
+                  selectedIcon: const Icon(Icons.people_rounded),
+                  label: loc.customersTitle),
+            ],
+          ),
+        ),
       ),
     );
   }

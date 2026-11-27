@@ -128,7 +128,16 @@ class AppLocalizationsId extends AppLocalizations {
   String get customersNotes => 'Catatan';
 
   @override
-  String get customersValidation => 'Nama lengkap dan telepon wajib diisi.';
+  String get contactsPhoneOptional => 'Telepon (opsional)';
+
+  @override
+  String get contactsEmailOptional => 'Email (opsional)';
+
+  @override
+  String get contactsReuseSuccess => 'Kontak yang sudah ada dipilih.';
+
+  @override
+  String get customersValidation => 'Nama lengkap wajib diisi.';
 
   @override
   String get customersCreateSuccess => 'Kontak berhasil dibuat.';
@@ -325,7 +334,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get dashboardWeeklyCalendar => 'Kalender mingguan';
 
   @override
-  String get dashboardSmsPacks => 'Paket SMS';
+  String get dashboardSmsPacks => 'Premium';
 
   @override
   String get dashboardOrders => 'Pesanan';
@@ -516,6 +525,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get createAccountEmail => 'Buat akun dengan email';
 
   @override
+  String get appearanceTitle => 'Tampilan';
+
+  @override
+  String get appointmentsListTab => 'Daftar';
+
+  @override
   String get appointmentsTitle => 'Janji temu';
 
   @override
@@ -568,7 +583,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get appointmentsRequiredFields =>
-      'Nama depan, nama belakang, negara, telepon, tanggal, dan waktu wajib diisi.';
+      'Nama depan, nama belakang, tanggal, dan waktu wajib diisi.';
 
   @override
   String get appointmentsSelectAvailableTime => 'Pilih waktu yang tersedia.';
@@ -1497,7 +1512,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get smsPacksPaymentSecurityNote =>
-      'Pembayaran diselesaikan di halaman pembayaran aman PayTR. Aplikasi tidak mengumpulkan atau menyimpan detail kartu Anda.';
+      'Langganan dibeli dengan aman di aplikasi Liik melalui App Store atau Google Play.';
 
   @override
   String get smsPacksSummaryTitle => 'Ringkasan pembelian';
@@ -2250,7 +2265,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get profileDeleteConfirmBody =>
-      'Yakin ingin menghapus akun Anda? Tindakan ini tidak dapat dibatalkan.';
+      'Akun, profil publik, pelanggan, janji temu, dan data terkait akan dihapus permanen. Metadata pembayaran minimum dapat disimpan untuk waktu terbatas. Ini tidak membatalkan langganan App Store atau Google Play; batalkan secara terpisah di pengaturan toko. Tindakan ini tidak dapat dibatalkan.';
 
   @override
   String get profileDeleteCancel => 'Batal';
@@ -2774,6 +2789,13 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get aiProfileGooglePreview => 'Pratinjau pencarian Google';
+
+  @override
+  String get aiProfileIncompleteResponse =>
+      'Respons AI tidak lengkap. Konten Anda tetap tersimpan di editor. Silakan coba lagi.';
+
+  @override
+  String get aiProfileSeoScore => 'Skor SEO:';
 
   @override
   String get aiProfileSeoWeak => 'Lemah';
@@ -3418,6 +3440,258 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get profileDesignIntro =>
       'Sesuaikan profil Anda. Kelola detail, visibilitas, dan pengaturan akun.';
+
+  @override
+  String get premiumTitle => 'Liik Premium';
+
+  @override
+  String get premiumIntro =>
+      'Lebih banyak ruang untuk bisnis Anda berkembang. Paket bulanan dan tahunan memiliki manfaat yang sama.';
+
+  @override
+  String get premiumStatusUnknown =>
+      'Status langganan tidak tersedia. Muat ulang untuk mencoba lagi.';
+
+  @override
+  String get premiumCurrentPremium => 'Paket Anda: Premium';
+
+  @override
+  String get premiumCurrentFree => 'Paket Anda: Free';
+
+  @override
+  String premiumAccessUntil(String date) {
+    return 'Akses hingga $date';
+  }
+
+  @override
+  String get premiumRenewalOff =>
+      'Perpanjangan dinonaktifkan. Akses tetap tersedia hingga periode berbayar berakhir.';
+
+  @override
+  String get premiumReviewStore =>
+      'Periksa status langganan dan pembayaran di toko.';
+
+  @override
+  String get premiumAppointments => 'Janji temu';
+
+  @override
+  String get premiumCustomers => 'Pelanggan';
+
+  @override
+  String get premiumAnalytics => 'Analitik';
+
+  @override
+  String get premiumThemes => 'Tema';
+
+  @override
+  String get premiumDailyFive => '5 per hari';
+
+  @override
+  String get premiumUnlimited => 'Tanpa batas';
+
+  @override
+  String get premiumDays => 'hari';
+
+  @override
+  String get premiumFreeThemes => 'Tema gratis';
+
+  @override
+  String get premiumAllThemes => 'Semua tema';
+
+  @override
+  String get premiumMonthly => 'Bulanan';
+
+  @override
+  String get premiumAnnual => 'Tahunan';
+
+  @override
+  String get premiumUnavailable => 'Tidak tersedia';
+
+  @override
+  String get premiumStoreNotReady =>
+      'Paket ini belum tersedia untuk dibeli saat ini.';
+
+  @override
+  String get premiumSubscribe => 'Berlangganan Premium';
+
+  @override
+  String get premiumRenewalTerms =>
+      'Pembayaran ditagihkan ke akun toko Anda. Langganan diperpanjang otomatis dengan harga yang ditampilkan untuk periode bulanan atau tahunan yang dipilih kecuali dibatalkan. Kelola atau batalkan perpanjangan di akun toko sebelum tanggal penagihan berikutnya.';
+
+  @override
+  String get premiumRestore => 'Pulihkan pembelian';
+
+  @override
+  String get premiumManage => 'Kelola langganan';
+
+  @override
+  String get premiumPrivacy => 'Kebijakan privasi';
+
+  @override
+  String get premiumTerms => 'Ketentuan penggunaan';
+
+  @override
+  String get premiumError => 'Tidak dapat terhubung. Silakan coba lagi.';
+
+  @override
+  String get premiumPending => 'Menunggu toko menyelesaikan pembayaran Anda.';
+
+  @override
+  String get premiumVerifying => 'Memverifikasi pembelian Anda…';
+
+  @override
+  String get premiumRestoring => 'Memeriksa pembelian sebelumnya…';
+
+  @override
+  String get premiumCancelled =>
+      'Pembelian dibatalkan. Paket Anda tidak berubah.';
+
+  @override
+  String get premiumVerified =>
+      'Pembelian terverifikasi. Premium siap digunakan.';
+
+  @override
+  String get premiumInactive =>
+      'Pembelian ini saat ini tidak memberikan akses Premium.';
+
+  @override
+  String get premiumVerificationFailed =>
+      'Pembelian belum dapat diverifikasi. Kembali ke aplikasi atau gunakan Pulihkan pembelian untuk mencoba lagi.';
+
+  @override
+  String get premiumAccountMismatch =>
+      'Pembelian ini terhubung ke akun Liik lain. Masuk ke akun yang digunakan untuk membeli.';
+
+  @override
+  String get premiumRestoreFinished =>
+      'Pemeriksaan toko selesai. Pembelian yang ditemukan diverifikasi sebelum paket Anda berubah.';
+
+  @override
+  String get premiumUpgrade => 'Lihat Premium';
+
+  @override
+  String get premiumLimitReached =>
+      'Batas Free Anda telah tercapai. Data yang ada tetap tersedia. Tingkatkan paket untuk menambah lebih banyak.';
+
+  @override
+  String get premiumLocked => 'Fitur ini termasuk dalam Premium.';
+
+  @override
+  String premiumQuota(String used, String limit, String feature) {
+    return '$used / $limit $feature';
+  }
+
+  @override
+  String premiumQuotaDate(String date, String timezone) {
+    return 'Janji temu pada $date ($timezone)';
+  }
+
+  @override
+  String get forgotPasswordTitle => 'Lupa kata sandi?';
+
+  @override
+  String get forgotPasswordIntro =>
+      'Masukkan email akun Anda. Kami akan mengirim tautan untuk memilih kata sandi baru.';
+
+  @override
+  String get forgotPasswordSend => 'Kirim tautan reset';
+
+  @override
+  String get forgotPasswordSending => 'Mengirim…';
+
+  @override
+  String get forgotPasswordSent =>
+      'Jika ada akun dengan email ini, tautan reset akan segera dikirim. Periksa juga folder spam. Buka tautan, pilih kata sandi baru, lalu kembali ke Liik untuk masuk.';
+
+  @override
+  String get forgotPasswordBack => 'Kembali untuk masuk';
+
+  @override
+  String get forgotPasswordThrottled =>
+      'Tunggu satu menit sebelum mencoba lagi.';
+
+  @override
+  String get forgotPasswordError =>
+      'Permintaan tidak dapat dikirim. Periksa koneksi Anda dan coba lagi.';
+
+  @override
+  String get contactsInternationalPhoneHint =>
+      'Untuk kontak baru, sertakan + dan kode negara, misalnya +62 812 3456 7890.';
+
+  @override
+  String get customerCsvTitle => 'Impor / ekspor CSV';
+
+  @override
+  String get customerCsvIntro =>
+      'Ekspor semua kontak sesuai pencarian dan filter huruf saat ini, atau impor daftar klien.';
+
+  @override
+  String get customerCsvExport => 'Ekspor CSV';
+
+  @override
+  String get customerCsvTemplate => 'Contoh CSV';
+
+  @override
+  String get customerCsvImport => 'Impor CSV';
+
+  @override
+  String get customerCsvFileLimit =>
+      'CSV atau TXT UTF-8, maksimal 2 MB dan 5.000 klien. Baris pertama harus berisi judul kolom.';
+
+  @override
+  String get customerCsvChoose => 'Pilih file';
+
+  @override
+  String get customerCsvChange => 'Ganti file';
+
+  @override
+  String get customerCsvPreview => 'Pratinjau dan cocokkan kolom';
+
+  @override
+  String get customerCsvProcessing => 'Memproses CSV…';
+
+  @override
+  String get customerCsvMapping => 'Cocokkan kolom';
+
+  @override
+  String get customerCsvMappingHelp =>
+      'Cocokkan setiap bidang kontak dengan kolom CSV. Bidang bertanda * wajib diisi. Negara harus berupa kode dua huruf seperti US.';
+
+  @override
+  String get customerCsvUnmapped => 'Tidak dipetakan';
+
+  @override
+  String get customerCsvRequired => 'Pilih kolom untuk bidang wajib ini.';
+
+  @override
+  String get customerCsvDuplicate => 'Gunakan setiap kolom hanya sekali.';
+
+  @override
+  String get customerCsvSamples => 'Contoh nilai';
+
+  @override
+  String get customerCsvSafeHint =>
+      'Kontak yang ada, termasuk arsip, tidak diubah. Nama duplikat dilewati. Kesalahan satu baris membatalkan seluruh impor.';
+
+  @override
+  String get customerCsvFailed =>
+      'Operasi CSV gagal. Periksa koneksi dan coba lagi.';
+
+  @override
+  String get customerCsvCountry => 'Negara';
+
+  @override
+  String customerCsvImported(String created, String skipped) {
+    return '$created kontak diimpor; $skipped duplikat dilewati.';
+  }
+
+  @override
+  String get premiumFirstYear => 'Promo tahun pertama';
+
+  @override
+  String premiumAnnualRenewal(String price) {
+    return 'Selanjutnya $price/tahun. Diperpanjang otomatis kecuali dibatalkan.';
+  }
 }
 
 /// The translations for Indonesian, as used in Indonesia (`id_ID`).

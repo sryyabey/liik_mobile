@@ -1,13 +1,15 @@
 import 'dart:convert';
 import 'package:liik_mobile/app_locale.dart';
 import 'package:liik_mobile/l10n/app_localizations.dart';
+import 'package:liik_mobile/main_tabs_page.dart';
+import 'package:liik_mobile/pages/appointments.dart';
 import 'package:liik_mobile/pages/calendar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
+import 'helpers/billing_api.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'appointments_page_test.dart' show appointmentResponse;
 
@@ -63,7 +65,7 @@ WeeklyCalendarData calendarFixture(DateTime week) {
 }
 
 Widget calendarApp(Locale locale,
-        {double scale = 1, ValueChanged<DateTime>? onWeek}) =>
+        {double scale = 1, ValueChanged<DateTime>? onWeek, Widget? home}) =>
     ProviderScope(
         overrides: [
           weeklyCalendarProvider.overrideWith((ref, week) async {
@@ -84,10 +86,50 @@ Widget calendarApp(Locale locale,
                 data: MediaQuery.of(context)
                     .copyWith(textScaler: TextScaler.linear(scale)),
                 child: child!),
-            home: const CalendarPage(showBottomNav: false)));
+            home: home ?? const CalendarPage(showBottomNav: false)));
 void main() {
   setUp(() =>
       SharedPreferences.setMockInitialValues({'bearer_token': 'test-token'}));
+  testWidgets('Appointments shares one destination with the calendar',
+      (tester) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    DateTime? displayedWeek;
+    await http.runWithClient(() async {
+      await tester.pumpWidget(calendarApp(defaultLiikLocale,
+          scale: 1.8,
+          onWeek: (week) => displayedWeek = week,
+          home: const MainTabsPage(initialIndex: 1)));
+      await tester.pumpAndSettle();
+      final loc =
+          AppLocalizations.of(tester.element(find.byType(AppointmentsPage)));
+      expect(
+          tester.widget<NavigationBar>(find.byType(NavigationBar)).destinations,
+          hasLength(3));
+      expect(displayedWeek, isNull);
+
+      await tester.tap(find.text(loc.dashboardCalendar));
+      await tester.pumpAndSettle();
+      final firstWeek = displayedWeek!;
+      await tester.tap(find.byTooltip(loc.calendarNext));
+      await tester.pumpAndSettle();
+      final nextWeek = displayedWeek!;
+      expect(nextWeek.isAfter(firstWeek), isTrue);
+
+      await tester.tap(find.text(loc.appointmentsListTab));
+      await tester.pumpAndSettle();
+      expect(find.byType(AppointmentsPage), findsOneWidget);
+      expect(find.byType(CalendarPage), findsNothing);
+      await tester.tap(find.text(loc.dashboardCalendar));
+      await tester.pumpAndSettle();
+      expect(displayedWeek, nextWeek);
+      expect(tester.takeException(), isNull);
+    },
+        () =>
+            billingMockClient((request) async => appointmentResponse(request)));
+  });
   testWidgets(
       'Tapping calendar client opens appointment information and sharing',
       (tester) async {
@@ -109,7 +151,7 @@ void main() {
       expect(find.text('https://liik.test/apo/Xc6Tsx'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
-        () => MockClient((request) async {
+        () => billingMockClient((request) async {
               if (request.url.path == '/api/appointments/11') {
                 return http.Response(
                     jsonEncode({
@@ -155,7 +197,9 @@ void main() {
       expect(rects[1].left - rects[0].right, closeTo(8, .01));
       expect(rects[2].left - rects[1].right, closeTo(8, .01));
       expect(tester.takeException(), isNull);
-    }, () => MockClient((request) async => appointmentResponse(request)));
+    },
+        () =>
+            billingMockClient((request) async => appointmentResponse(request)));
   });
   for (final locale in liikLocales) {
     for (final scale in [1.0, 1.8]) {
@@ -185,11 +229,13 @@ void main() {
           expect(find.text(loc.calendarNewPerson), findsOneWidget);
           expect(find.textContaining('SMS'), findsNothing);
           expect(tester.takeException(), isNull);
+          await tester.ensureVisible(find.text(loc.calendarNewPerson));
+          await tester.pumpAndSettle();
           await tester.tap(find.text(loc.calendarNewPerson));
           await tester.pumpAndSettle();
           final phone = find.byWidgetPredicate((w) =>
               w is TextField &&
-              w.decoration?.labelText == loc.appointmentsFieldPhone);
+              w.decoration?.labelText == loc.contactsPhoneOptional);
           await tester.ensureVisible(phone);
           await tester.enterText(phone, '11987654321');
           await tester.pumpAndSettle();
@@ -197,7 +243,9 @@ void main() {
           Navigator.of(tester.element(find.byType(BottomSheet))).pop();
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
-        }, () => MockClient((request) async => appointmentResponse(request)));
+        },
+            () => billingMockClient(
+                (request) async => appointmentResponse(request)));
       });
     }
   }
@@ -229,7 +277,7 @@ void main() {
       expect(saved!['no_reminder'], true);
       expect(tester.takeException(), isNull);
     },
-        () => MockClient((request) async {
+        () => billingMockClient((request) async {
               if (request.method == 'POST') {
                 if (request.url.path == '/api/appointments')
                   saved = jsonDecode(request.body) as Map<String, dynamic>;

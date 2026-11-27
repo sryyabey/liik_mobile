@@ -1,3 +1,5 @@
+import '../billing/billing_service.dart';
+import '../billing/plan_widgets.dart';
 import '../widgets/studio_page.dart';
 import '../user_timezone.dart';
 import 'dart:convert';
@@ -20,26 +22,26 @@ import 'package:liik_mobile/l10n/app_localizations.dart';
 class _T {
   // Background layers
   static const bg = StudioPageStyle.background;
-  static const surface = Color(0xFFFFFFFF);
-  static const surfaceAlt = Color(0xFFF2F4F7);
+  static const surface = StudioPageStyle.surface;
+  static const surfaceAlt = StudioPageStyle.soft;
 
   // Brand
-  static const primary = Color(0xFF0866EB);
-  static const primarySoft = Color(0xFFEAF1FF);
+  static const primary = StudioPageStyle.primary;
+  static const primarySoft = StudioPageStyle.mint;
 
   // Semantic
-  static const success = Color(0xFF22C55E);
+  static const success = StudioPageStyle.primary;
   static const danger = Color(0xFFEF4444);
   static const dangerSoft = Color(0xFFFEF2F2);
 
   // Ink
-  static const ink = Color(0xFF0C2032);
-  static const inkSecondary = Color(0xFF627183);
+  static const ink = StudioPageStyle.ink;
+  static const inkSecondary = StudioPageStyle.secondary;
   static const inkDisabled = Color(0xFFB0B7C3);
 
   // Stroke
-  static const border = Color(0xFFE5E7EB);
-  static const borderFocus = Color(0xFF0866EB);
+  static const border = StudioPageStyle.border;
+  static const borderFocus = StudioPageStyle.primary;
 
   // Radii
   static const r4 = 4.0;
@@ -67,7 +69,7 @@ InputDecoration _fieldDecor({
     hintStyle: const TextStyle(fontSize: 13, color: _T.inkDisabled),
     errorStyle: const TextStyle(fontSize: 12, color: _T.danger),
     filled: true,
-    fillColor: const Color(0xFFF7F9FC),
+    fillColor: StudioPageStyle.background,
     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
     border: OutlineInputBorder(
       borderRadius: BorderRadius.circular(_T.r12),
@@ -137,6 +139,8 @@ class AppointmentsPage extends StatefulWidget {
   final bool autoShowQuick;
   final bool showBottomNav;
   final ValueChanged<int>? onTabSelected;
+  final PreferredSizeWidget? sectionTabs;
+  final bool sectionActive;
 
   const AppointmentsPage({
     super.key,
@@ -145,6 +149,8 @@ class AppointmentsPage extends StatefulWidget {
     this.autoShowQuick = false,
     this.showBottomNav = true,
     this.onTabSelected,
+    this.sectionTabs,
+    this.sectionActive = true,
   });
 
   @override
@@ -189,6 +195,16 @@ class _AppointmentsPageState extends State<AppointmentsPage>
   );
 
   // ── lifecycle ──────────────────────────────
+  @override
+  void didUpdateWidget(covariant AppointmentsPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.sectionActive && !oldWidget.sectionActive) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && widget.sectionActive) _refreshAppointmentsPage();
+      });
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -335,6 +351,9 @@ class _AppointmentsPageState extends State<AppointmentsPage>
     if (code.isEmpty && env.statusCode >= 200 && env.statusCode < 300)
       return false;
     switch (code) {
+      case 'PLAN_LIMIT_REACHED':
+        await showPlanUpgrade(context, limit: true);
+        return true;
       case 'NO_PACKAGE':
         _hasUserPack = false;
         _showSnack(loc.appointmentsPlanRequired);
@@ -522,6 +541,7 @@ class _AppointmentsPageState extends State<AppointmentsPage>
 
   // ── API calls ───────────────────────────────
   Future<void> _fetchAppointments({Map<String, String>? filters}) async {
+    BillingService.instance.refresh();
     setState(() {
       _loadingList = true;
       _error = null;
@@ -800,6 +820,9 @@ class _AppointmentsPageState extends State<AppointmentsPage>
       _showSnack(loc.appointmentsDateTimeRequired);
       return;
     }
+    if (!await requirePlanFeature(context,
+            quota: 'daily_appointments', date: normDate) ||
+        !mounted) return;
     final statusId = appointmentStatusId ?? _defaultStatusId();
     if (statusId == null) {
       _showSnack(loc.appointmentsStatusMissing);
@@ -879,7 +902,7 @@ class _AppointmentsPageState extends State<AppointmentsPage>
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
           color: _T.surface,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: StudioPageStyle.cardCorners,
           border: Border.all(color: _T.border)),
       child: Padding(padding: padding, child: child),
     );
@@ -933,8 +956,8 @@ class _AppointmentsPageState extends State<AppointmentsPage>
         width: double.infinity,
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
+            color: _T.surface,
+            borderRadius: StudioPageStyle.cardCorners,
             border: Border.all(color: _T.border)),
         child: Row(children: [
           Container(
@@ -951,7 +974,9 @@ class _AppointmentsPageState extends State<AppointmentsPage>
                 Text(value,
                     style: const TextStyle(
                         color: _T.ink,
-                        fontSize: 22,
+                        fontFamily: 'Georgia',
+                        fontFamilyFallback: StudioPageStyle.serif,
+                        fontSize: 25,
                         height: 1.1,
                         fontWeight: FontWeight.w800)),
                 const SizedBox(height: 4),
@@ -1042,14 +1067,14 @@ class _AppointmentsPageState extends State<AppointmentsPage>
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          color: _T.surface,
+          borderRadius: StudioPageStyle.cardCorners,
           border: Border.all(color: _T.border)),
       child: Material(
           color: Colors.transparent,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: StudioPageStyle.cardCorners,
           child: InkWell(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: StudioPageStyle.cardCorners,
             onTap: details,
             child: Padding(
                 padding:
@@ -2359,7 +2384,8 @@ class _AppointmentsPageState extends State<AppointmentsPage>
           title: loc.appointmentsTitle,
           icon: Icons.event_note_outlined,
           refreshLabel: loc.refresh,
-          onRefresh: _refreshAppointmentsPage),
+          onRefresh: _refreshAppointmentsPage,
+          sectionTabs: widget.sectionTabs),
       body: StudioPageBackground(
           child: RefreshIndicator(
         onRefresh: _refreshAppointmentsPage,
@@ -2369,6 +2395,7 @@ class _AppointmentsPageState extends State<AppointmentsPage>
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const PlanQuotaBanner(quota: 'daily_appointments'),
             _buildHeaderHero(),
             _buildFilterForm(),
             _buildAppointmentList(),

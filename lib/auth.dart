@@ -1,11 +1,17 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'config.dart';
+import 'api_locale.dart';
+export 'api_locale.dart';
 import 'user_timezone.dart';
+
+final authSession = ValueNotifier<int>(0);
+bool authSessionReady = true;
 
 const _accessKey = 'bearer_token';
 const _refreshKey = 'refresh_token';
@@ -22,7 +28,12 @@ Future<void> _writeSecure(String key, String? value) async {
   } catch (_) {}
 }
 
-Future<void> saveTokens({String? accessToken, String? refreshToken}) async {
+Future<void> saveTokens(
+    {String? accessToken, String? refreshToken, bool newSession = true}) async {
+  if (newSession && accessToken != null) {
+    authSessionReady = false;
+    authSession.value++;
+  }
   final prefs = await SharedPreferences.getInstance();
   if (accessToken != null) {
     await prefs.setString(_accessKey, accessToken);
@@ -31,6 +42,10 @@ Future<void> saveTokens({String? accessToken, String? refreshToken}) async {
   if (refreshToken != null) {
     await prefs.setString(_refreshKey, refreshToken);
     await _writeSecure(_refreshKey, refreshToken);
+  }
+  if (newSession && accessToken != null) {
+    authSessionReady = true;
+    authSession.value++;
   }
 }
 
@@ -55,6 +70,8 @@ Future<String?> getRefreshToken() async {
 }
 
 Future<void> clearTokens() async {
+  authSessionReady = false;
+  authSession.value++;
   await UserTimeZone.clear();
   final prefs = await SharedPreferences.getInstance();
   await prefs.remove(_accessKey);
@@ -62,9 +79,11 @@ Future<void> clearTokens() async {
   await prefs.remove(_refreshKey);
   await _writeSecure(_accessKey, null);
   await _writeSecure(_refreshKey, null);
+  authSession.value++;
 }
 
 Future<String?> refreshAccessToken() async {
+  final session = authSession.value;
   final refreshToken = await getRefreshToken();
   if (refreshToken == null || refreshToken.isEmpty) return null;
 
@@ -74,10 +93,12 @@ Future<String?> refreshAccessToken() async {
       headers: {
         'Accept': 'application/json',
         'Content-Type': 'application/json',
+        'Accept-Language': apiLanguageTag,
       },
       body: jsonEncode({'refresh_token': refreshToken}),
     );
 
+    if (session != authSession.value || !authSessionReady) return null;
     if (res.statusCode == 200) {
       final decoded = jsonDecode(res.body);
       final data = decoded['data'] ?? decoded;
@@ -90,6 +111,7 @@ Future<String?> refreshAccessToken() async {
         await saveTokens(
           accessToken: newAccess.toString(),
           refreshToken: newRefresh?.toString() ?? refreshToken,
+          newSession: false,
         );
         return newAccess.toString();
       }
@@ -115,25 +137,32 @@ Map<String, String> _authHeaders(
     if (headers != null) ...headers,
   };
   merged['Authorization'] = 'Bearer $token';
-  return merged;
+  return withApiLanguage(merged);
 }
 
 Future<http.Response> _sendWithAuthRetry(
   Future<http.Response> Function(String token) sender,
 ) async {
+  final session = authSession.value;
   final token = await getAccessToken();
-  if (token == null || token.isEmpty) {
+  if (!authSessionReady ||
+      session != authSession.value ||
+      token == null ||
+      token.isEmpty) {
     throw const AuthRequiredException();
   }
 
   var response = await sender(token);
+  if (session != authSession.value) throw const AuthRequiredException();
   if (response.statusCode != 401) return response;
 
   final refreshed = await refreshAccessToken();
   if (refreshed == null || refreshed.isEmpty) {
     return response;
   }
+  if (session != authSession.value) throw const AuthRequiredException();
   response = await sender(refreshed);
+  if (session != authSession.value) throw const AuthRequiredException();
   return response;
 }
 
@@ -199,6 +228,7 @@ Future<http.Response> authMultipart(
 ) {
   return _sendWithAuthRetry((token) async {
     final request = await requestBuilder(token);
+    request.headers.addAll(withApiLanguage(request.headers));
     final streamed = await request.send();
     return http.Response.fromStream(streamed);
   });

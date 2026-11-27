@@ -37,7 +37,10 @@
   "customersEmail": "E-mail",
   "customersAddress": "Endereço",
   "customersNotes": "Observações",
-  "customersValidation": "Nome completo e telefone são obrigatórios.",
+  "contactsPhoneOptional": "Telefone (opcional)",
+  "contactsEmailOptional": "E-mail (opcional)",
+  "contactsReuseSuccess": "Contato existente selecionado.",
+  "customersValidation": "O nome completo é obrigatório.",
   "customersCreateSuccess": "Contato criado.",
   "customersUpdateSuccess": "Contato atualizado.",
   "customersSaveFailedStatus": "Não foi possível salvar (HTTP {status}).",
@@ -100,7 +103,7 @@
   "dashboardAppointments": "Agendamentos",
   "dashboardHome": "Início",
   "dashboardWeeklyCalendar": "Calendário semanal",
-  "dashboardSmsPacks": "Pacotes de SMS",
+  "dashboardSmsPacks": "Premium",
   "dashboardOrders": "Pedidos",
   "dashboardWorkingHours": "Horários de atendimento",
   "dashboardSmsTemplates": "Modelos de SMS",
@@ -159,6 +162,8 @@
   "googleLoginButton": "Entrar com Google",
   "googleConnecting": "Conectando...",
   "createAccountEmail": "Criar conta com e-mail",
+  "appearanceTitle": "Aparência",
+  "appointmentsListTab": "Lista",
   "appointmentsTitle": "Agendamentos",
   "appointmentsEmpty": "Nenhum agendamento ainda.",
   "appointmentsCountLabel": "{count} registros",
@@ -196,7 +201,7 @@
   },
   "appointmentsInvalidStartTime": "Horário inicial inválido. Formato HH:MM",
   "appointmentsInvalidEndTime": "Horário final inválido. Formato HH:MM",
-  "appointmentsRequiredFields": "Nome, sobrenome, país, telefone, data e horário são obrigatórios.",
+  "appointmentsRequiredFields": "Nome, sobrenome, data e horário são obrigatórios.",
   "appointmentsSelectAvailableTime": "Selecione um horário disponível.",
   "appointmentsCreateSuccess": "Agendamento criado.",
   "appointmentsCreateFailedStatus": "Não foi possível criar o agendamento (HTTP {status}).",
@@ -518,7 +523,7 @@
   "smsPacksNote": "Observação",
   "smsPacksNoteHint": "Observações ou solicitações especiais para a nota fiscal",
   "smsPacksAgreementTitle": "Li e aceito o contrato de compra.",
-  "smsPacksPaymentSecurityNote": "O pagamento é realizado na página segura do PayTR. O app não coleta nem armazena os dados do seu cartão.",
+  "smsPacksPaymentSecurityNote": "As assinaturas são compradas com segurança no aplicativo Liik pela App Store ou Google Play.",
   "smsPacksSummaryTitle": "Resumo da compra",
   "smsPacksSummaryPurchaseInfo": "Informações da compra",
   "smsPacksSmsLabel": "SMS",
@@ -795,7 +800,7 @@
   "profileDeleteSectionTitle": "Excluir conta",
   "profileDeleteSectionSubtitle": "Esta ação não pode ser desfeita.",
   "profileDeleteConfirmTitle": "Excluir conta",
-  "profileDeleteConfirmBody": "Tem certeza de que deseja excluir sua conta? Esta ação não pode ser desfeita.",
+  "profileDeleteConfirmBody": "Sua conta, perfil público, clientes, agendamentos e dados associados serão excluídos permanentemente. Metadados mínimos de pagamento podem ser mantidos por um período limitado. Isso não cancela sua assinatura da App Store ou Google Play; cancele-a separadamente nas configurações da loja. Esta ação não pode ser desfeita.",
   "profileDeleteCancel": "Cancelar",
   "profileDeleteAction": "Excluir conta",
   "profileDeleteProcessing": "Processando...",
@@ -999,6 +1004,8 @@
   "aiProfilePageTitle": "Título da página",
   "aiProfileMetaPlaceholder": "Sua meta descrição aparece aqui. Descreva sua página para os resultados de busca.",
   "aiProfileGooglePreview": "Prévia da busca do Google",
+  "aiProfileIncompleteResponse": "A resposta da IA está incompleta. Seu conteúdo atual foi mantido. Tente novamente.",
+  "aiProfileSeoScore": "Pontuação SEO:",
   "aiProfileSeoWeak": "Fraco",
   "aiProfileSeoExcellent": "Excelente",
   "aiProfileThemeAutoSave": "Toque em um tema para salvá-lo automaticamente",
@@ -1206,5 +1213,115 @@
   "appointmentShareFailed": "Não foi possível compartilhar. Tente copiar o link.",
   "appointmentTimezone": "Fuso horário",
   "calendarSubtitle": "Planeje sua semana, veja os detalhes e compartilhe agendamentos.",
-  "profileDesignIntro": "Deixe seu perfil com a sua cara. Gerencie seus dados, visibilidade e conta."
+  "profileDesignIntro": "Deixe seu perfil com a sua cara. Gerencie seus dados, visibilidade e conta.",
+  "premiumTitle": "Liik Premium",
+  "premiumIntro": "Mais espaço para o seu negócio crescer. Os planos mensal e anual incluem os mesmos benefícios.",
+  "premiumStatusUnknown": "Status da assinatura indisponível. Atualize para tentar novamente.",
+  "premiumCurrentPremium": "Seu plano: Premium",
+  "premiumCurrentFree": "Seu plano: Free",
+  "premiumAccessUntil": "Acesso até {date}",
+  "premiumRenewalOff": "Renovação desativada. O acesso continua até o fim do período pago.",
+  "premiumReviewStore": "Confira sua assinatura e o pagamento na loja.",
+  "premiumAppointments": "Agendamentos",
+  "premiumCustomers": "Clientes",
+  "premiumAnalytics": "Análises",
+  "premiumThemes": "Temas",
+  "premiumDailyFive": "5 por dia",
+  "premiumUnlimited": "Ilimitado",
+  "premiumDays": "dias",
+  "premiumFreeThemes": "Temas gratuitos",
+  "premiumAllThemes": "Todos os temas",
+  "premiumMonthly": "Mensal",
+  "premiumAnnual": "Anual",
+  "premiumUnavailable": "Indisponível",
+  "premiumStoreNotReady": "Este plano não está disponível para compra no momento.",
+  "premiumSubscribe": "Assinar Premium",
+  "premiumRenewalTerms": "O pagamento é cobrado na sua conta da loja. A assinatura renova automaticamente pelo preço exibido no período mensal ou anual selecionado, salvo cancelamento. Gerencie ou cancele a renovação na loja antes da próxima cobrança.",
+  "premiumRestore": "Restaurar compras",
+  "premiumManage": "Gerenciar assinatura",
+  "premiumPrivacy": "Política de privacidade",
+  "premiumTerms": "Termos de uso",
+  "premiumError": "Não foi possível conectar. Tente novamente.",
+  "premiumPending": "Aguardando a loja concluir o pagamento.",
+  "premiumVerifying": "Verificando sua compra…",
+  "premiumRestoring": "Verificando compras anteriores…",
+  "premiumCancelled": "Compra cancelada. Seu plano não mudou.",
+  "premiumVerified": "Compra verificada. O Premium está disponível.",
+  "premiumInactive": "Esta compra não oferece acesso Premium no momento.",
+  "premiumVerificationFailed": "Ainda não foi possível verificar a compra. Volte ao aplicativo ou use Restaurar compras para tentar novamente.",
+  "premiumAccountMismatch": "Esta compra está vinculada a outra conta Liik. Entre na conta usada na compra.",
+  "premiumRestoreFinished": "A consulta à loja foi concluída. As compras encontradas são verificadas antes de alterar seu plano.",
+  "premiumUpgrade": "Ver Premium",
+  "premiumLimitReached": "Você atingiu o limite do Free. Os registros existentes continuam disponíveis. Assine para adicionar mais.",
+  "premiumLocked": "Este recurso está incluído no Premium.",
+  "premiumQuota": "{used} / {limit} {feature}",
+  "premiumQuotaDate": "Agendamentos em {date} ({timezone})",
+  "@premiumAccessUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@premiumQuota": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      },
+      "feature": {
+        "type": "String"
+      }
+    }
+  },
+  "@premiumQuotaDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "timezone": {
+        "type": "String"
+      }
+    }
+  },
+  "forgotPasswordTitle": "Esqueceu a senha?",
+  "forgotPasswordIntro": "Digite o e-mail da sua conta. Enviaremos um link para escolher uma nova senha.",
+  "forgotPasswordSend": "Enviar link de redefinição",
+  "forgotPasswordSending": "Enviando…",
+  "forgotPasswordSent": "Se existir uma conta com este e-mail, um link chegará em breve. Confira também a pasta de spam. Abra o link, escolha uma nova senha e volte ao Liik para entrar.",
+  "forgotPasswordBack": "Voltar para entrar",
+  "forgotPasswordThrottled": "Aguarde um minuto antes de tentar novamente.",
+  "forgotPasswordError": "Não foi possível enviar sua solicitação. Verifique sua conexão e tente novamente.",
+  "contactsInternationalPhoneHint": "Para um novo contato, inclua + e o código do país, por exemplo +55 11 98765 4321.",
+  "customerCsvTitle": "Importar / exportar CSV",
+  "customerCsvIntro": "Exporte os contatos que correspondem à busca e ao filtro de letra atuais ou importe uma lista.",
+  "customerCsvExport": "Exportar CSV",
+  "customerCsvTemplate": "CSV de exemplo",
+  "customerCsvImport": "Importar CSV",
+  "customerCsvFileLimit": "CSV ou TXT UTF-8, até 2 MB e 5.000 clientes. A primeira linha deve conter os nomes das colunas.",
+  "customerCsvChoose": "Escolher arquivo",
+  "customerCsvChange": "Trocar arquivo",
+  "customerCsvPreview": "Visualizar e associar colunas",
+  "customerCsvProcessing": "Processando CSV…",
+  "customerCsvMapping": "Associar colunas",
+  "customerCsvMappingHelp": "Associe cada campo a uma coluna CSV. Campos com * são obrigatórios. Países devem usar códigos de duas letras, como US.",
+  "customerCsvUnmapped": "Sem associação",
+  "customerCsvRequired": "Escolha uma coluna para este campo obrigatório.",
+  "customerCsvDuplicate": "Use cada coluna apenas uma vez.",
+  "customerCsvSamples": "Valores de exemplo",
+  "customerCsvSafeHint": "Contatos existentes, inclusive arquivados, não são alterados. Nomes duplicados são ignorados. Um erro de linha cancela toda a importação.",
+  "customerCsvFailed": "Falha na operação CSV. Verifique sua conexão e tente novamente.",
+  "customerCsvCountry": "País",
+  "customerCsvImported": "{created} contatos importados; {skipped} duplicados ignorados.",
+  "premiumFirstYear": "Oferta do primeiro ano",
+  "premiumAnnualRenewal": "Depois, {price}/ano. Renovação automática, salvo cancelamento.",
+  "@premiumAnnualRenewal": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  }
 }

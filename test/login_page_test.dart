@@ -1,7 +1,9 @@
 import 'package:liik_mobile/app_locale.dart';
 import 'package:liik_mobile/l10n/app_localizations.dart';
 import 'package:liik_mobile/login_page.dart';
+import 'package:liik_mobile/pages/forgot_password_page.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -45,7 +47,12 @@ void main() {
         await tester.pumpAndSettle();
         final loc = AppLocalizations.of(tester.element(find.byType(LoginPage)));
         expect(find.text(loc.loginWelcome), findsOneWidget);
-        expect(find.text(loc.loginApple), findsOneWidget);
+        expect(
+            find.text(loc.loginApple),
+            defaultTargetPlatform == TargetPlatform.android
+                ? findsNothing
+                : findsOneWidget);
+        expect(find.text(loc.googleLogin), findsOneWidget);
         expect(tester.takeException(), isNull);
         await tester.ensureVisible(find.text(loc.loginButton));
         await tester.tap(find.text(loc.loginButton));
@@ -69,7 +76,20 @@ void main() {
         await tester.ensureVisible(find.byType(TextFormField).last);
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
-      });
+        await tester.ensureVisible(find.text(loc.forgotPasswordTitle));
+        await tester.tap(find.text(loc.forgotPasswordTitle));
+        await tester.pumpAndSettle();
+        expect(find.byType(ForgotPasswordPage), findsOneWidget);
+        expect(
+            tester
+                .widget<TextFormField>(find.byType(TextFormField))
+                .controller!
+                .text,
+            'alex@example.com');
+        expect(tester.takeException(), isNull);
+      },
+          variant: const TargetPlatformVariant(
+              {TargetPlatform.android, TargetPlatform.iOS}));
     }
   }
 }

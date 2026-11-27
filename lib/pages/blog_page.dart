@@ -1,3 +1,4 @@
+import '../api_locale.dart';
 import 'package:intl/intl.dart';
 import 'package:liik_mobile/l10n/app_localizations.dart';
 import 'dart:convert';
@@ -8,22 +9,20 @@ import 'package:webview_flutter/webview_flutter.dart';
 
 import '../config.dart';
 import '../main_tabs_page.dart';
+import '../widgets/studio_page.dart';
 
 // ── Renkler ───────────────────────────────────────────────────────────────────
-const _kAccent = Color(0xFF6366F1);
-const _kBg = Color(0xFFF3F4F8);
-const _kInk = Color(0xFF1E1E2D);
-const _kMuted = Color(0xFF9CA3AF);
-const _kBorder = Color(0xFFE5E7EB);
+const _kAccent = StudioPageStyle.primary;
+const _kBg = StudioPageStyle.background;
+const _kInk = StudioPageStyle.ink;
+const _kMuted = StudioPageStyle.secondary;
+const _kBorder = StudioPageStyle.border;
 
-// Kategori slug'ına göre sabit renk (görsel ayrım için).
 const List<Color> _kCatColors = [
-  Color(0xFF6366F1), // indigo
-  Color(0xFFEC4899), // pink
-  Color(0xFF10B981), // emerald
-  Color(0xFFF59E0B), // amber
-  Color(0xFF3B82F6), // blue
-  Color(0xFF8B5CF6), // violet
+  StudioPageStyle.primary,
+  Color(0xFF795120),
+  Color(0xFF39516F),
+  Color(0xFF923D2B),
 ];
 
 Color _colorForSlug(String? slug) {
@@ -93,7 +92,10 @@ class BlogApi {
   static Future<List<BlogCategory>> categories() async {
     final res = await http.get(
       Uri.parse('$apiBaseUrl/api/blog/categories'),
-      headers: const {'Accept': 'application/json'},
+      headers: {
+        'Accept': 'application/json',
+        'Accept-Language': apiLanguageTag
+      },
     );
     if (res.statusCode != 200) return [];
     final data = (jsonDecode(res.body)['data'] as List? ?? []);
@@ -111,11 +113,15 @@ class BlogApi {
     final qp = <String, String>{
       'page': '$page',
       'per_page': '$perPage',
-      if (categorySlug != null && categorySlug.isNotEmpty) 'category': categorySlug,
+      if (categorySlug != null && categorySlug.isNotEmpty)
+        'category': categorySlug,
     };
     final res = await http.get(
       Uri.parse('$apiBaseUrl/api/blog').replace(queryParameters: qp),
-      headers: const {'Accept': 'application/json'},
+      headers: {
+        'Accept': 'application/json',
+        'Accept-Language': apiLanguageTag
+      },
     );
     if (res.statusCode != 200) {
       return (items: <BlogPostCard>[], hasMore: false);
@@ -151,7 +157,7 @@ class _BlogWebViewPageState extends State<BlogWebViewPage> {
     super.initState();
     _wc = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setBackgroundColor(Colors.white)
+      ..setBackgroundColor(StudioPageStyle.surface)
       ..setNavigationDelegate(NavigationDelegate(
         onProgress: (p) {
           if (mounted) setState(() => _progress = p);
@@ -166,7 +172,7 @@ class _BlogWebViewPageState extends State<BlogWebViewPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: StudioPageStyle.surface,
       appBar: AppBar(
         title: Text(
           widget.title,
@@ -174,9 +180,10 @@ class _BlogWebViewPageState extends State<BlogWebViewPage> {
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
         ),
-        backgroundColor: Colors.white,
+        backgroundColor: StudioPageStyle.surface,
         foregroundColor: _kInk,
         elevation: 0,
+        scrolledUnderElevation: 0,
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(2),
           child: _loading
@@ -205,7 +212,8 @@ void openBlogPost(BuildContext context, BlogPostCard post) {
 
 // ── Ortak: thumbnail / placeholder ────────────────────────────────────────────
 
-Widget _thumb(BlogPostCard post, {double? width, double? height, double radius = 12}) {
+Widget _thumb(BlogPostCard post,
+    {double? width, double? height, double radius = 12}) {
   final color = _colorForSlug(post.categorySlug);
   final placeholder = Container(
     width: width,
@@ -214,7 +222,8 @@ Widget _thumb(BlogPostCard post, {double? width, double? height, double radius =
       color: color.withValues(alpha: 0.12),
       borderRadius: BorderRadius.circular(radius),
     ),
-    child: Icon(Icons.article_outlined, color: color.withValues(alpha: 0.6), size: 28),
+    child: Icon(Icons.article_outlined,
+        color: color.withValues(alpha: 0.6), size: 28),
   );
 
   if (post.thumbnail == null || post.thumbnail!.isEmpty) return placeholder;
@@ -227,13 +236,14 @@ Widget _thumb(BlogPostCard post, {double? width, double? height, double radius =
       height: height,
       fit: BoxFit.cover,
       errorBuilder: (_, __, ___) => placeholder,
-      loadingBuilder: (ctx, child, prog) =>
-          prog == null ? child : placeholder,
+      loadingBuilder: (ctx, child, prog) => prog == null ? child : placeholder,
     ),
   );
 }
 
-String _fmtDate(BuildContext context, DateTime? dt) => dt == null ? '' : DateFormat.yMMMd(Localizations.localeOf(context).toString()).format(dt);
+String _fmtDate(BuildContext context, DateTime? dt) => dt == null
+    ? ''
+    : DateFormat.yMMMd(Localizations.localeOf(context).toString()).format(dt);
 
 Widget _categoryBadge(BlogPostCard post) {
   if (post.categoryName == null) return const SizedBox.shrink();
@@ -246,6 +256,8 @@ Widget _categoryBadge(BlogPostCard post) {
     ),
     child: Text(
       post.categoryName!,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
       style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w700),
     ),
   );
@@ -273,7 +285,12 @@ class _BlogHighlightsStripState extends State<BlogHighlightsStrip> {
   Future<void> _load() async {
     try {
       final res = await BlogApi.posts(perPage: 6);
-      if (mounted) setState(() { _items = res.items; _loading = false; });
+      if (mounted) {
+        setState(() {
+          _items = res.items;
+          _loading = false;
+        });
+      }
     } catch (_) {
       if (mounted) setState(() => _loading = false);
     }
@@ -303,30 +320,34 @@ class _BlogHighlightsStripState extends State<BlogHighlightsStrip> {
                   color: _kAccent.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(9),
                 ),
-                child: const Icon(Icons.menu_book_rounded, size: 17, color: _kAccent),
+                child: const Icon(Icons.menu_book_rounded,
+                    size: 17, color: _kAccent),
               ),
               const SizedBox(width: 10),
-              Text(AppLocalizations.of(context).blogTitle,
-                  style: const TextStyle(
-                      fontSize: 15, fontWeight: FontWeight.w800, color: _kInk)),
-              const Spacer(),
+              Expanded(
+                  child: Text(AppLocalizations.of(context).blogTitle,
+                      style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          color: _kInk))),
               TextButton(
                 onPressed: () => Navigator.push(context,
                     MaterialPageRoute(builder: (_) => const BlogPage())),
                 style: TextButton.styleFrom(
                     padding: const EdgeInsets.symmetric(horizontal: 6),
-                    minimumSize: const Size(0, 32),
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+                    minimumSize: const Size(44, 44)),
                 child: Text(AppLocalizations.of(context).blogViewAll,
                     style: const TextStyle(
-                        color: _kAccent, fontWeight: FontWeight.w600, fontSize: 13)),
+                        color: _kAccent,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13)),
               ),
             ],
           ),
         ),
         // Yatay kayan kartlar
         SizedBox(
-          height: 200,
+          height: 155 + MediaQuery.textScalerOf(context).scale(58),
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 2),
@@ -351,8 +372,8 @@ class _HighlightCard extends StatelessWidget {
       child: Container(
         width: 220,
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          color: StudioPageStyle.surface,
+          borderRadius: StudioPageStyle.cardCorners,
           border: Border.all(color: _kBorder),
           boxShadow: [
             BoxShadow(
@@ -381,7 +402,9 @@ class _HighlightCard extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                            fontSize: 13.5,
+                            fontSize: 15,
+                            fontFamily: 'Georgia',
+                            fontFamilyFallback: StudioPageStyle.serif,
                             fontWeight: FontWeight.w700,
                             height: 1.3,
                             color: _kInk),
@@ -517,13 +540,19 @@ class _BlogPageState extends State<BlogPage> {
           onPressed: _goBack,
           icon: const Icon(Icons.arrow_back),
         ),
-        title: const Text('Blog',
-            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
-        backgroundColor: Colors.white,
+        title: Text(AppLocalizations.of(context).blogTitle,
+            style: const TextStyle(
+              fontFamily: 'Georgia',
+              fontFamilyFallback: StudioPageStyle.serif,
+              fontWeight: FontWeight.w700,
+              fontSize: 24,
+            )),
+        backgroundColor: StudioPageStyle.surface,
         foregroundColor: _kInk,
         elevation: 0,
+        scrolledUnderElevation: 0,
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(57),
+          preferredSize: Size.fromHeight(_categoryHeight),
           child: _categoryChips(),
         ),
       ),
@@ -535,6 +564,7 @@ class _BlogPageState extends State<BlogPage> {
                   ? _emptyView()
                   : RefreshIndicator(
                       onRefresh: _loadFirstPage,
+                      color: _kAccent,
                       child: ListView.separated(
                         controller: _scroll,
                         padding: const EdgeInsets.all(16),
@@ -545,7 +575,8 @@ class _BlogPageState extends State<BlogPage> {
                             return const Padding(
                               padding: EdgeInsets.symmetric(vertical: 16),
                               child: Center(
-                                  child: CircularProgressIndicator(strokeWidth: 2)),
+                                  child: CircularProgressIndicator(
+                                      strokeWidth: 2)),
                             );
                           }
                           return _BlogListCard(post: _posts[i]);
@@ -555,17 +586,19 @@ class _BlogPageState extends State<BlogPage> {
     );
   }
 
+  double get _categoryHeight => 44 + MediaQuery.textScalerOf(context).scale(13);
+
   Widget _categoryChips() {
     return Container(
-      height: 57,
+      height: _categoryHeight,
       width: double.infinity,
       decoration: const BoxDecoration(
-        color: Colors.white,
+        color: StudioPageStyle.surface,
         border: Border(bottom: BorderSide(color: _kBorder)),
       ),
       child: ListView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         children: [
           _chip(AppLocalizations.of(context).commonAll, null),
           for (final c in _categories) _chip(c.name, c.slug),
@@ -576,29 +609,22 @@ class _BlogPageState extends State<BlogPage> {
 
   Widget _chip(String label, String? slug) {
     final active = slug == _activeSlug;
-    final color = slug == null ? _kAccent : _colorForSlug(slug);
     return Padding(
-      padding: const EdgeInsets.only(right: 8),
-      child: GestureDetector(
-        onTap: () => _selectCategory(slug),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-          decoration: BoxDecoration(
-            color: active ? color : color.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-                color: active ? color : color.withValues(alpha: 0.25)),
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              color: active ? Colors.white : color,
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
+      padding: const EdgeInsetsDirectional.only(end: 8),
+      child: ChoiceChip(
+        label: Text(label),
+        selected: active,
+        onSelected: (_) => _selectCategory(slug),
+        backgroundColor: StudioPageStyle.surface,
+        selectedColor: StudioPageStyle.mint,
+        checkmarkColor: _kAccent,
+        side: BorderSide(color: active ? _kAccent : _kBorder),
+        labelStyle: TextStyle(
+          color: active ? StudioPageStyle.deep : _kMuted,
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
         ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
   }
@@ -606,11 +632,12 @@ class _BlogPageState extends State<BlogPage> {
   Widget _emptyView() => ListView(
         children: [
           const SizedBox(height: 120),
-          const Icon(Icons.menu_book_outlined, size: 52, color: const Color(0xFFD1D5DB)),
+          const Icon(Icons.menu_book_outlined, size: 52, color: _kMuted),
           const SizedBox(height: 12),
           Center(
             child: Text(AppLocalizations.of(context).blogEmptyCategory,
-                style: const TextStyle(color: _kMuted, fontWeight: FontWeight.w500)),
+                style: const TextStyle(
+                    color: _kMuted, fontWeight: FontWeight.w500)),
           ),
         ],
       );
@@ -621,10 +648,11 @@ class _BlogPageState extends State<BlogPage> {
           children: [
             const Icon(Icons.error_outline, size: 48, color: Colors.redAccent),
             const SizedBox(height: 12),
-            Text(_error!, style: const TextStyle(color: Color(0xFF6B7280))),
+            Text(_error!, style: const TextStyle(color: _kMuted)),
             const SizedBox(height: 16),
             ElevatedButton(
-                onPressed: _loadFirstPage, child: const Text('Tekrar dene')),
+                onPressed: _loadFirstPage,
+                child: Text(AppLocalizations.of(context).dashboardRetry)),
           ],
         ),
       );
@@ -640,8 +668,8 @@ class _BlogListCard extends StatelessWidget {
       onTap: () => openBlogPost(context, post),
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          color: StudioPageStyle.surface,
+          borderRadius: StudioPageStyle.cardCorners,
           border: Border.all(color: _kBorder),
           boxShadow: [
             BoxShadow(
@@ -661,21 +689,26 @@ class _BlogListCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 5,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      _categoryBadge(post),
-                      const Spacer(),
+                      if (post.categoryName != null) _categoryBadge(post),
                       if (post.publishedAt != null)
                         Text(_fmtDate(context, post.publishedAt),
-                            style: const TextStyle(color: _kMuted, fontSize: 11)),
+                            style:
+                                const TextStyle(color: _kMuted, fontSize: 11)),
                     ],
                   ),
                   const SizedBox(height: 9),
                   Text(
                     post.title,
                     style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
+                        fontSize: 21,
+                        fontFamily: 'Georgia',
+                        fontFamilyFallback: StudioPageStyle.serif,
+                        fontWeight: FontWeight.w700,
                         height: 1.3,
                         color: _kInk),
                   ),
@@ -686,7 +719,7 @@ class _BlogListCard extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                          fontSize: 13, height: 1.5, color: Color(0xFF6B7280)),
+                          fontSize: 13, height: 1.5, color: _kMuted),
                     ),
                   ],
                   const SizedBox(height: 10),

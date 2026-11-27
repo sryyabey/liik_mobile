@@ -18,6 +18,8 @@ void main() {
     // Wait for initial async operations (e.g. SharedPreferences token check)
     await tester.pumpAndSettle(const Duration(seconds: 1));
 
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
     expect(find.byType(MaterialApp), findsOneWidget);
   });
 }

@@ -72,6 +72,21 @@ Future<void> openTicket(WidgetTester tester) async {
 void main() {
   setUp(() =>
       SharedPreferences.setMockInitialValues({'bearer_token': 'test-token'}));
+  for (final data in [null, <dynamic>[]]) {
+    testWidgets('Empty support list accepts data=$data', (tester) async {
+      await http.runWithClient(() async {
+        await tester.pumpWidget(supportApp(defaultLiikLocale));
+        await tester.pumpAndSettle();
+        final loc = AppLocalizations.of(tester.element(find.byType(SupportPage)));
+        expect(find.text(loc.supportEmpty), findsOneWidget);
+        expect(find.text(loc.supportLoadError), findsNothing);
+        expect(tester.takeException(), isNull);
+      }, () => MockClient((r) async => supportJson({
+            'code': 'OK', 'message': 'OK', 'type': 'success',
+            'data': data, 'meta': <String, dynamic>{},
+          })));
+    });
+  }
   for (final locale in liikLocales) {
     for (final scale in [1.0, 1.8]) {
       testWidgets('Support list, conversation and form $locale $scale',

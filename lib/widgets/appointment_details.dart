@@ -196,8 +196,9 @@ class _AppointmentDetailsState extends State<_AppointmentDetails> {
                 if ((customer['phone']?.toString() ?? '').isNotEmpty)
                   field(
                       loc.appointmentsFieldPhone,
-                      '${customer['country_code'] ?? ''} ${customer['phone']}'
-                          .trim()),
+                      customer['phone_e164']?.toString() ??
+                          '${customer['country_code'] ?? ''} ${customer['phone']}'
+                              .trim()),
                 if ((customer['email']?.toString() ?? '').isNotEmpty)
                   field(loc.emailLabel, customer['email'].toString()),
                 field(loc.calendarDateTimeSection,

@@ -1,4 +1,5 @@
 {
+  "originHash" : "de41c2267d1b88242a576897d540e9eff7c2351d519a110eb13e0fd1880cac33",
   "pins" : [
     {
       "identity" : "app-check",
@@ -77,10 +78,10 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/TimOliver/TOCropViewController.git",
       "state" : {
-        "revision" : "9782ecf30b5d16dfc95c89c939180adf457a2e82",
-        "version" : "3.2.0"
+        "revision" : "ed49bd95ed34debf02968fe1ec0d9bdb3577ba93",
+        "version" : "3.3.0"
       }
     }
   ],
-  "version" : 2
+  "version" : 3
 }

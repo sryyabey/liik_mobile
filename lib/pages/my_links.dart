@@ -6,14 +6,19 @@ import 'package:liik_mobile/main_tabs_page.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
-const _blue = Color(0xFF0866EB);
-const _ink = Color(0xFF0C2032);
-const _muted = Color(0xFF627183);
-const _border = Color(0xFFE5EAF1);
-const _background = Color(0xFFFAFBFD);
+import '../widgets/studio_page.dart';
+
+const _accent = StudioPageStyle.primary;
+const _ink = StudioPageStyle.ink;
+const _muted = StudioPageStyle.secondary;
+const _border = StudioPageStyle.border;
+const _background = StudioPageStyle.background;
 
 class MyLinksPage extends StatefulWidget {
-  const MyLinksPage({super.key});
+  const MyLinksPage({super.key, this.sectionTabs});
+
+  final PreferredSizeWidget? sectionTabs;
+
   @override
   State<MyLinksPage> createState() => _MyLinksPageState();
 }
@@ -60,7 +65,7 @@ class _MyLinksPageState extends State<MyLinksPage> {
   Color _color(dynamic value) {
     final hex = value?.toString().replaceAll('#', '') ?? '';
     if (!RegExp(r'^(?:[a-fA-F0-9]{6}|[a-fA-F0-9]{8})$').hasMatch(hex)) {
-      return _blue;
+      return _accent;
     }
     return Color(int.parse(hex.length == 6 ? 'ff$hex' : hex, radix: 16));
   }
@@ -81,7 +86,7 @@ class _MyLinksPageState extends State<MyLinksPage> {
       ..showSnackBar(SnackBar(
           content: Text(message),
           backgroundColor:
-              error ? const Color(0xFFCF354D) : const Color(0xFF008577),
+              error ? const Color(0xFFCF354D) : StudioPageStyle.primary,
           behavior: SnackBarBehavior.floating));
   }
 
@@ -426,7 +431,7 @@ class _MyLinksPageState extends State<MyLinksPage> {
                                           padding: EdgeInsets.all(24),
                                           child: Center(
                                               child: CircularProgressIndicator(
-                                                  color: _blue)))
+                                                  color: _accent)))
                                     else if (_settingsError != null) ...[
                                       Text(_settingsError!,
                                           style:
@@ -674,7 +679,7 @@ class _MyLinksPageState extends State<MyLinksPage> {
                                                       }
                                                     },
                                               style: FilledButton.styleFrom(
-                                                  backgroundColor: _blue,
+                                                  backgroundColor: _accent,
                                                   padding: const EdgeInsets
                                                       .symmetric(
                                                       vertical: 16,
@@ -717,8 +722,8 @@ class _MyLinksPageState extends State<MyLinksPage> {
         key: ValueKey('link-${link['id']}'),
         margin: const EdgeInsets.only(bottom: 12),
         decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
+            color: StudioPageStyle.surface,
+            borderRadius: StudioPageStyle.cardCorners,
             border: Border.all(color: _border)),
         child: Padding(
             padding: const EdgeInsets.all(16),
@@ -729,10 +734,10 @@ class _MyLinksPageState extends State<MyLinksPage> {
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                        color: const Color(0xFFEAF1FF),
+                        color: StudioPageStyle.mint,
                         borderRadius: BorderRadius.circular(14)),
-                    child:
-                        const Icon(Icons.link_rounded, color: _blue, size: 22)),
+                    child: const Icon(Icons.link_rounded,
+                        color: _accent, size: 22)),
                 const SizedBox(width: 12),
                 Expanded(
                     child: Column(
@@ -834,9 +839,9 @@ class _MyLinksPageState extends State<MyLinksPage> {
             Container(
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
-                    color: const Color(0xFFEAF1FF),
+                    color: StudioPageStyle.mint,
                     borderRadius: BorderRadius.circular(20)),
-                child: Icon(icon, color: _blue, size: 34)),
+                child: Icon(icon, color: _accent, size: 34)),
             const SizedBox(height: 16),
             Text(title,
                 textAlign: TextAlign.center,
@@ -867,11 +872,15 @@ class _MyLinksPageState extends State<MyLinksPage> {
               onPressed: _back,
               tooltip: MaterialLocalizations.of(context).backButtonTooltip,
               icon: const Icon(Icons.arrow_back_rounded)),
-          title: Text(loc.myLinksTitle,
+          title: Text(
+              widget.sectionTabs == null
+                  ? loc.myLinksTitle
+                  : loc.appearanceTitle,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style:
                   const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+          bottom: widget.sectionTabs,
           actions: [
             IconButton(
                 onPressed: _busy ? null : _refresh,
@@ -881,7 +890,7 @@ class _MyLinksPageState extends State<MyLinksPage> {
       body: SafeArea(
           child: RefreshIndicator(
               onRefresh: _refresh,
-              color: _blue,
+              color: _accent,
               child: CustomScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   slivers: [
@@ -894,7 +903,9 @@ class _MyLinksPageState extends State<MyLinksPage> {
                               Text(loc.myLinksTitle,
                                   style: const TextStyle(
                                       color: _ink,
-                                      fontSize: 30,
+                                      fontFamily: 'Georgia',
+                                      fontFamilyFallback: StudioPageStyle.serif,
+                                      fontSize: 32,
                                       height: 1.15,
                                       fontWeight: FontWeight.w800,
                                       letterSpacing: -1)),
@@ -915,7 +926,7 @@ class _MyLinksPageState extends State<MyLinksPage> {
                                           size: 20),
                                       label: Text(loc.myLinksNewLink),
                                       style: FilledButton.styleFrom(
-                                          backgroundColor: _blue,
+                                          backgroundColor: _accent,
                                           padding: const EdgeInsets.symmetric(
                                               horizontal: 16, vertical: 15),
                                           shape: RoundedRectangleBorder(
@@ -936,8 +947,8 @@ class _MyLinksPageState extends State<MyLinksPage> {
                           child: Padding(
                               padding: EdgeInsets.all(40),
                               child: Center(
-                                  child:
-                                      CircularProgressIndicator(color: _blue))))
+                                  child: CircularProgressIndicator(
+                                      color: _accent))))
                     else if (_loadError != null)
                       SliverToBoxAdapter(
                           child: _message(Icons.cloud_off_outlined,

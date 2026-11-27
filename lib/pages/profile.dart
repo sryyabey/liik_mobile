@@ -63,7 +63,7 @@ class _ProfilePageState extends State<ProfilePage> {
   String? _avatarFileName;
   Map<String, dynamic>? _packInfo;
   static const Color _backgroundColor = StudioPageStyle.background;
-  static const Color _primaryColor = Color(0xFF0866EB);
+  static const Color _primaryColor = StudioPageStyle.primary;
 
   @override
   void initState() {
@@ -504,13 +504,13 @@ class _ProfilePageState extends State<ProfilePage> {
               style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
-                  color: danger ? accent : const Color(0xFF0C2032)))),
+                  color: danger ? accent : StudioPageStyle.ink))),
     ]);
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          color: StudioPageStyle.surface,
+          borderRadius: StudioPageStyle.cardCorners,
           border: Border.all(
               color:
                   danger ? const Color(0xFFF1DCDC) : StudioPageStyle.border)),
@@ -556,7 +556,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
   Widget _buildAvatar() {
     final fallback = Container(
-        color: const Color(0xFFEAF1FF),
+        color: StudioPageStyle.mint,
         alignment: Alignment.center,
         child: Text(
             _nameController.text.trim().isEmpty
@@ -580,11 +580,10 @@ class _ProfilePageState extends State<ProfilePage> {
               child: Container(
                   padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(28),
-                      border: Border.all(color: const Color(0xFFD9E6FA))),
-                  child: ClipRRect(
-                      borderRadius: BorderRadius.circular(24), child: avatar))),
+                      color: StudioPageStyle.surface,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: StudioPageStyle.border)),
+                  child: ClipOval(child: avatar))),
           Positioned(
               right: 0,
               bottom: 0,
@@ -607,7 +606,9 @@ class _ProfilePageState extends State<ProfilePage> {
               ? loc.profileNameMissing
               : _nameController.text,
           style: const TextStyle(
-              fontSize: 23,
+              fontFamily: 'Georgia',
+              fontFamilyFallback: StudioPageStyle.serif,
+              fontSize: 26,
               height: 1.2,
               fontWeight: FontWeight.w800,
               letterSpacing: -.5,
@@ -635,12 +636,9 @@ class _ProfilePageState extends State<ProfilePage> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-          gradient: const LinearGradient(
-              colors: [Color(0xFFEAF1FF), Color(0xFFF2FBFA)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight),
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: const Color(0xFFDCE7F5))),
+          color: StudioPageStyle.surface,
+          borderRadius: StudioPageStyle.cardCorners,
+          border: Border.all(color: StudioPageStyle.border)),
       child: LayoutBuilder(builder: (context, constraints) {
         if (constraints.maxWidth < 300 ||
             MediaQuery.textScalerOf(context).scale(14) > 20) {
@@ -673,7 +671,7 @@ class _ProfilePageState extends State<ProfilePage> {
     return InputDecoration(
       labelText: label,
       filled: true,
-      fillColor: const Color(0xFFF8FAFD),
+      fillColor: StudioPageStyle.background,
       labelStyle:
           const TextStyle(color: StudioPageStyle.secondary, fontSize: 13),
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
@@ -707,7 +705,7 @@ class _ProfilePageState extends State<ProfilePage> {
         const SizedBox(height: 8),
         Text(loc.profileTimezoneHint,
             style: const TextStyle(
-                color: Color(0xFF627183), fontSize: 12, height: 1.5)),
+                color: StudioPageStyle.secondary, fontSize: 12, height: 1.5)),
       ]);
 
   Future<void> _pickTimezone() async {
@@ -767,7 +765,7 @@ class _ProfilePageState extends State<ProfilePage> {
                           Expanded(
                               child: Text(loc.profileTimezone,
                                   style: const TextStyle(
-                                      color: Color(0xFF0C2032),
+                                      color: StudioPageStyle.ink,
                                       fontSize: 22,
                                       fontWeight: FontWeight.w700))),
                           IconButton(
@@ -807,7 +805,8 @@ class _ProfilePageState extends State<ProfilePage> {
                                             separatorBuilder: (_, __) =>
                                                 const Divider(
                                                     height: 1,
-                                                    color: Color(0xFFE5EAF1)),
+                                                    color:
+                                                        StudioPageStyle.border),
                                             itemBuilder: (_, index) {
                                               final zone = filtered[index];
                                               final id = zone['id'].toString();
@@ -823,8 +822,8 @@ class _ProfilePageState extends State<ProfilePage> {
                                                       ? const Icon(
                                                           Icons
                                                               .check_circle_rounded,
-                                                          color:
-                                                              Color(0xFF0866EB))
+                                                          color: StudioPageStyle
+                                                              .primary)
                                                       : null,
                                                   onTap: () => Navigator.of(ctx)
                                                       .pop(id));
@@ -962,7 +961,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 child: _passwordSavedRecently
                     ? const Icon(Icons.check_circle,
                         key: ValueKey('password_saved'),
-                        color: Colors.green,
+                        color: _primaryColor,
                         size: 28)
                     : const SizedBox(
                         key: ValueKey('password_unsaved'),
@@ -1032,7 +1031,7 @@ class _ProfilePageState extends State<ProfilePage> {
               height: 34,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                  color: const Color(0xFFEAF1FF),
+                  color: StudioPageStyle.mint,
                   borderRadius: BorderRadius.circular(10)),
               child: const Icon(Icons.person_outline_rounded,
                   size: 18, color: _primaryColor)),
@@ -1063,6 +1062,7 @@ class _ProfilePageState extends State<ProfilePage> {
               ? const Center(child: CircularProgressIndicator())
               : RefreshIndicator(
                   onRefresh: _loadProfile,
+                  color: _primaryColor,
                   child: SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.all(16),
@@ -1074,20 +1074,20 @@ class _ProfilePageState extends State<ProfilePage> {
                             margin: const EdgeInsets.only(bottom: 12),
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: Colors.green.shade50,
+                              color: StudioPageStyle.mint,
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: Colors.green.shade200),
+                              border: Border.all(color: StudioPageStyle.border),
                             ),
                             child: Row(
                               children: [
                                 const Icon(Icons.check_circle,
-                                    color: Colors.green),
+                                    color: _primaryColor),
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
                                     loc.profileSaved,
                                     style: const TextStyle(
-                                      color: Colors.green,
+                                      color: _primaryColor,
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
@@ -1124,7 +1124,7 @@ class _ProfilePageState extends State<ProfilePage> {
         if (!_loadingProfile)
           Container(
               decoration: const BoxDecoration(
-                  color: Colors.white,
+                  color: StudioPageStyle.surface,
                   border:
                       Border(top: BorderSide(color: StudioPageStyle.border))),
               child: SafeArea(
@@ -1161,7 +1161,7 @@ class _ProfilePageState extends State<ProfilePage> {
                       )))),
         if (widget.showBottomNav)
           MainNavBar(
-              currentIndex: 3,
+              currentIndex: 0,
               onIndexSelected: widget.onTabSelected,
               allowReselectCurrent: true),
       ]),

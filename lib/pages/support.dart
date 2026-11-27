@@ -7,12 +7,13 @@ import '../config.dart';
 import '../l10n/app_localizations.dart';
 import '../main_tabs_page.dart';
 import '../user_timezone.dart';
+import '../widgets/studio_page.dart';
 
-const _blue = Color(0xFF0866EB),
-    _ink = Color(0xFF0C2032),
-    _muted = Color(0xFF627183),
-    _border = Color(0xFFE5EAF1),
-    _background = Color(0xFFFAFBFD);
+const _accent = StudioPageStyle.primary,
+    _ink = StudioPageStyle.ink,
+    _muted = StudioPageStyle.secondary,
+    _border = StudioPageStyle.border,
+    _background = StudioPageStyle.background;
 const _headers = {
   'Accept': 'application/json',
   'Content-Type': 'application/json'
@@ -36,9 +37,9 @@ String _status(AppLocalizations loc, dynamic status) => switch (status) {
       _ => loc.supportStatusPending
     };
 Color _statusColor(dynamic status) => switch (status) {
-      'open' => _blue,
+      'open' => _accent,
       'pending' || 'in_progress' => const Color(0xFFAD6A0B),
-      'resolved' => const Color(0xFF008577),
+      'resolved' => StudioPageStyle.primary,
       _ => _muted
     };
 String _priority(AppLocalizations loc, dynamic priority) => switch (priority) {
@@ -74,13 +75,13 @@ void _snack(BuildContext context, String message, {bool success = false}) =>
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(message),
         backgroundColor:
-            success ? const Color(0xFF008577) : const Color(0xFFCF354D),
+            success ? StudioPageStyle.primary : const Color(0xFFCF354D),
         behavior: SnackBarBehavior.floating));
 InputDecoration _field(String label) => InputDecoration(
     labelText: label,
     alignLabelWithHint: true,
     filled: true,
-    fillColor: Colors.white,
+    fillColor: StudioPageStyle.surface,
     contentPadding: const EdgeInsets.all(16),
     border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
@@ -141,7 +142,12 @@ class _SupportPageState extends State<SupportPage> {
           Uri.parse('$apiBaseUrl/api/support/tickets'),
           headers: _headers);
       if (response.statusCode != 200) throw Exception();
-      final data = jsonDecode(response.body)['data'];
+      final payload = jsonDecode(response.body);
+      if (payload is! Map || !payload.containsKey('data')) {
+        throw const FormatException();
+      }
+      // Older API responses normalize an empty collection to null.
+      final data = payload['data'] ?? <dynamic>[];
       if (data is! List) throw const FormatException();
       if (mounted && version == _request) {
         setState(() {
@@ -200,10 +206,10 @@ class _SupportPageState extends State<SupportPage> {
         Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-                color: const Color(0xFFEAF1FF),
+                color: StudioPageStyle.mint,
                 borderRadius: BorderRadius.circular(20)),
             child: Icon(retry ? Icons.cloud_off_outlined : Icons.forum_outlined,
-                color: _blue, size: 34)),
+                color: _accent, size: 34)),
         const SizedBox(height: 16),
         Text(message,
             textAlign: TextAlign.center,
@@ -217,9 +223,9 @@ class _SupportPageState extends State<SupportPage> {
         ]
       ]));
   Widget _card(Map<String, dynamic> ticket) => Material(
-      color: Colors.white,
+      color: StudioPageStyle.surface,
       shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: StudioPageStyle.cardCorners,
           side: const BorderSide(color: _border)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -236,11 +242,11 @@ class _SupportPageState extends State<SupportPage> {
                           Container(
                               padding: const EdgeInsets.all(10),
                               decoration: BoxDecoration(
-                                  color: const Color(0xFFEAF1FF),
+                                  color: StudioPageStyle.mint,
                                   borderRadius: BorderRadius.circular(12)),
                               child: const Icon(
                                   Icons.chat_bubble_outline_rounded,
-                                  color: _blue,
+                                  color: _accent,
                                   size: 20)),
                           const SizedBox(width: 12),
                           Expanded(
@@ -313,7 +319,7 @@ class _SupportPageState extends State<SupportPage> {
         body: SafeArea(
             child: RefreshIndicator(
                 onRefresh: _fetchTickets,
-                color: _blue,
+                color: _accent,
                 child: CustomScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     slivers: [
@@ -326,9 +332,12 @@ class _SupportPageState extends State<SupportPage> {
                                 Text(loc.supportTitle,
                                     style: const TextStyle(
                                         color: _ink,
+                                        fontFamily: 'Georgia',
+                                        fontFamilyFallback:
+                                            StudioPageStyle.serif,
                                         fontSize: 30,
                                         height: 1.15,
-                                        fontWeight: FontWeight.w800,
+                                        fontWeight: FontWeight.w700,
                                         letterSpacing: -1)),
                                 const SizedBox(height: 9),
                                 Text(loc.supportSubtitle,
@@ -345,7 +354,7 @@ class _SupportPageState extends State<SupportPage> {
                                             size: 20),
                                         label: Text(loc.supportNewTicket),
                                         style: FilledButton.styleFrom(
-                                            backgroundColor: _blue,
+                                            backgroundColor: _accent,
                                             padding: const EdgeInsets.symmetric(
                                                 horizontal: 16, vertical: 15),
                                             shape: RoundedRectangleBorder(
@@ -364,10 +373,10 @@ class _SupportPageState extends State<SupportPage> {
                                         selected: _filter == entry.key,
                                         onSelected: (_) =>
                                             setState(() => _filter = entry.key),
-                                        selectedColor: const Color(0xFFEAF1FF),
+                                        selectedColor: StudioPageStyle.mint,
                                         labelStyle: TextStyle(
                                             color: _filter == entry.key
-                                                ? _blue
+                                                ? _accent
                                                 : _muted,
                                             fontWeight: FontWeight.w600),
                                         side: const BorderSide(color: _border),
@@ -380,7 +389,7 @@ class _SupportPageState extends State<SupportPage> {
                                 padding: EdgeInsets.all(40),
                                 child: Center(
                                     child: CircularProgressIndicator(
-                                        color: _blue))))
+                                        color: _accent))))
                       else if (_error != null)
                         SliverToBoxAdapter(
                             child: _message(_error!, retry: true))
@@ -474,8 +483,10 @@ class _NewTicketSheetState extends State<_NewTicketSheet> {
                               child: Text(loc.supportNewTicket,
                                   style: const TextStyle(
                                       color: _ink,
+                                      fontFamily: 'Georgia',
+                                      fontFamilyFallback: StudioPageStyle.serif,
                                       fontSize: 24,
-                                      fontWeight: FontWeight.w800))),
+                                      fontWeight: FontWeight.w700))),
                           IconButton(
                               tooltip: loc.appointmentsClose,
                               onPressed: _saving
@@ -523,7 +534,7 @@ class _NewTicketSheetState extends State<_NewTicketSheet> {
                             child: FilledButton.icon(
                                 onPressed: _saving ? null : _send,
                                 style: FilledButton.styleFrom(
-                                    backgroundColor: _blue,
+                                    backgroundColor: _accent,
                                     padding: const EdgeInsets.symmetric(
                                         horizontal: 16, vertical: 16),
                                     shape: RoundedRectangleBorder(
@@ -678,10 +689,11 @@ class _TicketDetailSheetState extends State<_TicketDetailSheet> {
                 child: Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                        color: own ? const Color(0xFFEAF1FF) : Colors.white,
+                        color:
+                            own ? StudioPageStyle.mint : StudioPageStyle.soft,
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
-                            color: own ? const Color(0xFFD4E3FF) : _border)),
+                            color: own ? StudioPageStyle.border : _border)),
                     child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -691,7 +703,7 @@ class _TicketDetailSheetState extends State<_TicketDetailSheet> {
                                   : sender['name']?.toString() ??
                                       loc.supportSenderSupport,
                               style: TextStyle(
-                                  color: own ? _blue : _ink,
+                                  color: own ? _accent : _ink,
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700)),
                           const SizedBox(height: 8),
@@ -731,8 +743,11 @@ class _TicketDetailSheetState extends State<_TicketDetailSheet> {
                                     child: Text(loc.supportTicketDetail,
                                         style: const TextStyle(
                                             color: _ink,
+                                            fontFamily: 'Georgia',
+                                            fontFamilyFallback:
+                                                StudioPageStyle.serif,
                                             fontSize: 20,
-                                            fontWeight: FontWeight.w800))),
+                                            fontWeight: FontWeight.w700))),
                                 IconButton(
                                     tooltip: loc.appointmentsClose,
                                     onPressed: _busy
@@ -745,7 +760,7 @@ class _TicketDetailSheetState extends State<_TicketDetailSheet> {
                               child: _loading
                                   ? const Center(
                                       child: CircularProgressIndicator(
-                                          color: _blue))
+                                          color: _accent))
                                   : _error != null
                                       ? SingleChildScrollView(
                                           padding: const EdgeInsets.all(20),
@@ -826,7 +841,7 @@ class _TicketDetailSheetState extends State<_TicketDetailSheet> {
                                 padding:
                                     const EdgeInsets.fromLTRB(20, 12, 20, 16),
                                 decoration: const BoxDecoration(
-                                    color: Colors.white,
+                                    color: StudioPageStyle.surface,
                                     border: Border(
                                         top: BorderSide(color: _border))),
                                 child: closed
@@ -871,7 +886,7 @@ class _TicketDetailSheetState extends State<_TicketDetailSheet> {
                                                       style:
                                                           IconButton.styleFrom(
                                                               backgroundColor:
-                                                                  _blue,
+                                                                  _accent,
                                                               foregroundColor:
                                                                   Colors.white,
                                                               minimumSize:

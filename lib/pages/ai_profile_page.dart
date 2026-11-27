@@ -1,3 +1,4 @@
+import '../billing/plan_widgets.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:liik_mobile/widgets/theme_tier_badge.dart';
@@ -9,6 +10,7 @@ import 'package:liik_mobile/config.dart';
 import 'package:liik_mobile/l10n/app_localizations.dart';
 import '../auth.dart';
 import '../main_tabs_page.dart';
+import '../widgets/studio_page.dart';
 
 // ─── Link tipi meta verisi ────────────────────────────────────────────────────
 
@@ -62,11 +64,12 @@ class AiProfilePage extends StatefulWidget {
 class _AiProfilePageState extends State<AiProfilePage>
     with TickerProviderStateMixin {
   // ── Renkler ─────────────────────────────────────────────────────────────────
-  static const Color _primary = Color(0xFF0866EB);
-  static const Color _bg = Color(0xFFFAFBFD);
-  static const Color _darkBg = Color(0xFF0C1429);
-  static const Color _darkCard = Color(0xFF172239);
-  static const Color _aiAccent = Color(0xFFA78BFA);
+  static const _primary = StudioPageStyle.primary;
+  static const _bg = StudioPageStyle.background;
+  static const _aiAccent = Color(0xFF6541A4);
+  static const _aiSoft = Color(0xFFF0E9FB);
+  static const _aiBorder = Color(0xFFDECFEE);
+  final _outputKey = GlobalKey();
 
   // ── Animasyon ────────────────────────────────────────────────────────────────
   late final AnimationController _glowCtrl;
@@ -118,6 +121,7 @@ class _AiProfilePageState extends State<AiProfilePage>
   final _seoKeywordsCtrl = TextEditingController();
 
   int _remainingGenerations = 0;
+  int _dailyGenerationLimit = 5;
   bool _generating = false;
   bool _generateSuccess = false;
   bool _saving = false;
@@ -166,7 +170,7 @@ class _AiProfilePageState extends State<AiProfilePage>
     _glowCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1800),
-    )..repeat(reverse: true);
+    );
     _glowAnim = Tween<double>(begin: 0.5, end: 1.0).animate(
       CurvedAnimation(parent: _glowCtrl, curve: Curves.easeInOut),
     );
@@ -284,6 +288,7 @@ class _AiProfilePageState extends State<AiProfilePage>
             .toList();
         final currentTheme = data['current_theme_id'] as int?;
         final remaining = data['remaining_generations'] as int? ?? 0;
+        final dailyLimit = data['daily_generation_limit'] as int?;
         final professions = (data['professions'] as List? ?? [])
             .map((e) => e.toString())
             .toList();
@@ -328,6 +333,7 @@ class _AiProfilePageState extends State<AiProfilePage>
           _selectedThemeId = currentTheme;
           _savedThemeId = currentTheme;
           _remainingGenerations = remaining;
+          _dailyGenerationLimit = dailyLimit ?? 5;
           _userId = userId;
           _userSlug = userSlug;
           _linkState
@@ -378,7 +384,10 @@ class _AiProfilePageState extends State<AiProfilePage>
   Future<void> _generateWithAI() async {
     if (!_generateFormKey.currentState!.validate()) return;
 
-    // Mesaj döngüsü başlat
+    if (!MediaQuery.disableAnimationsOf(context)) {
+      _glowCtrl.repeat(reverse: true);
+    }
+    FocusScope.of(context).unfocus();
     setState(() {
       _generating = true;
       _generateSuccess = false;
@@ -408,10 +417,19 @@ class _AiProfilePageState extends State<AiProfilePage>
         }),
       );
 
+      if (!mounted) return;
       final root = _tryDecode(res.body);
       final body = (root?['data'] as Map?)?.cast<String, dynamic>() ?? root;
 
       if (res.statusCode == 200 && body != null) {
+        const generatedFields = [
+          'description', 'footer', 'seo_title', 'seo_description', 'seo_keywords'
+        ];
+        if (generatedFields.any((field) =>
+            body[field] is! String || (body[field] as String).trim().isEmpty)) {
+          _snack(loc.aiProfileIncompleteResponse);
+          return;
+        }
         _msgTimer?.cancel();
         setState(() {
           _descCtrl.text = body['description']?.toString() ?? '';
@@ -424,18 +442,30 @@ class _AiProfilePageState extends State<AiProfilePage>
           _generateSuccess = true;
           _generating = false;
         });
-        _successCtrl.forward(from: 0);
-        // 1.8 saniye başarı göster, sonra overlay kapat
+        final reduceMotion = MediaQuery.disableAnimationsOf(context);
+        if (reduceMotion) {
+          _successCtrl.value = 1;
+        } else {
+          _successCtrl.forward(from: 0);
+        }
         await Future.delayed(const Duration(milliseconds: 1800));
-        if (mounted)
-          setState(() {
-            _generateSuccess = false;
-          });
+        if (!mounted) return;
+        final result = _outputKey.currentContext;
+        if (result != null) {
+          Scrollable.ensureVisible(result,
+              duration: reduceMotion
+                  ? Duration.zero
+                  : const Duration(milliseconds: 280),
+              curve: Curves.easeOut);
+        }
       } else if (res.statusCode == 429) {
         final msg = body?['error']?.toString() ??
             root?['message']?.toString() ??
             AppLocalizations.of(context).aiProfileLimitReached;
-        final rem = body?['remaining_generations'] as int? ?? 0;
+        final meta = root?['meta'];
+        final rem = body?['remaining_generations'] as int? ??
+            (meta is Map ? meta['remaining_generations'] as int? : null) ??
+            _remainingGenerations;
         setState(() => _remainingGenerations = rem);
         _snack(msg);
       } else if (res.statusCode == 422 && body != null) {
@@ -452,14 +482,16 @@ class _AiProfilePageState extends State<AiProfilePage>
             loc.aiProfileGenerateHttpError(res.statusCode));
       }
     } catch (e) {
-      _snack(loc.aiProfileConnectionError(e));
+      if (mounted) _snack(loc.aiProfileConnectionError(e));
     } finally {
       _msgTimer?.cancel();
-      if (mounted)
+      if (mounted) {
+        _glowCtrl.stop();
         setState(() {
           _generating = false;
           _generateSuccess = false;
         });
+      }
     }
   }
 
@@ -519,6 +551,10 @@ class _AiProfilePageState extends State<AiProfilePage>
   // ─── API: POST /api/ai-profile/theme ────────────────────────────────────────
 
   Future<void> _saveTheme(int themeId) async {
+    final selected = _themes.where((theme) => theme['id'] == themeId);
+    if (selected.isNotEmpty && isPremiumTheme(selected.first)) {
+      if (!await requirePlanFeature(context, theme: true) || !mounted) return;
+    }
     setState(() {
       _selectedThemeId = themeId;
       _savingTheme = true;
@@ -693,7 +729,7 @@ class _AiProfilePageState extends State<AiProfilePage>
       labelStyle: const TextStyle(color: Color(0xFF9CA3AF), fontSize: 13),
       errorStyle: const TextStyle(fontSize: 11),
       filled: true,
-      fillColor: const Color(0xFFF9FAFB),
+      fillColor: _bg,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
@@ -720,9 +756,9 @@ class _AiProfilePageState extends State<AiProfilePage>
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE5EAF1)),
+        color: StudioPageStyle.surface,
+        borderRadius: StudioPageStyle.cardCorners,
+        border: Border.all(color: StudioPageStyle.border),
       ),
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -732,11 +768,10 @@ class _AiProfilePageState extends State<AiProfilePage>
             Container(
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                    colors: [Color(0xFF0866EB), Color(0xFF7C3AED)]),
+                color: _aiSoft,
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Icon(icon, size: 14, color: Colors.white),
+              child: Icon(icon, size: 14, color: _aiAccent),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -744,7 +779,7 @@ class _AiProfilePageState extends State<AiProfilePage>
                     style: const TextStyle(
                         fontWeight: FontWeight.w700,
                         fontSize: 15,
-                        color: Color(0xFF0C2032)))),
+                        color: StudioPageStyle.ink))),
           ]),
           const SizedBox(height: 14),
           child,
@@ -753,29 +788,16 @@ class _AiProfilePageState extends State<AiProfilePage>
     );
   }
 
-  // AI kart — koyu gradient kenarlık
-  Widget _aiCard({required Widget child}) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        gradient: const LinearGradient(
-          colors: [Color(0xFF0866EB), Color(0xFF7C3AED), Color(0xFF9333EA)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-      ),
-      padding: const EdgeInsets.all(1.5),
-      child: Container(
+  Widget _aiCard({required Widget child}) => Container(
+        margin: const EdgeInsets.only(bottom: 16),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: _darkCard,
-          borderRadius: BorderRadius.circular(18.5),
+          color: StudioPageStyle.surface,
+          borderRadius: StudioPageStyle.cardCorners,
+          border: Border.all(color: _aiBorder),
         ),
-        padding: const EdgeInsets.all(20),
         child: child,
-      ),
-    );
-  }
+      );
 
   // ─── BUILD ───────────────────────────────────────────────────────────────────
 
@@ -826,7 +848,7 @@ class _AiProfilePageState extends State<AiProfilePage>
                           padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(
-                              colors: [Color(0xFF0866EB), Color(0xFF9333EA)],
+                              colors: [_primary, _aiAccent],
                             ),
                             borderRadius: BorderRadius.circular(8),
                           ),
@@ -885,11 +907,12 @@ class _AiProfilePageState extends State<AiProfilePage>
           expandedHeight:
               MediaQuery.textScalerOf(context).scale(14) > 20 ? 255 : 200,
           pinned: true,
-          backgroundColor: _darkBg,
+          backgroundColor: StudioPageStyle.background,
+          surfaceTintColor: Colors.transparent,
           elevation: 0,
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios_new,
-                size: 19, color: Colors.white),
+                size: 19, color: StudioPageStyle.ink),
             onPressed: () => Navigator.of(context).canPop()
                 ? Navigator.of(context).pop()
                 : Navigator.of(context).pushAndRemoveUntil(
@@ -905,8 +928,8 @@ class _AiProfilePageState extends State<AiProfilePage>
             isScrollable: true,
             tabAlignment: TabAlignment.center,
             controller: _tabController,
-            labelColor: Colors.white,
-            unselectedLabelColor: Colors.white.withValues(alpha: 0.45),
+            labelColor: _aiAccent,
+            unselectedLabelColor: StudioPageStyle.secondary,
             indicatorColor: _aiAccent,
             indicatorWeight: 2.5,
             labelStyle:
@@ -970,18 +993,13 @@ class _AiProfilePageState extends State<AiProfilePage>
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               gradient: const LinearGradient(
-                colors: [
-                  Color(0xFF0866EB),
-                  Color(0xFF9333EA),
-                  Color(0xFF0866EB)
-                ],
+                colors: [_primary, _aiAccent, _primary],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF0866EB)
-                      .withValues(alpha: _glowAnim.value * 0.8),
+                  color: _primary.withValues(alpha: _glowAnim.value * 0.8),
                   blurRadius: 32,
                   spreadRadius: 4,
                 ),
@@ -1106,109 +1124,57 @@ class _AiProfilePageState extends State<AiProfilePage>
     );
   }
 
-  Widget _buildLoadingScreen() {
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [_darkBg, Color(0xFF1A0E3A)],
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-        ),
-      ),
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.auto_awesome, size: 40, color: _aiAccent),
-            const SizedBox(height: 20),
-            const CircularProgressIndicator(color: _aiAccent, strokeWidth: 2),
+  Widget _buildLoadingScreen() => ColoredBox(
+        color: _bg,
+        child: Center(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const Icon(Icons.auto_awesome, size: 36, color: _aiAccent),
             const SizedBox(height: 16),
+            const CircularProgressIndicator(color: _aiAccent, strokeWidth: 2),
+            const SizedBox(height: 12),
             Text(loc.aiProfileLoading,
-                style: const TextStyle(color: Colors.white54, fontSize: 13)),
-          ],
+                style: const TextStyle(color: StudioPageStyle.secondary)),
+          ]),
         ),
-      ),
-    );
-  }
+      );
 
-  Widget _buildAppBarHero() {
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Color(0xFF0C1429), Color(0xFF152E5C), Color(0xFF2B2054)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+  Widget _buildAppBarHero() => Container(
+        decoration: const BoxDecoration(
+          gradient:
+              LinearGradient(colors: [StudioPageStyle.background, _aiSoft]),
         ),
-      ),
-      child: Stack(
-        children: [
-          // Dekoratif ışık noktaları
-          Positioned(
-              top: 30,
-              right: 40,
-              child: _glowDot(20, _aiAccent.withValues(alpha: 0.15))),
-          Positioned(
-              top: 60,
-              right: 100,
-              child: _glowDot(10, Colors.white.withValues(alpha: 0.06))),
-          Positioned(
-              top: 15,
-              left: 60,
-              child: _glowDot(8, _aiAccent.withValues(alpha: 0.1))),
-          Positioned(
-              bottom: 60,
-              right: 30,
-              child:
-                  _glowDot(14, const Color(0xFF9333EA).withValues(alpha: 0.2))),
-          Positioned(
-              bottom: 50,
-              left: 30,
-              child: _glowDot(6, Colors.white.withValues(alpha: 0.07))),
-
-          // İçerik
-          Positioned(
-            left: 24,
-            right: 24,
-            bottom: 52,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Image.asset(
-                  'assets/liik-logo-2.png',
-                  width: 112,
-                  height: 60,
-                  fit: BoxFit.contain,
-                  semanticLabel: 'Liik',
-                ),
-                const SizedBox(height: 8),
-                Text(loc.aiProfileTitle,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 24,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.5)),
-                const SizedBox(height: 4),
-                Text(loc.aiProfileSubtitle,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.5),
-                        fontSize: 12)),
-              ],
+        alignment: Alignment.bottomCenter,
+        padding: const EdgeInsets.fromLTRB(24, 0, 24, 56),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: const BoxDecoration(
+              color: _aiSoft,
+              borderRadius: StudioPageStyle.cardCorners,
             ),
+            child: const Icon(Icons.auto_awesome, color: _aiAccent, size: 23),
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _glowDot(double size, Color color) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-    );
-  }
+          const SizedBox(height: 6),
+          Text(loc.aiProfileTitle,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                  color: StudioPageStyle.ink,
+                  fontFamily: 'Georgia',
+                  fontFamilyFallback: StudioPageStyle.serif,
+                  fontSize: 26,
+                  height: 1.1,
+                  fontWeight: FontWeight.w700)),
+          const SizedBox(height: 4),
+          Text(loc.aiProfileSubtitle,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                  color: StudioPageStyle.secondary, fontSize: 12)),
+        ]),
+      );
 
   // ─── Hata ekranı ─────────────────────────────────────────────────────────────
 
@@ -1253,15 +1219,18 @@ class _AiProfilePageState extends State<AiProfilePage>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildGenerateForm(),
+                KeyedSubtree(key: _outputKey, child: _buildOutputSection()),
                 _buildBioPreviewButton(),
-                _buildOutputSection(),
                 _buildSeoSection(),
               ],
             ),
           ),
         ),
         Container(
-          color: Colors.white,
+          decoration: const BoxDecoration(
+            color: StudioPageStyle.surface,
+            border: Border(top: BorderSide(color: StudioPageStyle.border)),
+          ),
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
           child: SafeArea(
             top: false,
@@ -1305,30 +1274,7 @@ class _AiProfilePageState extends State<AiProfilePage>
             // Başlık + hak sayacı
             Row(
               children: [
-                AnimatedBuilder(
-                  animation: _glowAnim,
-                  builder: (_, __) => Container(
-                    padding: const EdgeInsets.all(9),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF0866EB), Color(0xFF9333EA)],
-                      ),
-                      boxShadow: canGenerate
-                          ? [
-                              BoxShadow(
-                                color: _primary.withValues(
-                                    alpha: _glowAnim.value * 0.6),
-                                blurRadius: 16,
-                                spreadRadius: 2,
-                              ),
-                            ]
-                          : [],
-                    ),
-                    child: const Icon(Icons.auto_awesome,
-                        size: 18, color: Colors.white),
-                  ),
-                ),
+                const Icon(Icons.auto_awesome, size: 23, color: _aiAccent),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -1336,12 +1282,12 @@ class _AiProfilePageState extends State<AiProfilePage>
                     children: [
                       Text(loc.aiProfileGenerateTitle,
                           style: const TextStyle(
-                              color: Colors.white,
+                              color: StudioPageStyle.ink,
                               fontWeight: FontWeight.w700,
                               fontSize: 16)),
                       Text(loc.aiProfileGenerateSubtitle,
                           style: const TextStyle(
-                              color: const Color(0xFF9CA3AF), fontSize: 11)),
+                              color: StudioPageStyle.secondary, fontSize: 12)),
                     ],
                   ),
                 ),
@@ -1418,142 +1364,41 @@ class _AiProfilePageState extends State<AiProfilePage>
     );
   }
 
-  Widget _buildRemainingPill() {
-    // Toplam hak sabit 5 kabul ediyoruz; API'den gelen remaining üzerinden dolu/boş hesapla
-    const total = 5;
-    final used = (total - _remainingGenerations).clamp(0, total);
-    final has = _remainingGenerations > 0;
-
-    return AnimatedBuilder(
-      animation: _glowAnim,
-      builder: (_, __) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+  Widget _buildRemainingPill() => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
         decoration: BoxDecoration(
-          color: has
-              ? _primary.withValues(alpha: 0.2)
-              : Colors.orange.withValues(alpha: 0.15),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: has
-                ? _aiAccent.withValues(alpha: _glowAnim.value * 0.6)
-                : Colors.orange.withValues(alpha: 0.4),
-          ),
+          color: _aiSoft,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: _aiBorder),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Nokta indikatörleri
-            ...List.generate(total, (i) {
-              final filled = i < (total - used);
-              return Padding(
-                padding: const EdgeInsets.only(right: 3),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 300),
-                  width: 7,
-                  height: 7,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: filled
-                        ? _aiAccent.withValues(
-                            alpha: _glowAnim.value * 0.4 + 0.6)
-                        : Colors.white.withValues(alpha: 0.15),
-                  ),
-                ),
-              );
-            }),
-            const SizedBox(width: 5),
-            Text(
-              has ? '$_remainingGenerations' : '0',
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w800,
-                color: has ? _aiAccent : Colors.orange,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+        child: Text('$_remainingGenerations / $_dailyGenerationLimit',
+            style: const TextStyle(
+                color: _aiAccent, fontSize: 11, fontWeight: FontWeight.w700)),
+      );
 
-  Widget _buildGenerateButton(bool canGenerate) {
-    if (!canGenerate) {
-      return Container(
+  Widget _buildGenerateButton(bool canGenerate) => SizedBox(
         width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.05),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.lock_outline, size: 16, color: Color(0xFF6B7280)),
-            const SizedBox(width: 8),
-            Text(loc.aiProfileGenerateLocked,
-                style: const TextStyle(
-                    color: const Color(0xFF6B7280),
-                    fontWeight: FontWeight.w600)),
-          ],
+        child: FilledButton.icon(
+          onPressed: !canGenerate || _generating ? null : _generateWithAI,
+          icon: Icon(canGenerate ? Icons.auto_awesome : Icons.lock_outline,
+              size: 18),
+          label: Text(
+              !canGenerate
+                  ? loc.aiProfileGenerateLocked
+                  : _generating
+                      ? loc.aiProfileGenerating
+                      : loc.aiProfileGenerateButton,
+              textAlign: TextAlign.center),
+          style: FilledButton.styleFrom(
+            backgroundColor: _primary,
+            foregroundColor: Colors.white,
+            minimumSize: const Size(0, 48),
+            shape: RoundedRectangleBorder(
+                borderRadius: StudioPageStyle.cardCorners),
+          ),
         ),
       );
-    }
 
-    return AnimatedBuilder(
-      animation: _glowAnim,
-      builder: (_, __) => GestureDetector(
-        onTap: _generating ? null : _generateWithAI,
-        child: Container(
-          width: double.infinity,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            gradient: const LinearGradient(
-              colors: [Color(0xFF4F46E5), Color(0xFF7C3AED), Color(0xFF9333EA)],
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: _primary.withValues(alpha: _glowAnim.value * 0.5),
-                blurRadius: 20,
-                spreadRadius: 0,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          padding: const EdgeInsets.symmetric(vertical: 15),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (_generating)
-                const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(
-                        strokeWidth: 2, color: Colors.white))
-              else
-                const Icon(Icons.auto_awesome, size: 18, color: Colors.white),
-              const SizedBox(width: 10),
-              Text(
-                _generating
-                    ? loc.aiProfileGenerating
-                    : loc.aiProfileGenerateButton,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 15,
-                  letterSpacing: 0.3,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  // Koyu tema input field
   Widget _aiField(
     TextEditingController ctrl,
     String label, {
@@ -1570,23 +1415,21 @@ class _AiProfilePageState extends State<AiProfilePage>
       keyboardType: keyboard,
       inputFormatters: inputFormatters,
       validator: validator,
-      style: const TextStyle(color: Colors.white, fontSize: 14),
+      style: const TextStyle(color: StudioPageStyle.ink, fontSize: 14),
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
         errorText: error,
-        labelStyle:
-            TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 13),
-        hintStyle:
-            TextStyle(color: Colors.white.withValues(alpha: 0.2), fontSize: 13),
-        errorStyle: const TextStyle(fontSize: 11, color: Color(0xFFF87171)),
+        labelStyle: TextStyle(color: StudioPageStyle.secondary, fontSize: 13),
+        hintStyle: TextStyle(color: StudioPageStyle.secondary, fontSize: 13),
+        errorStyle: const TextStyle(fontSize: 11, color: Color(0xFFA33F2C)),
         filled: true,
-        fillColor: Colors.white.withValues(alpha: 0.06),
+        fillColor: _bg,
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
+          borderSide: BorderSide(color: StudioPageStyle.border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
@@ -1594,11 +1437,11 @@ class _AiProfilePageState extends State<AiProfilePage>
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: Color(0xFFF87171)),
+          borderSide: const BorderSide(color: Color(0xFFA33F2C)),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: Color(0xFFF87171), width: 1.5),
+          borderSide: const BorderSide(color: Color(0xFFA33F2C), width: 1.5),
         ),
       ),
     );
@@ -1617,21 +1460,20 @@ class _AiProfilePageState extends State<AiProfilePage>
     return DropdownButtonFormField<String>(
       value: value,
       isExpanded: true,
-      dropdownColor: const Color(0xFF1E1B3A),
-      style: const TextStyle(color: Colors.white, fontSize: 14),
+      dropdownColor: StudioPageStyle.surface,
+      style: const TextStyle(color: StudioPageStyle.ink, fontSize: 14),
       decoration: InputDecoration(
         labelText: label,
         errorText: error,
-        labelStyle:
-            TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 13),
-        errorStyle: const TextStyle(fontSize: 11, color: Color(0xFFF87171)),
+        labelStyle: TextStyle(color: StudioPageStyle.secondary, fontSize: 13),
+        errorStyle: const TextStyle(fontSize: 11, color: Color(0xFFA33F2C)),
         filled: true,
-        fillColor: Colors.white.withValues(alpha: 0.06),
+        fillColor: _bg,
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
+          borderSide: BorderSide(color: StudioPageStyle.border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
@@ -1639,20 +1481,19 @@ class _AiProfilePageState extends State<AiProfilePage>
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: Color(0xFFF87171)),
+          borderSide: const BorderSide(color: Color(0xFFA33F2C)),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: Color(0xFFF87171), width: 1.5),
+          borderSide: const BorderSide(color: Color(0xFFA33F2C), width: 1.5),
         ),
       ),
-      icon: Icon(Icons.keyboard_arrow_down,
-          color: Colors.white.withValues(alpha: 0.4)),
+      icon: Icon(Icons.keyboard_arrow_down, color: StudioPageStyle.secondary),
       items: items
           .map((i) => DropdownMenuItem(
                 value: i,
                 child: Text(displayText != null ? displayText(i) : i,
-                    style: const TextStyle(color: Colors.white)),
+                    style: const TextStyle(color: StudioPageStyle.ink)),
               ))
           .toList(),
       onChanged: onChanged,
@@ -1668,19 +1509,9 @@ class _AiProfilePageState extends State<AiProfilePage>
         child: Container(
           width: double.infinity,
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF0F0E1A), Color(0xFF152E5C), Color(0xFF2B2054)],
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-            ),
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF0866EB).withValues(alpha: 0.35),
-                blurRadius: 20,
-                offset: const Offset(0, 6),
-              ),
-            ],
+            color: _aiSoft,
+            borderRadius: StudioPageStyle.cardCorners,
+            border: Border.all(color: _aiBorder),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           child: Row(
@@ -1704,7 +1535,7 @@ class _AiProfilePageState extends State<AiProfilePage>
                     Text(
                       AppLocalizations.of(context).aiProfileConversionPage,
                       style: const TextStyle(
-                        color: Colors.white,
+                        color: StudioPageStyle.ink,
                         fontWeight: FontWeight.w800,
                         fontSize: 15,
                         letterSpacing: 0.2,
@@ -1714,7 +1545,7 @@ class _AiProfilePageState extends State<AiProfilePage>
                     Text(
                       AppLocalizations.of(context).aiProfileConversionHint,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.55),
+                        color: StudioPageStyle.secondary,
                         fontSize: 12,
                         fontWeight: FontWeight.w400,
                       ),
@@ -1898,7 +1729,7 @@ class _AiProfilePageState extends State<AiProfilePage>
                     width: 18,
                     height: 18,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0866EB),
+                      color: _primary,
                       borderRadius: BorderRadius.circular(3),
                     ),
                     child:
@@ -2004,15 +1835,15 @@ class _AiProfilePageState extends State<AiProfilePage>
         ),
       _ => (
           AppLocalizations.of(context).aiProfileSeoExcellent,
-          const Color(0xFF0866EB),
+          _primary,
           Icons.signal_cellular_alt
         ),
     };
 
     return Row(
       children: [
-        const Text('SEO Skoru:',
-            style: TextStyle(fontSize: 12, color: Color(0xFF6B7280))),
+        Text(loc.aiProfileSeoScore,
+            style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280))),
         const SizedBox(width: 8),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -2317,7 +2148,7 @@ class _AiProfilePageState extends State<AiProfilePage>
                   WebViewWidget(controller: _previewController!),
                 if (_previewLoading)
                   Container(
-                    color: const Color(0xFFF9FAFB),
+                    color: _bg,
                     child: Center(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
@@ -2480,8 +2311,7 @@ class _AiProfilePageState extends State<AiProfilePage>
         children: [
           Row(
             children: [
-              const Icon(Icons.auto_awesome_rounded,
-                  size: 14, color: const Color(0xFF0866EB)),
+              const Icon(Icons.auto_awesome_rounded, size: 14, color: _primary),
               const SizedBox(width: 6),
               Text(
                 AppLocalizations.of(context).aiProfileProfessionTemplate,
@@ -2510,15 +2340,14 @@ class _AiProfilePageState extends State<AiProfilePage>
                         horizontal: 14, vertical: 10),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFF0866EB), Color(0xFF7C3AED)],
+                        colors: [_primary, _aiAccent],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
                       borderRadius: BorderRadius.circular(14),
                       boxShadow: [
                         BoxShadow(
-                          color:
-                              const Color(0xFF0866EB).withValues(alpha: 0.25),
+                          color: _primary.withValues(alpha: 0.25),
                           blurRadius: 8,
                           offset: const Offset(0, 3),
                         ),
@@ -2733,7 +2562,7 @@ class _AiProfilePageState extends State<AiProfilePage>
                   hintStyle:
                       const TextStyle(color: Color(0xFFD1D5DB), fontSize: 13),
                   filled: true,
-                  fillColor: const Color(0xFFF9FAFB),
+                  fillColor: _bg,
                   contentPadding:
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   enabledBorder: OutlineInputBorder(
@@ -2769,8 +2598,7 @@ class _AiProfilePageState extends State<AiProfilePage>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(loc.aiProfileFieldTone,
-            style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.5), fontSize: 13)),
+            style: TextStyle(color: StudioPageStyle.secondary, fontSize: 13)),
         const SizedBox(height: 8),
         Row(
           children: _tonOptions.map((ton) {
@@ -2785,14 +2613,10 @@ class _AiProfilePageState extends State<AiProfilePage>
                   padding:
                       const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
                   decoration: BoxDecoration(
-                    color: isSelected
-                        ? _primary.withValues(alpha: 0.25)
-                        : Colors.white.withValues(alpha: 0.06),
+                    color: isSelected ? _aiSoft : _bg,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: isSelected
-                          ? _aiAccent
-                          : Colors.white.withValues(alpha: 0.1),
+                      color: isSelected ? _aiAccent : _aiBorder,
                       width: isSelected ? 1.5 : 1,
                     ),
                   ),
@@ -2801,10 +2625,9 @@ class _AiProfilePageState extends State<AiProfilePage>
                       Text(meta.$1, style: const TextStyle(fontSize: 20)),
                       const SizedBox(height: 4),
                       Text(meta.$2,
+                          textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: isSelected
-                                ? _aiAccent
-                                : Colors.white.withValues(alpha: 0.7),
+                            color: isSelected ? _aiAccent : StudioPageStyle.ink,
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
                           )),
@@ -2812,7 +2635,7 @@ class _AiProfilePageState extends State<AiProfilePage>
                       Text(meta.$3,
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.4),
+                            color: StudioPageStyle.secondary,
                             fontSize: 9,
                           )),
                     ],

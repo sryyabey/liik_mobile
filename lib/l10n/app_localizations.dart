@@ -326,10 +326,28 @@ abstract class AppLocalizations {
   /// **'Notes'**
   String get customersNotes;
 
+  /// No description provided for @contactsPhoneOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone (optional)'**
+  String get contactsPhoneOptional;
+
+  /// No description provided for @contactsEmailOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Email (optional)'**
+  String get contactsEmailOptional;
+
+  /// No description provided for @contactsReuseSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Existing contact selected.'**
+  String get contactsReuseSuccess;
+
   /// No description provided for @customersValidation.
   ///
   /// In en, this message translates to:
-  /// **'Full Name and Phone are required.'**
+  /// **'Full Name is required.'**
   String get customersValidation;
 
   /// No description provided for @customersCreateSuccess.
@@ -677,7 +695,7 @@ abstract class AppLocalizations {
   /// No description provided for @dashboardSmsPacks.
   ///
   /// In en, this message translates to:
-  /// **'SMS Packs'**
+  /// **'Premium'**
   String get dashboardSmsPacks;
 
   /// No description provided for @dashboardOrders.
@@ -1028,6 +1046,18 @@ abstract class AppLocalizations {
   /// **'Create account with email'**
   String get createAccountEmail;
 
+  /// No description provided for @appearanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearanceTitle;
+
+  /// No description provided for @appointmentsListTab.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get appointmentsListTab;
+
   /// No description provided for @appointmentsTitle.
   ///
   /// In en, this message translates to:
@@ -1103,7 +1133,7 @@ abstract class AppLocalizations {
   /// No description provided for @appointmentsRequiredFields.
   ///
   /// In en, this message translates to:
-  /// **'Name, lastname, country, phone, date and time are required.'**
+  /// **'Name, lastname, date and time are required.'**
   String get appointmentsRequiredFields;
 
   /// No description provided for @appointmentsSelectAvailableTime.
@@ -2759,7 +2789,7 @@ abstract class AppLocalizations {
   /// No description provided for @smsPacksPaymentSecurityNote.
   ///
   /// In en, this message translates to:
-  /// **'Payment is completed on PayTR\'s secure payment page. The app does not collect or store your credit card details.'**
+  /// **'Subscriptions are purchased securely in the Liik app through the App Store or Google Play.'**
   String get smsPacksPaymentSecurityNote;
 
   /// No description provided for @smsPacksSummaryTitle.
@@ -4049,7 +4079,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileDeleteConfirmBody.
   ///
   /// In en, this message translates to:
-  /// **'Are you sure you want to delete your account? This action cannot be undone.'**
+  /// **'Your account, public profile, customers, appointments and associated data will be permanently deleted. Minimal payment metadata may be retained for a limited period. This does not cancel your App Store or Google Play subscription; cancel it separately in your store settings. This action cannot be undone.'**
   String get profileDeleteConfirmBody;
 
   /// No description provided for @profileDeleteCancel.
@@ -5029,6 +5059,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Google search preview'**
   String get aiProfileGooglePreview;
+
+  /// No description provided for @aiProfileIncompleteResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI response is incomplete. Your existing content was kept. Please try again.'**
+  String get aiProfileIncompleteResponse;
+
+  /// No description provided for @aiProfileSeoScore.
+  ///
+  /// In en, this message translates to:
+  /// **'SEO Score:'**
+  String get aiProfileSeoScore;
 
   /// No description provided for @aiProfileSeoWeak.
   ///
@@ -6151,6 +6193,444 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Make your profile yours. Manage your details, visibility and account settings.'**
   String get profileDesignIntro;
+
+  /// No description provided for @premiumTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Liik Premium'**
+  String get premiumTitle;
+
+  /// No description provided for @premiumIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'More room for your growing business. Monthly and annual plans include the same benefits.'**
+  String get premiumIntro;
+
+  /// No description provided for @premiumStatusUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription status unavailable. Refresh to try again.'**
+  String get premiumStatusUnknown;
+
+  /// No description provided for @premiumCurrentPremium.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan: Premium'**
+  String get premiumCurrentPremium;
+
+  /// No description provided for @premiumCurrentFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan: Free'**
+  String get premiumCurrentFree;
+
+  /// No description provided for @premiumAccessUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Access until {date}'**
+  String premiumAccessUntil(String date);
+
+  /// No description provided for @premiumRenewalOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Renewal is off. Access continues until the paid period ends.'**
+  String get premiumRenewalOff;
+
+  /// No description provided for @premiumReviewStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Review your subscription and payment status in the store.'**
+  String get premiumReviewStore;
+
+  /// No description provided for @premiumAppointments.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointments'**
+  String get premiumAppointments;
+
+  /// No description provided for @premiumCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers'**
+  String get premiumCustomers;
+
+  /// No description provided for @premiumAnalytics.
+  ///
+  /// In en, this message translates to:
+  /// **'Analytics'**
+  String get premiumAnalytics;
+
+  /// No description provided for @premiumThemes.
+  ///
+  /// In en, this message translates to:
+  /// **'Themes'**
+  String get premiumThemes;
+
+  /// No description provided for @premiumDailyFive.
+  ///
+  /// In en, this message translates to:
+  /// **'5 per day'**
+  String get premiumDailyFive;
+
+  /// No description provided for @premiumUnlimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited'**
+  String get premiumUnlimited;
+
+  /// No description provided for @premiumDays.
+  ///
+  /// In en, this message translates to:
+  /// **'days'**
+  String get premiumDays;
+
+  /// No description provided for @premiumFreeThemes.
+  ///
+  /// In en, this message translates to:
+  /// **'Free themes'**
+  String get premiumFreeThemes;
+
+  /// No description provided for @premiumAllThemes.
+  ///
+  /// In en, this message translates to:
+  /// **'All themes'**
+  String get premiumAllThemes;
+
+  /// No description provided for @premiumMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get premiumMonthly;
+
+  /// No description provided for @premiumAnnual.
+  ///
+  /// In en, this message translates to:
+  /// **'Annual'**
+  String get premiumAnnual;
+
+  /// No description provided for @premiumUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get premiumUnavailable;
+
+  /// No description provided for @premiumStoreNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'This plan is not available for purchase right now.'**
+  String get premiumStoreNotReady;
+
+  /// No description provided for @premiumSubscribe.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribe to Premium'**
+  String get premiumSubscribe;
+
+  /// No description provided for @premiumRenewalTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment is charged to your store account. Your subscription renews automatically at the displayed price for the selected monthly or annual period unless cancelled. Manage or cancel renewal in your store account before the next billing date.'**
+  String get premiumRenewalTerms;
+
+  /// No description provided for @premiumRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore purchases'**
+  String get premiumRestore;
+
+  /// No description provided for @premiumManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage subscription'**
+  String get premiumManage;
+
+  /// No description provided for @premiumPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get premiumPrivacy;
+
+  /// No description provided for @premiumTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of use'**
+  String get premiumTerms;
+
+  /// No description provided for @premiumError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to connect. Please try again.'**
+  String get premiumError;
+
+  /// No description provided for @premiumPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the store to complete your payment.'**
+  String get premiumPending;
+
+  /// No description provided for @premiumVerifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying your purchase…'**
+  String get premiumVerifying;
+
+  /// No description provided for @premiumRestoring.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking previous purchases…'**
+  String get premiumRestoring;
+
+  /// No description provided for @premiumCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase cancelled. Your plan has not changed.'**
+  String get premiumCancelled;
+
+  /// No description provided for @premiumVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Your purchase was verified. Premium is ready.'**
+  String get premiumVerified;
+
+  /// No description provided for @premiumInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'This purchase does not currently provide Premium access.'**
+  String get premiumInactive;
+
+  /// No description provided for @premiumVerificationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not verify your purchase yet. Return to the app or use Restore purchases to retry.'**
+  String get premiumVerificationFailed;
+
+  /// No description provided for @premiumAccountMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'This purchase is linked to another Liik account. Sign in to the account used for the purchase.'**
+  String get premiumAccountMismatch;
+
+  /// No description provided for @premiumRestoreFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'The store check is complete. Any returned purchases are verified before your plan changes.'**
+  String get premiumRestoreFinished;
+
+  /// No description provided for @premiumUpgrade.
+  ///
+  /// In en, this message translates to:
+  /// **'View Premium'**
+  String get premiumUpgrade;
+
+  /// No description provided for @premiumLimitReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Free limit has been reached. Existing records remain available. Upgrade to add more.'**
+  String get premiumLimitReached;
+
+  /// No description provided for @premiumLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This feature is included in Premium.'**
+  String get premiumLocked;
+
+  /// No description provided for @premiumQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} / {limit} {feature}'**
+  String premiumQuota(String used, String limit, String feature);
+
+  /// No description provided for @premiumQuotaDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointments on {date} ({timezone})'**
+  String premiumQuotaDate(String date, String timezone);
+
+  /// No description provided for @forgotPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get forgotPasswordTitle;
+
+  /// No description provided for @forgotPasswordIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your account email. We will send a link to choose a new password.'**
+  String get forgotPasswordIntro;
+
+  /// No description provided for @forgotPasswordSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reset link'**
+  String get forgotPasswordSend;
+
+  /// No description provided for @forgotPasswordSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get forgotPasswordSending;
+
+  /// No description provided for @forgotPasswordSent.
+  ///
+  /// In en, this message translates to:
+  /// **'If an account exists for this email, a reset link will arrive shortly. Check your spam folder too. Open the link, choose a new password, then return to Liik to sign in.'**
+  String get forgotPasswordSent;
+
+  /// No description provided for @forgotPasswordBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to sign in'**
+  String get forgotPasswordBack;
+
+  /// No description provided for @forgotPasswordThrottled.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait a minute before trying again.'**
+  String get forgotPasswordThrottled;
+
+  /// No description provided for @forgotPasswordError.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not send your request. Check your connection and try again.'**
+  String get forgotPasswordError;
+
+  /// No description provided for @contactsInternationalPhoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For a new contact, include + and the country calling code, e.g. +1 202 555 0123.'**
+  String get contactsInternationalPhoneHint;
+
+  /// No description provided for @customerCsvTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'CSV import / export'**
+  String get customerCsvTitle;
+
+  /// No description provided for @customerCsvIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Export all contacts matching your current search and letter filter, or import a client list.'**
+  String get customerCsvIntro;
+
+  /// No description provided for @customerCsvExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export CSV'**
+  String get customerCsvExport;
+
+  /// No description provided for @customerCsvTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample CSV'**
+  String get customerCsvTemplate;
+
+  /// No description provided for @customerCsvImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import CSV'**
+  String get customerCsvImport;
+
+  /// No description provided for @customerCsvFileLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'UTF-8 CSV or TXT, up to 2 MB and 5,000 clients. The first row must contain column headers.'**
+  String get customerCsvFileLimit;
+
+  /// No description provided for @customerCsvChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose file'**
+  String get customerCsvChoose;
+
+  /// No description provided for @customerCsvChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change file'**
+  String get customerCsvChange;
+
+  /// No description provided for @customerCsvPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview and match columns'**
+  String get customerCsvPreview;
+
+  /// No description provided for @customerCsvProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing CSV…'**
+  String get customerCsvProcessing;
+
+  /// No description provided for @customerCsvMapping.
+  ///
+  /// In en, this message translates to:
+  /// **'Match columns'**
+  String get customerCsvMapping;
+
+  /// No description provided for @customerCsvMappingHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Match each contact field to a CSV column. Fields marked * are required. Country values must be two-letter codes such as US.'**
+  String get customerCsvMappingHelp;
+
+  /// No description provided for @customerCsvUnmapped.
+  ///
+  /// In en, this message translates to:
+  /// **'Not mapped'**
+  String get customerCsvUnmapped;
+
+  /// No description provided for @customerCsvRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a column for this required field.'**
+  String get customerCsvRequired;
+
+  /// No description provided for @customerCsvDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Use each column only once.'**
+  String get customerCsvDuplicate;
+
+  /// No description provided for @customerCsvSamples.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample values'**
+  String get customerCsvSamples;
+
+  /// No description provided for @customerCsvSafeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Existing contacts, including archived contacts, stay unchanged. Duplicate names are skipped. A row error cancels the entire import.'**
+  String get customerCsvSafeHint;
+
+  /// No description provided for @customerCsvFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'CSV operation failed. Check your connection and try again.'**
+  String get customerCsvFailed;
+
+  /// No description provided for @customerCsvCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Country'**
+  String get customerCsvCountry;
+
+  /// No description provided for @customerCsvImported.
+  ///
+  /// In en, this message translates to:
+  /// **'{created} contacts imported; {skipped} duplicates skipped.'**
+  String customerCsvImported(String created, String skipped);
+
+  /// No description provided for @premiumFirstYear.
+  ///
+  /// In en, this message translates to:
+  /// **'First year offer'**
+  String get premiumFirstYear;
+
+  /// No description provided for @premiumAnnualRenewal.
+  ///
+  /// In en, this message translates to:
+  /// **'Then {price}/year. Renews automatically unless cancelled.'**
+  String premiumAnnualRenewal(String price);
 }
 
 class _AppLocalizationsDelegate

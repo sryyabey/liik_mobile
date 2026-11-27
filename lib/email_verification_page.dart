@@ -39,7 +39,11 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
   }
 
   Future<void> _checkVerification() async {
-    setState(() { _checking = true; _error = null; _successMsg = null; });
+    setState(() {
+      _checking = true;
+      _error = null;
+      _successMsg = null;
+    });
     try {
       await saveTokens(accessToken: widget.token);
       final res = await authGet(
@@ -71,12 +75,17 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
   }
 
   Future<void> _resendEmail() async {
-    setState(() { _resending = true; _error = null; _successMsg = null; });
+    setState(() {
+      _resending = true;
+      _error = null;
+      _successMsg = null;
+    });
     try {
       final res = await http.post(
         Uri.parse('$apiBaseUrl/api/email/resend-verification'),
         headers: {
           'Accept': 'application/json',
+          'Accept-Language': apiLanguageTag,
           'Authorization': 'Bearer ${widget.token}',
         },
       );
@@ -86,7 +95,8 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
         _startCooldown();
       } else {
         final body = jsonDecode(res.body);
-        setState(() => _error = body['message']?.toString() ?? loc.commonSendFailed);
+        setState(
+            () => _error = body['message']?.toString() ?? loc.commonSendFailed);
       }
     } catch (e) {
       if (mounted) setState(() => _error = loc.authConnectionError);
@@ -98,7 +108,10 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
   void _startCooldown() {
     setState(() => _resendCooldown = 60);
     _cooldownTimer = Timer.periodic(const Duration(seconds: 1), (t) {
-      if (!mounted) { t.cancel(); return; }
+      if (!mounted) {
+        t.cancel();
+        return;
+      }
       setState(() => _resendCooldown--);
       if (_resendCooldown <= 0) t.cancel();
     });
@@ -108,7 +121,7 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        color: Color(0xFF0A84FF),
+        color: const Color(0xFF0A84FF),
         child: SafeArea(
           child: Center(
             child: SingleChildScrollView(
@@ -145,7 +158,6 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
                     ),
                   ),
                   const SizedBox(height: 32),
-
                   if (_error != null)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 12),
@@ -156,7 +168,6 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
                             color: Colors.yellowAccent, fontSize: 13),
                       ),
                     ),
-
                   if (_successMsg != null)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 12),
@@ -167,7 +178,6 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
                             color: Color(0xFFB9F6CA), fontSize: 13),
                       ),
                     ),
-
                   SizedBox(
                     width: double.infinity,
                     height: 50,
@@ -182,7 +192,8 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
                           ? const SizedBox(
                               height: 20,
                               width: 20,
-                              child: CircularProgressIndicator(strokeWidth: 2.5),
+                              child:
+                                  CircularProgressIndicator(strokeWidth: 2.5),
                             )
                           : Text(
                               loc.verifyEmailCheck,
@@ -195,7 +206,6 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
                     ),
                   ),
                   const SizedBox(height: 16),
-
                   SizedBox(
                     width: double.infinity,
                     height: 48,
@@ -219,14 +229,14 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
                             )
                           : Text(
                               _resendCooldown > 0
-                                  ? loc.verifyEmailResendCountdown(_resendCooldown)
+                                  ? loc.verifyEmailResendCountdown(
+                                      _resendCooldown)
                                   : loc.verifyEmailResend,
                               style: const TextStyle(fontSize: 14),
                             ),
                     ),
                   ),
                   const SizedBox(height: 24),
-
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
                     child: Text(

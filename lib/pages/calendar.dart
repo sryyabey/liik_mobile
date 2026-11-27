@@ -1,3 +1,5 @@
+import '../billing/billing_service.dart';
+import '../billing/plan_widgets.dart';
 import '../widgets/studio_page.dart';
 import '../user_timezone.dart';
 import 'dart:convert';
@@ -68,6 +70,7 @@ Future<Dio> _buildAuthedDio({bool includeJsonContentType = false}) async {
   final headers = <String, dynamic>{
     'Authorization': 'Bearer $token',
     'Accept': 'application/json',
+    'Accept-Language': apiLanguageTag,
   };
   if (includeJsonContentType) {
     headers['Content-Type'] = 'application/json';
@@ -82,6 +85,10 @@ Future<Dio> _buildAuthedDio({bool includeJsonContentType = false}) async {
 
   dio.interceptors.add(
     InterceptorsWrapper(
+      onRequest: (options, handler) {
+        options.headers['Accept-Language'] = apiLanguageTag;
+        handler.next(options);
+      },
       onError: (err, handler) async {
         final alreadyRetried =
             err.requestOptions.extra[_authRetriedKey] == true;
@@ -365,11 +372,15 @@ final weeklyCalendarProvider =
 class CalendarPage extends ConsumerStatefulWidget {
   final bool showBottomNav;
   final ValueChanged<int>? onTabSelected;
+  final PreferredSizeWidget? sectionTabs;
+  final bool sectionActive;
 
   const CalendarPage({
     super.key,
     this.showBottomNav = true,
     this.onTabSelected,
+    this.sectionTabs,
+    this.sectionActive = true,
   });
 
   @override
@@ -388,7 +399,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
   Map<String, List<Map<String, dynamic>>> _appointmentsLookupCache =
       const <String, List<Map<String, dynamic>>>{};
   static final RegExp _timeKeyPattern = RegExp(r'^(\d{2}):(\d{2})(?::\d{2})?$');
-  static const Color _primaryColor = Color(0xFF0866EB);
+  static const Color _primaryColor = StudioPageStyle.primary;
   bool? _hasUserPack;
 
   @override
@@ -485,6 +496,9 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
       return false;
     }
     switch (code) {
+      case 'PLAN_LIMIT_REACHED':
+        await showPlanUpgrade(context, limit: true);
+        return true;
       case 'NO_PACKAGE':
         _hasUserPack = false;
         _showSnack(loc.appointmentsPlanRequired);
@@ -588,6 +602,16 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
     final m = reg.firstMatch(trimmed);
     if (m == null) return null;
     return '${m.group(1)}:${m.group(2)}';
+  }
+
+  @override
+  void didUpdateWidget(covariant CalendarPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.sectionActive && !oldWidget.sectionActive) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && widget.sectionActive) _refreshWeek();
+      });
+    }
   }
 
   @override
@@ -811,6 +835,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
   }
 
   Future<void> _refreshWeek() async {
+    BillingService.instance.refresh();
     final refreshFuture =
         ref.refresh(weeklyCalendarProvider(_weekStart).future);
     try {
@@ -868,11 +893,11 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
     bool localLoadingSlots = false;
     String? localSlotsError;
     String? localSelectedTime = initialTime;
-    const bg = Color(0xFFF9F9F9);
+    const bg = StudioPageStyle.background;
     const surface = Colors.white;
-    const accent = Color(0xFF111111);
-    const muted = Color(0xFF8A8A8A);
-    const border = Color(0xFFE8E8E8);
+    const accent = StudioPageStyle.primary;
+    const muted = StudioPageStyle.secondary;
+    const border = StudioPageStyle.border;
     const success = Color(0xFF18A058);
     const danger = Color(0xFFE53935);
     const radius = 14.0;
@@ -1779,11 +1804,11 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
         return Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-              color: const Color(0xFFF7F9FC),
+              color: StudioPageStyle.soft,
               border: Border.all(
                   color: isNowFocus
                       ? _primaryColor.withValues(alpha: .3)
-                      : const Color(0xFFE8EDF3)),
+                      : StudioPageStyle.border),
               borderRadius: BorderRadius.circular(16)),
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1825,7 +1850,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
                                     ? fullName
                                     : loc.calendarPerson,
                                 style: const TextStyle(
-                                    color: Color(0xFF0C2032),
+                                    color: StudioPageStyle.ink,
                                     fontSize: 14,
                                     fontWeight: FontWeight.w700)))),
                     if (phone.isNotEmpty)
@@ -1833,7 +1858,8 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
                           padding: const EdgeInsets.only(top: 5),
                           child: Text(phone,
                               style: const TextStyle(
-                                  color: Color(0xFF627183), fontSize: 12))),
+                                  color: StudioPageStyle.secondary,
+                                  fontSize: 12))),
                     Padding(
                         padding: const EdgeInsets.only(top: 7),
                         child: Text(statusName,
@@ -2027,9 +2053,9 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
         margin: const EdgeInsets.only(bottom: 16),
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE5EAF1))),
+            color: StudioPageStyle.surface,
+            borderRadius: StudioPageStyle.cardCorners,
+            border: Border.all(color: StudioPageStyle.border)),
         child: Column(children: [
           Row(children: [
             Expanded(
@@ -2047,18 +2073,18 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
-                                      color: Color(0xFF0C2032),
+                                      color: StudioPageStyle.ink,
                                       fontSize: 18,
                                       fontWeight: FontWeight.w700))),
                           const Icon(Icons.expand_more_rounded,
-                              color: Color(0xFF627183), size: 20),
+                              color: StudioPageStyle.secondary, size: 20),
                         ])))),
             IconButton(
                 onPressed: () => _setWeekStartFromDate(UserTimeZone.now()),
                 tooltip: loc.calendarToday,
                 icon: const Icon(Icons.today_outlined, color: _primaryColor)),
           ]),
-          const Divider(height: 12, color: Color(0xFFE8EDF3)),
+          const Divider(height: 12, color: StudioPageStyle.border),
           Row(children: [
             IconButton(
                 onPressed: () => _changeWeek(-1),
@@ -2072,7 +2098,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
                         error: (_, __) => ''),
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                        color: Color(0xFF627183),
+                        color: StudioPageStyle.secondary,
                         fontSize: 13,
                         fontWeight: FontWeight.w600))),
             IconButton(
@@ -2093,10 +2119,15 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
     return Scaffold(
       backgroundColor: StudioPageStyle.background,
       appBar: StudioPageStyle.appBar(
-          title: loc.calendarTitle,
-          icon: Icons.calendar_month_outlined,
+          title: widget.sectionTabs == null
+              ? loc.calendarTitle
+              : loc.appointmentsTitle,
+          icon: widget.sectionTabs == null
+              ? Icons.calendar_month_outlined
+              : Icons.event_note_outlined,
           refreshLabel: loc.refresh,
-          onRefresh: _refreshWeek),
+          onRefresh: _refreshWeek,
+          sectionTabs: widget.sectionTabs),
       body: StudioPageBackground(
           child: SafeArea(
               child: GestureDetector(
@@ -2142,7 +2173,8 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
                                           Text(loc.calendarNoData,
                                               textAlign: TextAlign.center,
                                               style: const TextStyle(
-                                                  color: Color(0xFF627183))),
+                                                  color: StudioPageStyle
+                                                      .secondary)),
                                         ])),
                                   ])));
                     }
@@ -2168,7 +2200,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
                                       Text(loc.calendarLoadError,
                                           textAlign: TextAlign.center,
                                           style: const TextStyle(
-                                              color: Color(0xFF627183),
+                                              color: StudioPageStyle.secondary,
                                               height: 1.5)),
                                       const SizedBox(height: 18),
                                       FilledButton.icon(
@@ -2178,13 +2210,13 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
                                           label: Text(loc.dashboardRetry),
                                           style: FilledButton.styleFrom(
                                               backgroundColor:
-                                                  const Color(0xFF0C2032))),
+                                                  StudioPageStyle.ink)),
                                     ])),
                               ])))),
             ])),
       ))),
       bottomNavigationBar: widget.showBottomNav
-          ? MainNavBar(currentIndex: 2, onIndexSelected: widget.onTabSelected)
+          ? MainNavBar(currentIndex: 1, onIndexSelected: widget.onTabSelected)
           : null,
     );
   }
@@ -2228,9 +2260,9 @@ class _CalendarDaySection extends StatelessWidget {
       key: anchorKey,
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE5EAF1)),
+        color: StudioPageStyle.surface,
+        borderRadius: StudioPageStyle.cardCorners,
+        border: Border.all(color: StudioPageStyle.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -2254,17 +2286,15 @@ class _CalendarDaySection extends StatelessWidget {
                     height: 44,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(14),
-                      color:
-                          day.isToday ? primaryColor : const Color(0xFFF1F5FA),
+                      color: day.isToday ? primaryColor : StudioPageStyle.mint,
                     ),
                     child: Center(
                       child: Text(
                         dayNumber.toString(),
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          color: day.isToday
-                              ? Colors.white
-                              : const Color(0xFF0C2032),
+                          color:
+                              day.isToday ? Colors.white : StudioPageStyle.ink,
                         ),
                       ),
                     ),
@@ -2374,7 +2404,7 @@ class _SectionLabel extends StatelessWidget {
           fontSize: 11,
           fontWeight: FontWeight.w700,
           letterSpacing: 0.8,
-          color: Color(0xFF8A8A8A),
+          color: StudioPageStyle.secondary,
         ),
       );
 }

@@ -37,7 +37,10 @@
   "customersEmail": "Email",
   "customersAddress": "Alamat",
   "customersNotes": "Catatan",
-  "customersValidation": "Nama lengkap dan telepon wajib diisi.",
+  "contactsPhoneOptional": "Telepon (opsional)",
+  "contactsEmailOptional": "Email (opsional)",
+  "contactsReuseSuccess": "Kontak yang sudah ada dipilih.",
+  "customersValidation": "Nama lengkap wajib diisi.",
   "customersCreateSuccess": "Kontak berhasil dibuat.",
   "customersUpdateSuccess": "Kontak berhasil diperbarui.",
   "customersSaveFailedStatus": "Tidak dapat disimpan (HTTP {status}).",
@@ -100,7 +103,7 @@
   "dashboardAppointments": "Janji temu",
   "dashboardHome": "Beranda",
   "dashboardWeeklyCalendar": "Kalender mingguan",
-  "dashboardSmsPacks": "Paket SMS",
+  "dashboardSmsPacks": "Premium",
   "dashboardOrders": "Pesanan",
   "dashboardWorkingHours": "Jam kerja",
   "dashboardSmsTemplates": "Templat SMS",
@@ -159,6 +162,8 @@
   "googleLoginButton": "Masuk dengan Google",
   "googleConnecting": "Menghubungkan...",
   "createAccountEmail": "Buat akun dengan email",
+  "appearanceTitle": "Tampilan",
+  "appointmentsListTab": "Daftar",
   "appointmentsTitle": "Janji temu",
   "appointmentsEmpty": "Belum ada janji temu.",
   "appointmentsCountLabel": "{count} catatan",
@@ -196,7 +201,7 @@
   },
   "appointmentsInvalidStartTime": "Waktu mulai tidak valid. Format HH:MM",
   "appointmentsInvalidEndTime": "Waktu selesai tidak valid. Format HH:MM",
-  "appointmentsRequiredFields": "Nama depan, nama belakang, negara, telepon, tanggal, dan waktu wajib diisi.",
+  "appointmentsRequiredFields": "Nama depan, nama belakang, tanggal, dan waktu wajib diisi.",
   "appointmentsSelectAvailableTime": "Pilih waktu yang tersedia.",
   "appointmentsCreateSuccess": "Janji temu berhasil dibuat.",
   "appointmentsCreateFailedStatus": "Janji temu tidak dapat dibuat (HTTP {status}).",
@@ -518,7 +523,7 @@
   "smsPacksNote": "Catatan",
   "smsPacksNoteHint": "Catatan atau permintaan khusus untuk faktur",
   "smsPacksAgreementTitle": "Saya telah membaca dan menyetujui perjanjian pembelian.",
-  "smsPacksPaymentSecurityNote": "Pembayaran diselesaikan di halaman pembayaran aman PayTR. Aplikasi tidak mengumpulkan atau menyimpan detail kartu Anda.",
+  "smsPacksPaymentSecurityNote": "Langganan dibeli dengan aman di aplikasi Liik melalui App Store atau Google Play.",
   "smsPacksSummaryTitle": "Ringkasan pembelian",
   "smsPacksSummaryPurchaseInfo": "Informasi pembelian",
   "smsPacksSmsLabel": "SMS",
@@ -795,7 +800,7 @@
   "profileDeleteSectionTitle": "Hapus akun",
   "profileDeleteSectionSubtitle": "Tindakan ini tidak dapat dibatalkan.",
   "profileDeleteConfirmTitle": "Hapus akun",
-  "profileDeleteConfirmBody": "Yakin ingin menghapus akun Anda? Tindakan ini tidak dapat dibatalkan.",
+  "profileDeleteConfirmBody": "Akun, profil publik, pelanggan, janji temu, dan data terkait akan dihapus permanen. Metadata pembayaran minimum dapat disimpan untuk waktu terbatas. Ini tidak membatalkan langganan App Store atau Google Play; batalkan secara terpisah di pengaturan toko. Tindakan ini tidak dapat dibatalkan.",
   "profileDeleteCancel": "Batal",
   "profileDeleteAction": "Hapus akun",
   "profileDeleteProcessing": "Memproses...",
@@ -999,6 +1004,8 @@
   "aiProfilePageTitle": "Judul halaman",
   "aiProfileMetaPlaceholder": "Deskripsi meta Anda muncul di sini. Jelaskan halaman Anda untuk hasil pencarian.",
   "aiProfileGooglePreview": "Pratinjau pencarian Google",
+  "aiProfileIncompleteResponse": "Respons AI tidak lengkap. Konten Anda tetap tersimpan di editor. Silakan coba lagi.",
+  "aiProfileSeoScore": "Skor SEO:",
   "aiProfileSeoWeak": "Lemah",
   "aiProfileSeoExcellent": "Sangat baik",
   "aiProfileThemeAutoSave": "Ketuk tema untuk menyimpannya secara otomatis",
@@ -1206,5 +1213,115 @@
   "appointmentShareFailed": "Tidak dapat membagikan janji temu. Coba salin tautan.",
   "appointmentTimezone": "Zona waktu",
   "calendarSubtitle": "Rencanakan minggu Anda, lihat detail dan bagikan janji temu.",
-  "profileDesignIntro": "Sesuaikan profil Anda. Kelola detail, visibilitas, dan pengaturan akun."
+  "profileDesignIntro": "Sesuaikan profil Anda. Kelola detail, visibilitas, dan pengaturan akun.",
+  "premiumTitle": "Liik Premium",
+  "premiumIntro": "Lebih banyak ruang untuk bisnis Anda berkembang. Paket bulanan dan tahunan memiliki manfaat yang sama.",
+  "premiumStatusUnknown": "Status langganan tidak tersedia. Muat ulang untuk mencoba lagi.",
+  "premiumCurrentPremium": "Paket Anda: Premium",
+  "premiumCurrentFree": "Paket Anda: Free",
+  "premiumAccessUntil": "Akses hingga {date}",
+  "premiumRenewalOff": "Perpanjangan dinonaktifkan. Akses tetap tersedia hingga periode berbayar berakhir.",
+  "premiumReviewStore": "Periksa status langganan dan pembayaran di toko.",
+  "premiumAppointments": "Janji temu",
+  "premiumCustomers": "Pelanggan",
+  "premiumAnalytics": "Analitik",
+  "premiumThemes": "Tema",
+  "premiumDailyFive": "5 per hari",
+  "premiumUnlimited": "Tanpa batas",
+  "premiumDays": "hari",
+  "premiumFreeThemes": "Tema gratis",
+  "premiumAllThemes": "Semua tema",
+  "premiumMonthly": "Bulanan",
+  "premiumAnnual": "Tahunan",
+  "premiumUnavailable": "Tidak tersedia",
+  "premiumStoreNotReady": "Paket ini belum tersedia untuk dibeli saat ini.",
+  "premiumSubscribe": "Berlangganan Premium",
+  "premiumRenewalTerms": "Pembayaran ditagihkan ke akun toko Anda. Langganan diperpanjang otomatis dengan harga yang ditampilkan untuk periode bulanan atau tahunan yang dipilih kecuali dibatalkan. Kelola atau batalkan perpanjangan di akun toko sebelum tanggal penagihan berikutnya.",
+  "premiumRestore": "Pulihkan pembelian",
+  "premiumManage": "Kelola langganan",
+  "premiumPrivacy": "Kebijakan privasi",
+  "premiumTerms": "Ketentuan penggunaan",
+  "premiumError": "Tidak dapat terhubung. Silakan coba lagi.",
+  "premiumPending": "Menunggu toko menyelesaikan pembayaran Anda.",
+  "premiumVerifying": "Memverifikasi pembelian Anda…",
+  "premiumRestoring": "Memeriksa pembelian sebelumnya…",
+  "premiumCancelled": "Pembelian dibatalkan. Paket Anda tidak berubah.",
+  "premiumVerified": "Pembelian terverifikasi. Premium siap digunakan.",
+  "premiumInactive": "Pembelian ini saat ini tidak memberikan akses Premium.",
+  "premiumVerificationFailed": "Pembelian belum dapat diverifikasi. Kembali ke aplikasi atau gunakan Pulihkan pembelian untuk mencoba lagi.",
+  "premiumAccountMismatch": "Pembelian ini terhubung ke akun Liik lain. Masuk ke akun yang digunakan untuk membeli.",
+  "premiumRestoreFinished": "Pemeriksaan toko selesai. Pembelian yang ditemukan diverifikasi sebelum paket Anda berubah.",
+  "premiumUpgrade": "Lihat Premium",
+  "premiumLimitReached": "Batas Free Anda telah tercapai. Data yang ada tetap tersedia. Tingkatkan paket untuk menambah lebih banyak.",
+  "premiumLocked": "Fitur ini termasuk dalam Premium.",
+  "premiumQuota": "{used} / {limit} {feature}",
+  "premiumQuotaDate": "Janji temu pada {date} ({timezone})",
+  "@premiumAccessUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@premiumQuota": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      },
+      "feature": {
+        "type": "String"
+      }
+    }
+  },
+  "@premiumQuotaDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "timezone": {
+        "type": "String"
+      }
+    }
+  },
+  "forgotPasswordTitle": "Lupa kata sandi?",
+  "forgotPasswordIntro": "Masukkan email akun Anda. Kami akan mengirim tautan untuk memilih kata sandi baru.",
+  "forgotPasswordSend": "Kirim tautan reset",
+  "forgotPasswordSending": "Mengirim…",
+  "forgotPasswordSent": "Jika ada akun dengan email ini, tautan reset akan segera dikirim. Periksa juga folder spam. Buka tautan, pilih kata sandi baru, lalu kembali ke Liik untuk masuk.",
+  "forgotPasswordBack": "Kembali untuk masuk",
+  "forgotPasswordThrottled": "Tunggu satu menit sebelum mencoba lagi.",
+  "forgotPasswordError": "Permintaan tidak dapat dikirim. Periksa koneksi Anda dan coba lagi.",
+  "contactsInternationalPhoneHint": "Untuk kontak baru, sertakan + dan kode negara, misalnya +62 812 3456 7890.",
+  "customerCsvTitle": "Impor / ekspor CSV",
+  "customerCsvIntro": "Ekspor semua kontak sesuai pencarian dan filter huruf saat ini, atau impor daftar klien.",
+  "customerCsvExport": "Ekspor CSV",
+  "customerCsvTemplate": "Contoh CSV",
+  "customerCsvImport": "Impor CSV",
+  "customerCsvFileLimit": "CSV atau TXT UTF-8, maksimal 2 MB dan 5.000 klien. Baris pertama harus berisi judul kolom.",
+  "customerCsvChoose": "Pilih file",
+  "customerCsvChange": "Ganti file",
+  "customerCsvPreview": "Pratinjau dan cocokkan kolom",
+  "customerCsvProcessing": "Memproses CSV…",
+  "customerCsvMapping": "Cocokkan kolom",
+  "customerCsvMappingHelp": "Cocokkan setiap bidang kontak dengan kolom CSV. Bidang bertanda * wajib diisi. Negara harus berupa kode dua huruf seperti US.",
+  "customerCsvUnmapped": "Tidak dipetakan",
+  "customerCsvRequired": "Pilih kolom untuk bidang wajib ini.",
+  "customerCsvDuplicate": "Gunakan setiap kolom hanya sekali.",
+  "customerCsvSamples": "Contoh nilai",
+  "customerCsvSafeHint": "Kontak yang ada, termasuk arsip, tidak diubah. Nama duplikat dilewati. Kesalahan satu baris membatalkan seluruh impor.",
+  "customerCsvFailed": "Operasi CSV gagal. Periksa koneksi dan coba lagi.",
+  "customerCsvCountry": "Negara",
+  "customerCsvImported": "{created} kontak diimpor; {skipped} duplikat dilewati.",
+  "premiumFirstYear": "Promo tahun pertama",
+  "premiumAnnualRenewal": "Selanjutnya {price}/tahun. Diperpanjang otomatis kecuali dibatalkan.",
+  "@premiumAnnualRenewal": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  }
 }

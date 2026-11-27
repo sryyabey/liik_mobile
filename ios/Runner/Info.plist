@@ -49,6 +49,8 @@
 	</array>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Liik uses your local network to connect to local services.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Choose a photo from your library to use as your Liik profile picture.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

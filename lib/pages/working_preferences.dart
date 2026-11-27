@@ -5,6 +5,7 @@ import 'package:liik_mobile/config.dart';
 import 'package:flutter/material.dart';
 import 'package:liik_mobile/l10n/app_localizations.dart';
 import 'package:liik_mobile/main_tabs_page.dart';
+import '../widgets/studio_page.dart';
 
 class WorkingPreferencesPage extends StatefulWidget {
   const WorkingPreferencesPage({super.key});
@@ -15,17 +16,17 @@ class WorkingPreferencesPage extends StatefulWidget {
 
 class _WorkingPreferencesPageState extends State<WorkingPreferencesPage> {
   AppLocalizations get loc => AppLocalizations.of(context);
-  static const Color _bg = Color(0xFFF5F6FA);
-  static const Color _surface = Color(0xFFFFFFFF);
-  static const Color _surfaceAlt = Color(0xFFF9FAFB);
-  static const Color _border = Color(0xFFE8EAF0);
-  static const Color _accent = Color(0xFF5B5FD9);
-  static const Color _accentLight = Color(0xFFEEEEFF);
-  static const Color _textPrimary = Color(0xFF1A1A2E);
-  static const Color _textSecondary = Color(0xFF6B7280);
+  static const Color _bg = StudioPageStyle.background;
+  static const Color _surface = StudioPageStyle.surface;
+  static const Color _surfaceAlt = StudioPageStyle.soft;
+  static const Color _border = StudioPageStyle.border;
+  static const Color _accent = StudioPageStyle.primary;
+  static const Color _accentLight = StudioPageStyle.mint;
+  static const Color _textPrimary = StudioPageStyle.ink;
+  static const Color _textSecondary = StudioPageStyle.secondary;
   static const Color _textMuted = Color(0xFFB0B7C3);
-  static const Color _success = Color(0xFF10B981);
-  static const Color _successBg = Color(0xFFECFDF5);
+  static const Color _success = StudioPageStyle.primary;
+  static const Color _successBg = StudioPageStyle.mint;
   static const Color _danger = Color(0xFFEF4444);
   static const Color _dangerBg = Color(0xFFFEF2F2);
 
@@ -299,7 +300,7 @@ class _WorkingPreferencesPageState extends State<WorkingPreferencesPage> {
     return Container(
       decoration: BoxDecoration(
         color: _surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: StudioPageStyle.cardCorners,
         border: Border.all(color: _border),
         boxShadow: [
           BoxShadow(
@@ -610,7 +611,10 @@ class _WorkingPreferencesPageState extends State<WorkingPreferencesPage> {
 
   Widget _buildStickySaveBar() {
     return Container(
-      color: _surface,
+      decoration: const BoxDecoration(
+        color: _surface,
+        border: Border(top: BorderSide(color: _border)),
+      ),
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
       child: SafeArea(
         top: false,
@@ -627,7 +631,7 @@ class _WorkingPreferencesPageState extends State<WorkingPreferencesPage> {
 
   Widget _buildBody() {
     if (_loading) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: CircularProgressIndicator(color: _accent));
     }
     if (_error != null) {
       return Center(
@@ -669,9 +673,12 @@ class _WorkingPreferencesPageState extends State<WorkingPreferencesPage> {
 
     return RefreshIndicator(
       onRefresh: _loadPreferences,
+      color: _accent,
       child: TweenAnimationBuilder<double>(
         tween: Tween(begin: 0, end: 1),
-        duration: const Duration(milliseconds: 420),
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 220),
         curve: Curves.easeOut,
         builder: (context, value, child) {
           return Opacity(opacity: value, child: child);
@@ -1016,11 +1023,11 @@ class _TemplateChip extends StatelessWidget {
 
   const _TemplateChip({required this.template, required this.onTap});
 
-  static const Color _accent = Color(0xFF5B5FD9);
-  static const Color _accentLight = Color(0xFFEEEEFF);
-  static const Color _textPrimary = Color(0xFF1A1A2E);
-  static const Color _textSecondary = Color(0xFF6B7280);
-  static const Color _border = Color(0xFFE8EAF0);
+  static const Color _accent = StudioPageStyle.primary;
+  static const Color _accentLight = StudioPageStyle.mint;
+  static const Color _textPrimary = StudioPageStyle.ink;
+  static const Color _textSecondary = StudioPageStyle.secondary;
+  static const Color _border = StudioPageStyle.border;
 
   @override
   Widget build(BuildContext context) {
@@ -1112,7 +1119,7 @@ class _ToggleSwitch extends StatelessWidget {
         height: 24,
         padding: const EdgeInsets.all(2),
         decoration: BoxDecoration(
-          color: value ? const Color(0xFF5B5FD9) : const Color(0xFFE8EAF0),
+          color: value ? StudioPageStyle.primary : StudioPageStyle.border,
           borderRadius: BorderRadius.circular(12),
         ),
         child: AnimatedAlign(
@@ -1150,8 +1157,8 @@ class _PrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null && !isLoading;
-    final bg = enabled ? const Color(0xFF5B5FD9) : const Color(0xFFEEEEFF);
-    final fg = enabled ? Colors.white : const Color(0xFF5B5FD9);
+    final bg = enabled ? StudioPageStyle.primary : StudioPageStyle.mint;
+    final fg = enabled ? Colors.white : StudioPageStyle.primary;
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 180),
@@ -1162,7 +1169,7 @@ class _PrimaryButton extends StatelessWidget {
         boxShadow: enabled
             ? [
                 BoxShadow(
-                  color: const Color(0xFF5B5FD9).withValues(alpha: 0.25),
+                  color: StudioPageStyle.primary.withValues(alpha: 0.25),
                   blurRadius: 18,
                   offset: const Offset(0, 6),
                 ),
@@ -1184,7 +1191,7 @@ class _PrimaryButton extends StatelessWidget {
                     height: 16,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: Color(0xFF5B5FD9),
+                      color: StudioPageStyle.primary,
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -1297,7 +1304,8 @@ List<_ScheduleTemplate> _buildTemplates(BuildContext context) {
   return [
     _ScheduleTemplate(
       name: AppLocalizations.of(context).workingTemplateStandard,
-      description: AppLocalizations.of(context).workingTemplateStandardDescription,
+      description:
+          AppLocalizations.of(context).workingTemplateStandardDescription,
       icon: Icons.work_outline_rounded,
       build: () => List.generate(7, (i) {
         final day = i + 1;
@@ -1314,7 +1322,8 @@ List<_ScheduleTemplate> _buildTemplates(BuildContext context) {
     ),
     _ScheduleTemplate(
       name: AppLocalizations.of(context).workingTemplateAfternoon,
-      description: AppLocalizations.of(context).workingTemplateAfternoonDescription,
+      description:
+          AppLocalizations.of(context).workingTemplateAfternoonDescription,
       icon: Icons.wb_sunny_outlined,
       build: () => List.generate(7, (i) {
         final day = i + 1;
@@ -1328,7 +1337,8 @@ List<_ScheduleTemplate> _buildTemplates(BuildContext context) {
     ),
     _ScheduleTemplate(
       name: AppLocalizations.of(context).workingTemplateExpert,
-      description: AppLocalizations.of(context).workingTemplateExpertDescription,
+      description:
+          AppLocalizations.of(context).workingTemplateExpertDescription,
       icon: Icons.star_outline_rounded,
       build: () => List.generate(7, (i) {
         final day = i + 1;
@@ -1345,7 +1355,8 @@ List<_ScheduleTemplate> _buildTemplates(BuildContext context) {
     ),
     _ScheduleTemplate(
       name: AppLocalizations.of(context).workingTemplateEvening,
-      description: AppLocalizations.of(context).workingTemplateEveningDescription,
+      description:
+          AppLocalizations.of(context).workingTemplateEveningDescription,
       icon: Icons.nights_stay_outlined,
       build: () => List.generate(7, (i) {
         final day = i + 1;
@@ -1359,7 +1370,8 @@ List<_ScheduleTemplate> _buildTemplates(BuildContext context) {
     ),
     _ScheduleTemplate(
       name: AppLocalizations.of(context).workingTemplateWeekend,
-      description: AppLocalizations.of(context).workingTemplateWeekendDescription,
+      description:
+          AppLocalizations.of(context).workingTemplateWeekendDescription,
       icon: Icons.weekend_outlined,
       build: () => List.generate(7, (i) {
         final day = i + 1;

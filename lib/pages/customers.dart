@@ -1,8 +1,11 @@
+import '../billing/billing_service.dart';
+import '../billing/plan_widgets.dart';
 import '../widgets/studio_page.dart';
 import '../user_timezone.dart';
 import '../app_locale.dart';
 import 'dart:async';
 import 'dart:convert';
+import 'customer_csv_page.dart';
 
 import 'package:liik_mobile/auth.dart';
 import 'package:liik_mobile/config.dart';
@@ -25,13 +28,13 @@ class _CustomersPageState extends State<CustomersPage> {
 
   // Modern Color Palette
   static const Color _backgroundColor = StudioPageStyle.background;
-  static const Color _primaryColor = Color(0xFF0866EB);
-  static const Color _primaryLight = Color(0xFFEAF1FF);
-  static const Color _textPrimary = Color(0xFF0C2032);
-  static const Color _textSecondary = Color(0xFF627183);
-  static const Color _borderColor = Color(0xFFE5E7EB);
-  static const Color _successColor = Color(0xFF10B981);
-  static const Color _dangerColor = Color(0xFFEF4444);
+  static const Color _primaryColor = StudioPageStyle.primary;
+  static const Color _primaryLight = StudioPageStyle.mint;
+  static const Color _textPrimary = StudioPageStyle.ink;
+  static const Color _textSecondary = StudioPageStyle.secondary;
+  static const Color _borderColor = StudioPageStyle.border;
+  static const Color _successColor = StudioPageStyle.primary;
+  static const Color _dangerColor = Color(0xFFA33F2C);
 
   final TextEditingController _searchController = TextEditingController();
   Timer? _searchDebounce;
@@ -73,6 +76,21 @@ class _CustomersPageState extends State<CustomersPage> {
 
   Future<String?> _getToken() async {
     return getAccessToken();
+  }
+
+  Future<void> _openCsv() async {
+    final result = await Navigator.of(context).push<Map<String, dynamic>>(
+      MaterialPageRoute(
+          builder: (_) => CustomerCsvPage(
+                search: _searchController.text.trim(),
+                startsWith: _selectedLetter,
+              )),
+    );
+    if (!mounted || result == null) return;
+    _showSnack(
+        loc.customerCsvImported('${result['created']}', '${result['skipped']}'),
+        success: true);
+    await _fetchCustomers(reset: true);
   }
 
   void _showSnack(String message, {bool success = false}) {
@@ -171,6 +189,7 @@ class _CustomersPageState extends State<CustomersPage> {
   }
 
   Future<void> _fetchCustomers({required bool reset}) async {
+    BillingService.instance.refresh();
     final version = ++_requestVersion;
     final token = await _getToken();
     if (!mounted || version != _requestVersion) return;
@@ -310,12 +329,17 @@ class _CustomersPageState extends State<CustomersPage> {
 
     final payload = <String, dynamic>{
       'name': name.trim(),
-      'phone': phone.trim(),
+      'phone': phone.trim().isEmpty ? null : phone.trim(),
       'email': email.trim().isEmpty ? null : email.trim(),
       'address': address.trim().isEmpty ? null : address.trim(),
       'notes': notes.trim().isEmpty ? null : notes.trim(),
       if (existing?['country_id'] != null)
-        'country_id': existing!['country_id'],
+        'country_id': phone.trim().isEmpty ||
+                (phone.trim() != existing!['phone']?.toString() &&
+                    (phone.trim().startsWith('+') ||
+                        phone.trim().startsWith('00')))
+            ? null
+            : existing['country_id'],
     };
 
     final customerId = existing?['id'];
@@ -344,7 +368,7 @@ class _CustomersPageState extends State<CustomersPage> {
       if (response.statusCode == 200 || response.statusCode == 201) {
         _showSnack(
           existing == null
-              ? loc.customersCreateSuccess
+              ? (response.statusCode == 200 ? loc.contactsReuseSuccess : loc.customersCreateSuccess)
               : loc.customersUpdateSuccess,
           success: true,
         );
@@ -355,6 +379,18 @@ class _CustomersPageState extends State<CustomersPage> {
         try {
           final decoded = jsonDecode(response.body);
           message = decoded['message']?.toString() ?? message;
+          final errors = decoded['errors'];
+          if (errors is Map) {
+            for (final value in errors.values) {
+              if (value is List && value.isNotEmpty) {
+                message = value.first.toString();
+                break;
+              }
+            }
+          }
+          if (decoded['code'] == 'PLAN_LIMIT_REACHED' && mounted) {
+            await showPlanUpgrade(context, limit: true);
+          }
         } catch (_) {}
         onError(message);
       }
@@ -366,6 +402,11 @@ class _CustomersPageState extends State<CustomersPage> {
 
   Future<void> _openCustomerForm({Map<String, dynamic>? customer}) async {
     if (_formOpen) return;
+    if (customer == null &&
+        !await requirePlanFeature(context, quota: 'customers')) {
+      return;
+    }
+    if (!mounted) return;
     _formOpen = true;
     final fields = {
       for (final key in ['name', 'phone', 'email', 'address', 'notes'])
@@ -417,9 +458,12 @@ class _CustomersPageState extends State<CustomersPage> {
                                                   : loc.customersEdit,
                                               style: const TextStyle(
                                                   color: _textPrimary,
-                                                  fontSize: 24,
+                                                  fontFamily: 'Georgia',
+                                                  fontFamilyFallback:
+                                                      StudioPageStyle.serif,
+                                                  fontSize: 25,
                                                   fontWeight:
-                                                      FontWeight.w800))),
+                                                      FontWeight.w700))),
                                       IconButton(
                                           tooltip: loc.appointmentsClose,
                                           onPressed: saving
@@ -437,8 +481,8 @@ class _CustomersPageState extends State<CustomersPage> {
                                     const SizedBox(height: 24),
                                     for (final entry in {
                                       'name': loc.customersName,
-                                      'phone': loc.customersPhone,
-                                      'email': loc.customersEmail,
+                                      'phone': loc.contactsPhoneOptional,
+                                      'email': loc.contactsEmailOptional,
                                       'address': loc.customersAddress,
                                       'notes': loc.customersNotes
                                     }.entries) ...[
@@ -453,18 +497,17 @@ class _CustomersPageState extends State<CustomersPage> {
                                                   : entry.key == 'notes'
                                                       ? TextInputType.multiline
                                                       : TextInputType.text,
-                                          textCapitalization:
-                                              entry.key == 'name' ||
-                                                      entry.key == 'address'
-                                                  ? TextCapitalization.words
-                                                  : TextCapitalization.none,
+                                          textCapitalization: entry.key == 'name' ||
+                                                  entry.key == 'address'
+                                              ? TextCapitalization.words
+                                              : TextCapitalization.none,
                                           inputFormatters: entry.key == 'phone'
                                               ? [
                                                   FilteringTextInputFormatter
                                                       .allow(RegExp(
-                                                          r'[0-9+() -]')),
+                                                          r'[0-9+(). -]')),
                                                   LengthLimitingTextInputFormatter(
-                                                      30)
+                                                      40)
                                                 ]
                                               : null,
                                           minLines:
@@ -473,11 +516,11 @@ class _CustomersPageState extends State<CustomersPage> {
                                               entry.key == 'notes' ? 5 : 1,
                                           validator: (value) {
                                             final text = value?.trim() ?? '';
-                                            if ((entry.key == 'name' ||
-                                                    entry.key == 'phone') &&
-                                                text.isEmpty)
+                                            if (entry.key == 'name' &&
+                                                text.isEmpty) {
                                               return loc.customersValidation;
-                                            if (entry.key == 'phone' &&
+                                            }
+                                            if (entry.key == 'phone' && text.isNotEmpty &&
                                                 (text
                                                         .replaceAll(
                                                             RegExp(r'\D'), '')
@@ -487,21 +530,28 @@ class _CustomersPageState extends State<CustomersPage> {
                                                                 RegExp(r'\D'),
                                                                 '')
                                                             .length >
-                                                        15))
+                                                        15)) {
                                               return loc.contactsPhoneInvalid;
+                                            }
                                             if (entry.key == 'email' &&
                                                 text.isNotEmpty &&
                                                 !RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
-                                                    .hasMatch(text))
+                                                    .hasMatch(text)) {
                                               return loc.contactsEmailInvalid;
+                                            }
                                             return null;
                                           },
                                           decoration: InputDecoration(
                                               labelText: entry.value,
+                                              hintText: entry.key == 'phone'
+                                                  ? loc
+                                                      .contactsInternationalPhoneHint
+                                                  : null,
                                               alignLabelWithHint:
                                                   entry.key == 'notes',
                                               filled: true,
-                                              fillColor: Colors.white,
+                                              fillColor:
+                                                  StudioPageStyle.surface,
                                               contentPadding:
                                                   const EdgeInsets.all(16),
                                               border: OutlineInputBorder(
@@ -512,8 +562,8 @@ class _CustomersPageState extends State<CustomersPage> {
                                               enabledBorder: OutlineInputBorder(
                                                   borderRadius:
                                                       BorderRadius.circular(12),
-                                                  borderSide: const BorderSide(
-                                                      color: _borderColor)))),
+                                                  borderSide:
+                                                      const BorderSide(color: _borderColor)))),
                                       const SizedBox(height: 16),
                                     ],
                                     if (error != null) ...[
@@ -529,7 +579,9 @@ class _CustomersPageState extends State<CustomersPage> {
                                                 ? null
                                                 : () async {
                                                     if (!formKey.currentState!
-                                                        .validate()) return;
+                                                        .validate()) {
+                                                      return;
+                                                    }
                                                     FocusScope.of(ctx)
                                                         .unfocus();
                                                     update(() {
@@ -560,8 +612,9 @@ class _CustomersPageState extends State<CustomersPage> {
                                                     if (!ctx.mounted) return;
                                                     update(
                                                         () => saving = false);
-                                                    if (success)
+                                                    if (success) {
                                                       Navigator.of(ctx).pop();
+                                                    }
                                                   },
                                             style: FilledButton.styleFrom(
                                                 backgroundColor: _primaryColor,
@@ -598,8 +651,9 @@ class _CustomersPageState extends State<CustomersPage> {
       context: context,
       builder: (ctx) {
         return AlertDialog(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          backgroundColor: StudioPageStyle.surface,
+          shape: const RoundedRectangleBorder(
+              borderRadius: StudioPageStyle.cardCorners),
           title: Row(
             children: [
               Container(
@@ -658,13 +712,14 @@ class _CustomersPageState extends State<CustomersPage> {
   Widget _customerCard(Map<String, dynamic> customer) {
     final name =
         '${customer['name'] ?? ''} ${customer['lastname'] ?? ''}'.trim();
-    final phone = customer['phone']?.toString() ?? '';
+    final phone =
+        (customer['phone_e164'] ?? customer['phone'])?.toString() ?? '';
     final email = customer['email']?.toString() ?? '';
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          color: StudioPageStyle.surface,
+          borderRadius: StudioPageStyle.cardCorners,
           border: Border.all(color: _borderColor)),
       child: Padding(
           padding: const EdgeInsets.all(12),
@@ -675,14 +730,15 @@ class _CustomersPageState extends State<CustomersPage> {
                   width: 46,
                   height: 46,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                      color: _primaryLight,
-                      borderRadius: BorderRadius.circular(12)),
+                  decoration: const BoxDecoration(
+                      color: _primaryLight, shape: BoxShape.circle),
                   child: Text(_initialForName(name),
                       style: const TextStyle(
                           color: _primaryColor,
-                          fontSize: 20,
-                          fontWeight: FontWeight.w800))),
+                          fontFamily: 'Georgia',
+                          fontFamilyFallback: StudioPageStyle.serif,
+                          fontSize: 22,
+                          fontWeight: FontWeight.w700))),
               const SizedBox(width: 12),
               Expanded(
                   child: Column(
@@ -691,7 +747,7 @@ class _CustomersPageState extends State<CustomersPage> {
                     Text(name.isEmpty ? '—' : name,
                         style: const TextStyle(
                             color: _textPrimary,
-                            fontSize: 14,
+                            fontSize: 15,
                             fontWeight: FontWeight.w700)),
                     if (phone.isNotEmpty) ...[
                       const SizedBox(height: 5),
@@ -738,7 +794,12 @@ class _CustomersPageState extends State<CustomersPage> {
                         customer: customer, tokenGetter: _getToken)),
                 icon: const Icon(Icons.event_note_outlined, size: 18),
                 label: Text(loc.customersAppointments),
-                style: TextButton.styleFrom(foregroundColor: _primaryColor)),
+                style: TextButton.styleFrom(
+                    foregroundColor: _primaryColor,
+                    backgroundColor: _primaryLight,
+                    minimumSize: const Size(44, 44),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10)))),
           ])),
     );
   }
@@ -792,6 +853,7 @@ class _CustomersPageState extends State<CustomersPage> {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
+                                  const PlanQuotaBanner(quota: 'customers'),
                                   StudioPageIntro(loc.contactsSubtitle),
                                   SizedBox(
                                       width: double.infinity,
@@ -811,6 +873,14 @@ class _CustomersPageState extends State<CustomersPage> {
                                                   borderRadius:
                                                       BorderRadius.circular(
                                                           12))))),
+                                  const SizedBox(height: 16),
+                                  OutlinedButton.icon(
+                                    key: const ValueKey('customer-csv-tools'),
+                                    onPressed: _openCsv,
+                                    icon:
+                                        const Icon(Icons.import_export_rounded),
+                                    label: Text(loc.customerCsvTitle),
+                                  ),
                                   const SizedBox(height: 16),
                                   TextField(
                                       controller: _searchController,
@@ -845,7 +915,7 @@ class _CustomersPageState extends State<CustomersPage> {
                                                       Icons.close_rounded,
                                                       size: 18)),
                                           filled: true,
-                                          fillColor: Colors.white,
+                                          fillColor: StudioPageStyle.surface,
                                           border: OutlineInputBorder(
                                               borderRadius:
                                                   BorderRadius.circular(12),
@@ -879,6 +949,8 @@ class _CustomersPageState extends State<CustomersPage> {
                                                   _fetchCustomers(reset: true);
                                                 },
                                                 selectedColor: _primaryLight,
+                                                backgroundColor:
+                                                    StudioPageStyle.surface,
                                                 labelStyle: TextStyle(
                                                     color: _selectedLetter ==
                                                             letter
@@ -886,8 +958,11 @@ class _CustomersPageState extends State<CustomersPage> {
                                                         : _textSecondary,
                                                     fontWeight:
                                                         FontWeight.w600),
-                                                side: const BorderSide(
-                                                    color: _borderColor),
+                                                side: BorderSide(
+                                                    color: _selectedLetter ==
+                                                            letter
+                                                        ? _primaryColor
+                                                        : _borderColor),
                                                 showCheckmark: false);
                                           })),
                                   const SizedBox(height: 14),
@@ -965,12 +1040,12 @@ class _CustomerAppointmentsSheetState extends State<_CustomerAppointmentsSheet>
   @override
   AppLocalizations get loc => AppLocalizations.of(context);
 
-  static const Color _primaryColor = Color(0xFF0866EB);
-  static const Color _primaryLight = Color(0xFFEAF1FF);
-  static const Color _textPrimary = Color(0xFF0C2032);
-  static const Color _textSecondary = Color(0xFF627183);
-  static const Color _successColor = Color(0xFF10B981);
-  static const Color _dangerColor = Color(0xFFEF4444);
+  static const Color _primaryColor = StudioPageStyle.primary;
+  static const Color _primaryLight = StudioPageStyle.mint;
+  static const Color _textPrimary = StudioPageStyle.ink;
+  static const Color _textSecondary = StudioPageStyle.secondary;
+  static const Color _successColor = StudioPageStyle.primary;
+  static const Color _dangerColor = Color(0xFFA33F2C);
 
   bool _loading = true;
   String? _error;
@@ -1038,10 +1113,11 @@ class _CustomerAppointmentsSheetState extends State<_CustomerAppointmentsSheet>
   Future<void> refreshAfterBooking() => _fetchAppointments();
   @override
   Future<void> handleBookingSessionExpired() async {
-    if (mounted)
+    if (mounted) {
       Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute(builder: (_) => LoginPage(onLocaleChange: (_) {})),
           (_) => false);
+    }
   }
 
   @override
@@ -1111,7 +1187,7 @@ class _CustomerAppointmentsSheetState extends State<_CustomerAppointmentsSheet>
     return FractionallySizedBox(
         heightFactor: .9,
         child: Material(
-            color: const Color(0xFFFAFBFD),
+            color: StudioPageStyle.background,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
             clipBehavior: Clip.antiAlias,
             child: SafeArea(
@@ -1127,7 +1203,7 @@ class _CustomerAppointmentsSheetState extends State<_CustomerAppointmentsSheet>
                                     width: 36,
                                     height: 4,
                                     decoration: BoxDecoration(
-                                        color: const Color(0xFFE5E7EB),
+                                        color: StudioPageStyle.border,
                                         borderRadius:
                                             BorderRadius.circular(4)))),
                             const SizedBox(height: 12),
@@ -1170,6 +1246,7 @@ class _CustomerAppointmentsSheetState extends State<_CustomerAppointmentsSheet>
                                   color: _primaryColor))
                           : RefreshIndicator(
                               onRefresh: _fetchAppointments,
+                              color: _primaryColor,
                               child: ListView(
                                   physics:
                                       const AlwaysScrollableScrollPhysics(),
@@ -1210,12 +1287,12 @@ class _CustomerAppointmentsSheetState extends State<_CustomerAppointmentsSheet>
                                                 bottom: 12),
                                             padding: const EdgeInsets.all(16),
                                             decoration: BoxDecoration(
-                                                color: Colors.white,
+                                                color: StudioPageStyle.surface,
                                                 borderRadius:
-                                                    BorderRadius.circular(16),
+                                                    StudioPageStyle.cardCorners,
                                                 border: Border.all(
-                                                    color: const Color(
-                                                        0xFFE5E7EB))),
+                                                    color: StudioPageStyle
+                                                        .border)),
                                             child: Column(
                                                 crossAxisAlignment:
                                                     CrossAxisAlignment.start,

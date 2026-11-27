@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'dashboard_page.dart';
-import 'pages/appointments.dart';
-import 'pages/calendar.dart';
+import 'pages/appointments_section.dart';
 import 'pages/customers.dart';
 import 'widgets/main_nav.dart';
 
@@ -18,14 +17,14 @@ class MainTabsPage extends StatefulWidget {
 class _MainTabsPageState extends State<MainTabsPage> {
   late final PageController _pageController;
   late int _currentIndex;
-  final List<Widget?> _pages = List.filled(4, null);
+  final List<Widget?> _pages = List.filled(3, null);
 
   @override
   void initState() {
     super.initState();
     _currentIndex = widget.initialIndex < 0
         ? 0
-        : (widget.initialIndex > 3 ? 3 : widget.initialIndex);
+        : (widget.initialIndex > 2 ? 2 : widget.initialIndex);
     _pageController = PageController(initialPage: _currentIndex);
   }
 
@@ -48,12 +47,9 @@ class _MainTabsPageState extends State<MainTabsPage> {
         );
         break;
       case 1:
-        page = const AppointmentsPage(showBottomNav: false);
+        page = const AppointmentsSection(showBottomNav: false);
         break;
       case 2:
-        page = const CalendarPage(showBottomNav: false);
-        break;
-      case 3:
       default:
         page = const CustomersPage();
         break;
@@ -88,7 +84,9 @@ class _MainTabsPageState extends State<MainTabsPage> {
       body: PageView.builder(
         controller: _pageController,
         onPageChanged: _onPageChanged,
-        itemCount: 4,
+        itemCount: 3,
+        physics:
+            _currentIndex == 1 ? const NeverScrollableScrollPhysics() : null,
         itemBuilder: (context, index) => _buildPage(index),
       ),
       bottomNavigationBar: MainNavBar(

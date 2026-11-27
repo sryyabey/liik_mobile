@@ -13,6 +13,8 @@ import 'email_verification_page.dart';
 import 'main_tabs_page.dart';
 import 'services/apple_auth_service.dart';
 
+import 'widgets/studio_page.dart';
+
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
 
@@ -48,6 +50,7 @@ class _RegisterPageState extends State<RegisterPage> {
   }
 
   Future<void> _checkAppleAvailability() async {
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) return;
     final available = await SignInWithApple.isAvailable();
     if (!mounted) return;
     setState(() {
@@ -148,6 +151,7 @@ class _RegisterPageState extends State<RegisterPage> {
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
+          'Accept-Language': apiLanguageTag,
         },
         body: jsonEncode(body),
       );
@@ -208,6 +212,7 @@ class _RegisterPageState extends State<RegisterPage> {
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
+          'Accept-Language': apiLanguageTag,
         },
         body: jsonEncode({
           'id_token': idToken,
@@ -265,9 +270,9 @@ class _RegisterPageState extends State<RegisterPage> {
     }
   }
 
-  static const _ink = Color(0xFF172B4D);
-  static const _muted = Color(0xFF64748B);
-  static const _blue = Color(0xFF2575FC);
+  static const _ink = StudioPageStyle.ink;
+  static const _muted = StudioPageStyle.secondary;
+  static const _accent = StudioPageStyle.primary;
   bool _hidePassword = true;
   bool get _busy => _isLoading || _isGoogleLoading || _isAppleLoading;
 
@@ -300,7 +305,7 @@ class _RegisterPageState extends State<RegisterPage> {
                 }
               : null,
           style: const TextStyle(color: _ink, fontSize: 15),
-          cursorColor: _blue,
+          cursorColor: _accent,
           decoration: InputDecoration(
             prefixIcon: Icon(icon, color: _muted, size: 20),
             suffixIcon: password
@@ -320,16 +325,16 @@ class _RegisterPageState extends State<RegisterPage> {
                   )
                 : null,
             filled: true,
-            fillColor: const Color(0xFFF7F9FC),
+            fillColor: StudioPageStyle.background,
             contentPadding:
                 const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: const BorderSide(color: Color(0xFFE5EAF1))),
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: StudioPageStyle.border)),
             focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: const BorderSide(color: _blue, width: 1.5)),
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(color: _accent, width: 1.5)),
           ),
         ),
       ]),
@@ -339,7 +344,7 @@ class _RegisterPageState extends State<RegisterPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFBFD),
+      backgroundColor: StudioPageStyle.background,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -368,97 +373,103 @@ class _RegisterPageState extends State<RegisterPage> {
                           icon: const Icon(Icons.arrow_back_rounded,
                               color: _ink)),
                     ]),
-                    const SizedBox(height: 30),
-                    Row(
-                        children: List.generate(
-                            4,
-                            (index) => Container(
-                                  width: index == 0 ? 32 : 12,
-                                  height: 5,
-                                  margin: const EdgeInsets.only(right: 5),
-                                  decoration: BoxDecoration(
-                                      color: const [
-                                        _blue,
-                                        Color(0xFF00BFAE),
-                                        Color(0xFFFF6055),
-                                        Color(0xFFFFB614)
-                                      ][index],
-                                      borderRadius: BorderRadius.circular(4)),
-                                ))),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 20),
                     Text(loc.registerTitle,
                         style: const TextStyle(
                             color: _ink,
+                            fontFamily: 'Georgia',
+                            fontFamilyFallback: StudioPageStyle.serif,
                             fontSize: 36,
-                            fontWeight: FontWeight.w800,
-                            height: 1.12,
-                            letterSpacing: -1.3)),
-                    const SizedBox(height: 30),
-                    AutofillGroup(
-                        child: Column(children: [
-                      _field(_nameController, loc.customersName,
-                          Icons.person_outline_rounded,
-                          autofillHints: const [AutofillHints.name]),
-                      _field(_emailController, loc.emailLabel,
-                          Icons.mail_outline_rounded,
-                          email: true,
-                          autofillHints: const [AutofillHints.email]),
-                      _field(_passwordController, loc.passwordLabel,
-                          Icons.lock_outline_rounded,
-                          password: true,
-                          autofillHints: const [AutofillHints.newPassword]),
-                      _field(
-                          _passwordConfirmController,
-                          loc.registerConfirmPassword,
-                          Icons.lock_outline_rounded,
-                          password: true),
-                      _field(_usernameController, loc.registerUsername,
-                          Icons.alternate_email,
-                          last: true,
-                          autofillHints: const [AutofillHints.newUsername]),
-                    ])),
-                    if (_error != null)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 16),
-                        child: Semantics(
-                            liveRegion: true,
-                            child: Text(_error!,
-                                style: const TextStyle(
-                                    color: Color(0xFFC94036), height: 1.5))),
+                            fontWeight: FontWeight.w700,
+                            height: 1.08,
+                            letterSpacing: -.9)),
+                    const SizedBox(height: 18),
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: StudioPageStyle.surface,
+                        border: Border.all(color: StudioPageStyle.border),
+                        borderRadius: StudioPageStyle.cardCorners,
                       ),
-                    SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton(
-                          onPressed: _busy ? null : _register,
-                          style: ElevatedButton.styleFrom(
-                              backgroundColor: _blue,
-                              foregroundColor: Colors.white,
-                              elevation: 0,
-                              padding: const EdgeInsets.symmetric(
-                                  vertical: 18, horizontal: 16),
-                              shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(16))),
-                          child: _isLoading
-                              ? const SizedBox(
-                                  width: 22,
-                                  height: 22,
-                                  child: CircularProgressIndicator(
-                                      strokeWidth: 2, color: Colors.white))
-                              : Text(loc.registerSubmit,
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w700)),
-                        )),
+                      child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            AutofillGroup(
+                                child: Column(children: [
+                              _field(_nameController, loc.customersName,
+                                  Icons.person_outline_rounded,
+                                  autofillHints: const [AutofillHints.name]),
+                              _field(_emailController, loc.emailLabel,
+                                  Icons.mail_outline_rounded,
+                                  email: true,
+                                  autofillHints: const [AutofillHints.email]),
+                              _field(_passwordController, loc.passwordLabel,
+                                  Icons.lock_outline_rounded,
+                                  password: true,
+                                  autofillHints: const [
+                                    AutofillHints.newPassword
+                                  ]),
+                              _field(
+                                  _passwordConfirmController,
+                                  loc.registerConfirmPassword,
+                                  Icons.lock_outline_rounded,
+                                  password: true),
+                              _field(_usernameController, loc.registerUsername,
+                                  Icons.alternate_email,
+                                  last: true,
+                                  autofillHints: const [
+                                    AutofillHints.newUsername
+                                  ]),
+                            ])),
+                            if (_error != null)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 16),
+                                child: Semantics(
+                                    liveRegion: true,
+                                    child: Text(_error!,
+                                        style: const TextStyle(
+                                            color: Color(0xFFC94036),
+                                            height: 1.5))),
+                              ),
+                            SizedBox(
+                                width: double.infinity,
+                                child: ElevatedButton(
+                                  onPressed: _busy ? null : _register,
+                                  style: ElevatedButton.styleFrom(
+                                      backgroundColor: _accent,
+                                      foregroundColor: Colors.white,
+                                      elevation: 0,
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 14, horizontal: 16),
+                                      shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(12))),
+                                  child: _isLoading
+                                      ? const SizedBox(
+                                          width: 22,
+                                          height: 22,
+                                          child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              color: Colors.white))
+                                      : Text(loc.registerSubmit,
+                                          textAlign: TextAlign.center,
+                                          style: const TextStyle(
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.w700)),
+                                ))
+                          ]),
+                    ),
                     const SizedBox(height: 25),
                     Row(children: [
-                      const Expanded(child: Divider(color: Color(0xFFE2E8F0))),
+                      const Expanded(
+                          child: Divider(color: StudioPageStyle.border)),
                       Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           child: Text(loc.loginOr,
                               style: const TextStyle(
                                   color: _muted, fontSize: 13))),
-                      const Expanded(child: Divider(color: Color(0xFFE2E8F0))),
+                      const Expanded(
+                          child: Divider(color: StudioPageStyle.border)),
                     ]),
                     const SizedBox(height: 25),
                     SizedBox(
@@ -466,13 +477,14 @@ class _RegisterPageState extends State<RegisterPage> {
                         child: OutlinedButton(
                           onPressed: _busy ? null : _loginWithGoogle,
                           style: OutlinedButton.styleFrom(
-                              foregroundColor: _ink,
-                              backgroundColor: Colors.white,
+                              foregroundColor: _accent,
+                              backgroundColor: StudioPageStyle.surface,
                               padding: const EdgeInsets.symmetric(
                                   vertical: 16, horizontal: 16),
-                              side: const BorderSide(color: Color(0xFFDFE5ED)),
+                              side: const BorderSide(
+                                  color: StudioPageStyle.border),
                               shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(16))),
+                                  borderRadius: BorderRadius.circular(12))),
                           child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
@@ -496,9 +508,9 @@ class _RegisterPageState extends State<RegisterPage> {
                                             fontWeight: FontWeight.w600))),
                               ]),
                         )),
-                    if (_isAppleAvailable ||
-                        kIsWeb ||
-                        defaultTargetPlatform == TargetPlatform.android) ...[
+                    if ((kIsWeb ||
+                            defaultTargetPlatform != TargetPlatform.android) &&
+                        (_isAppleAvailable || kIsWeb)) ...[
                       const SizedBox(height: 12),
                       AbsorbPointer(
                           absorbing: _busy,
@@ -511,7 +523,7 @@ class _RegisterPageState extends State<RegisterPage> {
                                       : loc.loginApple,
                                   style: SignInWithAppleButtonStyle.black,
                                   height: 50,
-                                  borderRadius: BorderRadius.circular(16)))),
+                                  borderRadius: BorderRadius.circular(12)))),
                     ],
                     const SizedBox(height: 25),
                     Center(
@@ -521,7 +533,7 @@ class _RegisterPageState extends State<RegisterPage> {
                       child: Text(loc.onboardLogin,
                           textAlign: TextAlign.center,
                           style: const TextStyle(
-                              color: _blue,
+                              color: _accent,
                               fontSize: 15,
                               fontWeight: FontWeight.w700)),
                     )),

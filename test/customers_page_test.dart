@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
+import 'helpers/billing_api.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 final contactFixture = {
@@ -51,6 +51,63 @@ Finder contactField(String key) => find.byKey(ValueKey('contact-$key'));
 void main() {
   setUp(() =>
       SharedPreferences.setMockInitialValues({'bearer_token': 'test-token'}));
+  testWidgets('New contact can be saved with name only', (tester) async {
+    Map<String, dynamic>? saved;
+    await http.runWithClient(() async {
+      await tester.pumpWidget(contactsApp(defaultLiikLocale));
+      await tester.pumpAndSettle();
+      final loc = AppLocalizations.of(tester.element(find.byType(CustomersPage)));
+      await tester.tap(find.text(loc.customersAdd));
+      await tester.pumpAndSettle();
+      await tester.enterText(contactField('name'), 'Jamie Lee');
+      final save = find.widgetWithText(FilledButton, loc.customersSave);
+      await tester.ensureVisible(save);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(saved!['name'], 'Jamie Lee');
+      expect(saved!['phone'], isNull);
+      expect(saved!['email'], isNull);
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(tester.takeException(), isNull);
+    }, () => billingMockClient((request) async {
+      if (request.method == 'POST') {
+        saved = jsonDecode(request.body);
+        return http.Response('{"data":{}}', 201);
+      }
+      return contactsResponse(request);
+    }));
+  });
+  testWidgets('Clearing contact details also clears the phone country',
+      (tester) async {
+    Map<String, dynamic>? saved;
+    await http.runWithClient(() async {
+      await tester.pumpWidget(contactsApp(defaultLiikLocale));
+      await tester.pumpAndSettle();
+      final loc = AppLocalizations.of(tester.element(find.byType(CustomersPage)));
+      await tester.ensureVisible(find.byType(PopupMenuButton<String>));
+      await tester.tap(find.byType(PopupMenuButton<String>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(loc.customersEdit).last);
+      await tester.pumpAndSettle();
+      await tester.enterText(contactField('phone'), '');
+      await tester.enterText(contactField('email'), '');
+      final save = find.widgetWithText(FilledButton, loc.customersSave);
+      await tester.ensureVisible(save);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(saved!['phone'], isNull);
+      expect(saved!['email'], isNull);
+      expect(saved!['country_id'], isNull);
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(tester.takeException(), isNull);
+    }, () => billingMockClient((request) async {
+      if (request.method == 'PUT') {
+        saved = jsonDecode(request.body);
+        return http.Response('{"data":{}}', 200);
+      }
+      return contactsResponse(request);
+    }));
+  });
   for (final locale in liikLocales) {
     for (final scale in [1.0, 1.8]) {
       testWidgets('Contacts, search, edit and appointment form $locale $scale',
@@ -116,7 +173,7 @@ void main() {
           expect(find.textContaining('SMS'), findsNothing);
           expect(tester.takeException(), isNull);
         },
-            () => MockClient((r) async {
+            () => billingMockClient((r) async {
                   requests.add(r.url);
                   return contactsResponse(r);
                 }));
@@ -155,7 +212,7 @@ void main() {
       expect(find.byType(BottomSheet), findsNothing);
       expect(tester.takeException(), isNull);
     },
-        () => MockClient((r) async {
+        () => billingMockClient((r) async {
               if (r.method == 'POST') {
                 attempts++;
                 saved = jsonDecode(r.body);
@@ -166,6 +223,75 @@ void main() {
               return contactsResponse(r);
             }));
   });
+  testWidgets(
+      'Changing an international number allows the server to infer its new country',
+      (tester) async {
+    Map<String, dynamic>? saved;
+    await http.runWithClient(() async {
+      await tester.pumpWidget(contactsApp(defaultLiikLocale));
+      await tester.pumpAndSettle();
+      final loc =
+          AppLocalizations.of(tester.element(find.byType(CustomersPage)));
+      await tester.ensureVisible(find.byType(PopupMenuButton<String>));
+      await tester.tap(find.byType(PopupMenuButton<String>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(loc.customersEdit).last);
+      await tester.pumpAndSettle();
+      await tester.enterText(contactField('phone'), '+12025550123');
+      final save = find.widgetWithText(FilledButton, loc.customersSave);
+      await tester.ensureVisible(save);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(saved!['phone'], '+12025550123');
+      expect(saved!.containsKey('country_id'), isTrue);
+      expect(saved!['country_id'], isNull);
+    },
+        () => billingMockClient((request) async {
+              if (request.method == 'PUT') {
+                saved = jsonDecode(request.body);
+                return http.Response('{}', 200);
+              }
+              return contactsResponse(request);
+            }));
+  });
+
+  testWidgets(
+      'Phone validation displays the server field error and keeps the input',
+      (tester) async {
+    await http.runWithClient(() async {
+      await tester.pumpWidget(contactsApp(defaultLiikLocale));
+      await tester.pumpAndSettle();
+      final loc =
+          AppLocalizations.of(tester.element(find.byType(CustomersPage)));
+      await tester.tap(find.text(loc.customersAdd));
+      await tester.pumpAndSettle();
+      await tester.enterText(contactField('name'), 'New contact');
+      await tester.enterText(contactField('phone'), '+12025550123');
+      final save = find.widgetWithText(FilledButton, loc.customersSave);
+      await tester.ensureVisible(save);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(
+          find.text('Enter a valid number for this country.'), findsOneWidget);
+      expect(
+          tester.widget<TextFormField>(contactField('phone')).controller!.text,
+          '+12025550123');
+    },
+        () => billingMockClient((request) async {
+              if (request.method == 'POST') {
+                return http.Response(
+                    jsonEncode({
+                      'message': 'Validation failed.',
+                      'errors': {
+                        'phone': ['Enter a valid number for this country.']
+                      }
+                    }),
+                    422);
+              }
+              return contactsResponse(request);
+            }));
+  });
+
   testWidgets('Newest search response wins', (tester) async {
     final slow = Completer<http.Response>();
     await http.runWithClient(() async {
@@ -181,9 +307,10 @@ void main() {
       expect(find.text('Stale contact'), findsNothing);
       expect(find.text('Alex Morgan'), findsOneWidget);
     },
-        () => MockClient((r) async => r.url.queryParameters['search'] == 'slow'
-            ? await slow.future
-            : contactsResponse(r)));
+        () => billingMockClient((r) async =>
+            r.url.queryParameters['search'] == 'slow'
+                ? await slow.future
+                : contactsResponse(r)));
   });
   testWidgets('Empty and failed loads remain refreshable', (tester) async {
     var attempts = 0;
@@ -200,7 +327,7 @@ void main() {
       expect(find.text(loc.customersEmpty), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
-        () => MockClient((r) async {
+        () => billingMockClient((r) async {
               attempts++;
               return attempts == 1
                   ? http.Response('{}', 500)
@@ -250,7 +377,7 @@ void main() {
       expect(deleted, true);
       expect(tester.takeException(), isNull);
     },
-        () => MockClient((r) async {
+        () => billingMockClient((r) async {
               if (r.method == 'PUT') {
                 saved = jsonDecode(r.body);
                 return http.Response('{}', 200);
@@ -261,5 +388,36 @@ void main() {
               }
               return contactsResponse(r);
             }));
+  });
+  testWidgets(
+      'At 50 customers Free blocks new contacts and keeps editing available',
+      (tester) async {
+    await http.runWithClient(() async {
+      await tester.pumpWidget(contactsApp(defaultLiikLocale));
+      await tester.pumpAndSettle();
+      final loc =
+          AppLocalizations.of(tester.element(find.byType(CustomersPage)));
+      await tester.ensureVisible(find.text(loc.customersAdd));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(loc.customersAdd));
+      await tester.pumpAndSettle();
+      expect(find.text(loc.premiumLimitReached), findsOneWidget);
+      expect(find.byType(BottomSheet), findsNothing);
+      await tester.tap(find.text(
+          MaterialLocalizations.of(tester.element(find.byType(AlertDialog)))
+              .closeButtonLabel));
+      await tester.pumpAndSettle();
+      final menu = find.byType(PopupMenuButton<String>);
+      await tester.scrollUntilVisible(menu, 200,
+          scrollable: find.byType(Scrollable).first);
+      await tester.tap(menu);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(loc.customersEdit).last);
+      await tester.pumpAndSettle();
+      expect(contactField('name'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+        () => billingMockClient((request) async => contactsResponse(request),
+            premium: false, customers: 50));
   });
 }

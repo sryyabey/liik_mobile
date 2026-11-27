@@ -1,3 +1,4 @@
+import '../billing/plan_widgets.dart';
 import 'appointment_details.dart';
 import '../user_timezone.dart';
 import 'dart:convert';
@@ -50,9 +51,19 @@ class _BookingException implements Exception {
   final _BookingResponse response;
   const _BookingException(this.response);
   @override
-  String toString() => response.data is Map
-      ? (response.data['message']?.toString() ?? 'HTTP ${response.statusCode}')
-      : 'HTTP ${response.statusCode}';
+  String toString() {
+    final data = response.data;
+    if (data is Map) {
+      final errors = data['errors'];
+      if (errors is Map) {
+        for (final value in errors.values) {
+          if (value is List && value.isNotEmpty) return value.first.toString();
+        }
+      }
+      return data['message']?.toString() ?? 'HTTP ${response.statusCode}';
+    }
+    return 'HTTP ${response.statusCode}';
+  }
 }
 
 class _BookingClient {
@@ -205,6 +216,9 @@ mixin AppointmentBookingFlow<T extends StatefulWidget> on State<T> {
       return false;
     }
     switch (code) {
+      case 'PLAN_LIMIT_REACHED':
+        await showPlanUpgrade(context, limit: true);
+        return true;
       case 'NO_PACKAGE':
         showBookingMessage(loc.appointmentsPlanRequired);
 
@@ -630,7 +644,9 @@ mixin AppointmentBookingFlow<T extends StatefulWidget> on State<T> {
                                                   .trim() ??
                                               '';
                                           final phone =
-                                              c['phone']?.toString().trim() ??
+                                              (c['phone_e164'] ?? c['phone'])
+                                                      ?.toString()
+                                                      .trim() ??
                                                   '';
                                           return Container(
                                             margin: const EdgeInsets.only(
@@ -995,6 +1011,17 @@ mixin AppointmentBookingFlow<T extends StatefulWidget> on State<T> {
                       () => localSaveError = loc.calendarDateTimeRequired);
                   return;
                 }
+                if (!mounted || !context.mounted || !ctx.mounted) return;
+                if (!await requirePlanFeature(context,
+                    quota: 'daily_appointments', date: createDate)) {
+                  return;
+                }
+                if (!mounted || !ctx.mounted) return;
+                if (createForNewCustomer &&
+                    !await requirePlanFeature(context, quota: 'customers')) {
+                  return;
+                }
+                if (!mounted || !ctx.mounted) return;
                 setModalState(() => _bookingBusy = true);
                 Map<String, dynamic>? createdAppointment;
                 try {
@@ -1006,9 +1033,7 @@ mixin AppointmentBookingFlow<T extends StatefulWidget> on State<T> {
                     final phone = newPhoneCtrl.text.trim();
                     final email = newEmailCtrl.text.trim();
                     if (firstName.isEmpty ||
-                        lastName.isEmpty ||
-                        phone.isEmpty ||
-                        localSelectedCountryId == null) {
+                        lastName.isEmpty) {
                       setModalState(() =>
                           localSaveError = loc.appointmentsRequiredFields);
                       return;
@@ -1018,7 +1043,7 @@ mixin AppointmentBookingFlow<T extends StatefulWidget> on State<T> {
                       'customer_name': firstName,
                       'customer_lastname': lastName,
                       'country_id': localSelectedCountryId,
-                      'phone': phone,
+                      'phone': phone.isEmpty ? null : phone,
                       'email': email.isEmpty ? null : email,
                       'date': createDate,
                       'time': time,
@@ -1288,6 +1313,10 @@ mixin AppointmentBookingFlow<T extends StatefulWidget> on State<T> {
                         ],
                       ),
                       const SizedBox(height: 12),
+                      PlanQuotaBanner(
+                          quota: 'daily_appointments',
+                          date: AppointmentDateUtils.normalizeDateToApi(
+                              dateCtrl.text)),
                       _SectionLabel(text: loc.calendarPerson),
                       const SizedBox(height: 10),
                       Container(
@@ -1436,11 +1465,12 @@ mixin AppointmentBookingFlow<T extends StatefulWidget> on State<T> {
                           controller: newPhoneCtrl,
                           keyboardType: TextInputType.phone,
                           inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                            LengthLimitingTextInputFormatter(15),
+                            FilteringTextInputFormatter.allow(
+                                RegExp(r'[0-9+(). -]')),
+                            LengthLimitingTextInputFormatter(40),
                           ],
                           decoration: field(
-                            label: loc.appointmentsFieldPhone,
+                            label: loc.contactsPhoneOptional,
                             hint: loc.appointmentsFieldPhoneHint,
                             prefix: const Icon(Icons.phone_outlined, size: 18),
                           ),
@@ -1450,7 +1480,7 @@ mixin AppointmentBookingFlow<T extends StatefulWidget> on State<T> {
                           controller: newEmailCtrl,
                           keyboardType: TextInputType.emailAddress,
                           decoration: field(
-                            label: loc.customersEmail,
+                            label: loc.contactsEmailOptional,
                             hint: loc.appointmentsFieldEmailHint,
                             prefix: const Icon(Icons.mail_outline, size: 18),
                           ),
