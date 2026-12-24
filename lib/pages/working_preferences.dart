@@ -24,11 +24,11 @@ class _WorkingPreferencesPageState extends State<WorkingPreferencesPage> {
   static const Color _accentLight = StudioPageStyle.mint;
   static const Color _textPrimary = StudioPageStyle.ink;
   static const Color _textSecondary = StudioPageStyle.secondary;
-  static const Color _textMuted = Color(0xFFB0B7C3);
+  static const Color _textMuted = StudioPageStyle.secondary;
   static const Color _success = StudioPageStyle.primary;
   static const Color _successBg = StudioPageStyle.mint;
   static const Color _danger = Color(0xFFEF4444);
-  static const Color _dangerBg = Color(0xFFFEF2F2);
+  static const Color _dangerBg = StudioPageStyle.dangerSoft;
 
   bool _loading = true;
   bool _saving = false;
@@ -1094,7 +1094,7 @@ class _SectionLabel extends StatelessWidget {
         fontSize: 10.5,
         fontWeight: FontWeight.w700,
         letterSpacing: 1.3,
-        color: Color(0xFFB0B7C3),
+        color: StudioPageStyle.secondary,
       ),
     );
   }
@@ -1129,7 +1129,7 @@ class _ToggleSwitch extends StatelessWidget {
             width: 20,
             height: 20,
             decoration: const BoxDecoration(
-              color: Colors.white,
+              color: StudioPageStyle.surface,
               shape: BoxShape.circle,
             ),
           ),

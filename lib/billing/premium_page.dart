@@ -20,8 +20,8 @@ class _PremiumPageState extends State<PremiumPage> {
   static const _ink = StudioPageStyle.ink;
   static const _muted = StudioPageStyle.secondary;
   static const _accent = StudioPageStyle.primary;
-  static const _premiumGold = Color(0xFF795120);
-  static const _premiumSoft = Color(0xFFF7EAD1);
+  static const _premiumGold = StudioPageStyle.warning;
+  static const _premiumSoft = StudioPageStyle.warningSoft;
 
   @override
   void initState() {
@@ -60,7 +60,7 @@ class _PremiumPageState extends State<PremiumPage> {
   Widget _heading(String text) => Text(text,
       style: const TextStyle(
           color: _ink,
-          fontFamily: 'Georgia',
+          fontFamily: null,
           fontFamilyFallback: StudioPageStyle.serif,
           fontSize: 19,
           fontWeight: FontWeight.w700,
@@ -84,7 +84,7 @@ class _PremiumPageState extends State<PremiumPage> {
             textAlign: TextAlign.center,
             style: const TextStyle(
                 color: StudioPageStyle.deep,
-                fontFamily: 'Georgia',
+                fontFamily: null,
                 fontFamilyFallback: StudioPageStyle.serif,
                 fontSize: 32,
                 height: 1.08,
@@ -333,9 +333,7 @@ class _PremiumPageState extends State<PremiumPage> {
                         style: TextStyle(
                             color:
                                 billing.offers[value] == null ? _muted : _ink,
-                            fontFamily: billing.offers[value] == null
-                                ? null
-                                : 'Georgia',
+                            fontFamily: null,
                             fontFamilyFallback: StudioPageStyle.serif,
                             fontSize: billing.offers[value] == null ? 14 : 27,
                             height: 1.2,
@@ -472,7 +470,7 @@ class _PremiumPageState extends State<PremiumPage> {
                           : null,
                       style: FilledButton.styleFrom(
                           backgroundColor: _accent,
-                          foregroundColor: Colors.white,
+                          foregroundColor: StudioPageStyle.onPrimary,
                           disabledBackgroundColor: StudioPageStyle.soft,
                           disabledForegroundColor: _muted,
                           padding: const EdgeInsets.symmetric(

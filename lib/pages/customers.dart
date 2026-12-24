@@ -34,7 +34,7 @@ class _CustomersPageState extends State<CustomersPage> {
   static const Color _textSecondary = StudioPageStyle.secondary;
   static const Color _borderColor = StudioPageStyle.border;
   static const Color _successColor = StudioPageStyle.primary;
-  static const Color _dangerColor = Color(0xFFA33F2C);
+  static const Color _dangerColor = StudioPageStyle.danger;
 
   final TextEditingController _searchController = TextEditingController();
   Timer? _searchDebounce;
@@ -458,7 +458,7 @@ class _CustomersPageState extends State<CustomersPage> {
                                                   : loc.customersEdit,
                                               style: const TextStyle(
                                                   color: _textPrimary,
-                                                  fontFamily: 'Georgia',
+                                                  fontFamily: null,
                                                   fontFamilyFallback:
                                                       StudioPageStyle.serif,
                                                   fontSize: 25,
@@ -735,7 +735,7 @@ class _CustomersPageState extends State<CustomersPage> {
                   child: Text(_initialForName(name),
                       style: const TextStyle(
                           color: _primaryColor,
-                          fontFamily: 'Georgia',
+                          fontFamily: null,
                           fontFamilyFallback: StudioPageStyle.serif,
                           fontSize: 22,
                           fontWeight: FontWeight.w700))),
@@ -1045,7 +1045,7 @@ class _CustomerAppointmentsSheetState extends State<_CustomerAppointmentsSheet>
   static const Color _textPrimary = StudioPageStyle.ink;
   static const Color _textSecondary = StudioPageStyle.secondary;
   static const Color _successColor = StudioPageStyle.primary;
-  static const Color _dangerColor = Color(0xFFA33F2C);
+  static const Color _dangerColor = StudioPageStyle.danger;
 
   bool _loading = true;
   String? _error;

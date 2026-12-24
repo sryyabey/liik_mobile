@@ -75,7 +75,7 @@ void _snack(BuildContext context, String message, {bool success = false}) =>
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(message),
         backgroundColor:
-            success ? StudioPageStyle.primary : const Color(0xFFCF354D),
+            success ? StudioPageStyle.primary : StudioPageStyle.danger,
         behavior: SnackBarBehavior.floating));
 InputDecoration _field(String label) => InputDecoration(
     labelText: label,
@@ -332,7 +332,7 @@ class _SupportPageState extends State<SupportPage> {
                                 Text(loc.supportTitle,
                                     style: const TextStyle(
                                         color: _ink,
-                                        fontFamily: 'Georgia',
+                                        fontFamily: null,
                                         fontFamilyFallback:
                                             StudioPageStyle.serif,
                                         fontSize: 30,
@@ -483,7 +483,7 @@ class _NewTicketSheetState extends State<_NewTicketSheet> {
                               child: Text(loc.supportNewTicket,
                                   style: const TextStyle(
                                       color: _ink,
-                                      fontFamily: 'Georgia',
+                                      fontFamily: null,
                                       fontFamilyFallback: StudioPageStyle.serif,
                                       fontSize: 24,
                                       fontWeight: FontWeight.w700))),
@@ -526,7 +526,7 @@ class _NewTicketSheetState extends State<_NewTicketSheet> {
                         const SizedBox(height: 24),
                         if (_error != null) ...[
                           Text(_error!,
-                              style: const TextStyle(color: Color(0xFFCF354D))),
+                              style: const TextStyle(color: StudioPageStyle.danger)),
                           const SizedBox(height: 16)
                         ],
                         SizedBox(
@@ -743,7 +743,7 @@ class _TicketDetailSheetState extends State<_TicketDetailSheet> {
                                     child: Text(loc.supportTicketDetail,
                                         style: const TextStyle(
                                             color: _ink,
-                                            fontFamily: 'Georgia',
+                                            fontFamily: null,
                                             fontFamilyFallback:
                                                 StudioPageStyle.serif,
                                             fontSize: 20,
@@ -857,7 +857,7 @@ class _TicketDetailSheetState extends State<_TicketDetailSheet> {
                                               Text(_replyError!,
                                                   style: const TextStyle(
                                                       color:
-                                                          Color(0xFFCF354D))),
+                                                          StudioPageStyle.danger)),
                                               const SizedBox(height: 8)
                                             ],
                                             Row(

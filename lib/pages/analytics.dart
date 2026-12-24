@@ -144,7 +144,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
             const SizedBox(height: 8),
             Text(number(value, percent: percent),
                 style: const TextStyle(
-                    fontFamily: 'Georgia',
+                    fontFamily: null,
                     fontFamilyFallback: StudioPageStyle.serif,
                     fontSize: 29,
                     fontWeight: FontWeight.w700,

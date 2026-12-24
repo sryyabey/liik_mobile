@@ -1,3 +1,4 @@
+import 'studio_page.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -44,7 +45,7 @@ Future<void> showAppointmentDetails(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    backgroundColor: const Color(0xFFFAFBFD),
+    backgroundColor: StudioPageStyle.background,
     shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
     builder: (_) => _AppointmentDetails(
@@ -133,10 +134,11 @@ class _AppointmentDetailsState extends State<_AppointmentDetails> {
         padding: const EdgeInsets.only(bottom: 16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(label,
-              style: const TextStyle(fontSize: 12, color: Color(0xFF627183))),
+              style: const TextStyle(
+                  fontSize: 12, color: StudioPageStyle.secondary)),
           const SizedBox(height: 5),
           SelectableText(value,
-              style: const TextStyle(fontSize: 14, color: Color(0xFF0C2032))),
+              style: const TextStyle(fontSize: 14, color: StudioPageStyle.ink)),
         ]),
       );
   @override
@@ -217,7 +219,7 @@ class _AppointmentDetailsState extends State<_AppointmentDetails> {
                   field(loc.appointmentCode, data['share_code'].toString()),
                 if (url != null) ...[
                   SelectableText(url,
-                      style: const TextStyle(color: Color(0xFF0866EB))),
+                      style: const TextStyle(color: StudioPageStyle.primary)),
                   const SizedBox(height: 8),
                   Wrap(spacing: 8, children: [
                     Builder(

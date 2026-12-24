@@ -562,7 +562,7 @@ class _ThemesPageState extends State<ThemesPage> {
           constraints: const BoxConstraints(maxWidth: 360),
           child: Container(
               decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: StudioPageStyle.surface,
                   borderRadius: BorderRadius.circular(28),
                   border: Border.all(color: StudioPageStyle.border, width: 6)),
               clipBehavior: Clip.antiAlias,
@@ -659,7 +659,7 @@ class _ThemesPageState extends State<ThemesPage> {
                           Text(loc.themesTitle,
                               style: const TextStyle(
                                   color: StudioPageStyle.ink,
-                                  fontFamily: 'Georgia',
+                                  fontFamily: null,
                                   fontFamilyFallback: StudioPageStyle.serif,
                                   fontSize: 32,
                                   height: 1.15,

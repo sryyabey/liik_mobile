@@ -32,12 +32,12 @@ class _T {
   // Semantic
   static const success = StudioPageStyle.primary;
   static const danger = Color(0xFFEF4444);
-  static const dangerSoft = Color(0xFFFEF2F2);
+  static const dangerSoft = StudioPageStyle.dangerSoft;
 
   // Ink
   static const ink = StudioPageStyle.ink;
   static const inkSecondary = StudioPageStyle.secondary;
-  static const inkDisabled = Color(0xFFB0B7C3);
+  static const inkDisabled = StudioPageStyle.secondary;
 
   // Stroke
   static const border = StudioPageStyle.border;
@@ -461,15 +461,17 @@ class _AppointmentsPageState extends State<AppointmentsPage>
   }
 
   Color _statusColor(String? hex) {
-    if (hex == null) return Colors.blueGrey;
+    if (hex == null) return StudioPageStyle.secondary;
     final cleaned = hex.replaceAll('#', '');
     final buf = StringBuffer();
     if (cleaned.length == 6) buf.write('ff');
     buf.write(cleaned);
     try {
-      return Color(int.parse(buf.toString(), radix: 16));
+      final color = Color(int.parse(buf.toString(), radix: 16));
+      final hsl = HSLColor.fromColor(color);
+      return hsl.withLightness(hsl.lightness.clamp(.64, .82)).toColor();
     } catch (_) {
-      return Colors.blueGrey;
+      return StudioPageStyle.secondary;
     }
   }
 
@@ -951,41 +953,56 @@ class _AppointmentsPageState extends State<AppointmentsPage>
     );
   }
 
-  // ── Stat chips in header ───────────────────
-  Widget _statChip(String label, String value, IconData icon) => Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-            color: _T.surface,
-            borderRadius: StudioPageStyle.cardCorners,
-            border: Border.all(color: _T.border)),
-        child: Row(children: [
-          Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                  color: _T.primarySoft,
-                  borderRadius: BorderRadius.circular(12)),
-              child: Icon(icon, color: _T.primary, size: 20)),
-          const SizedBox(width: 12),
-          Expanded(
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                Text(value,
-                    style: const TextStyle(
-                        color: _T.ink,
-                        fontFamily: 'Georgia',
-                        fontFamilyFallback: StudioPageStyle.serif,
-                        fontSize: 25,
-                        height: 1.1,
-                        fontWeight: FontWeight.w800)),
-                const SizedBox(height: 4),
-                Text(label,
-                    style:
-                        const TextStyle(color: _T.inkSecondary, fontSize: 12)),
-              ])),
-        ]),
-      );
+  Widget _buildDateStrip() {
+    final now = UserTimeZone.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final locale = Localizations.localeOf(context).toString();
+    return SizedBox(
+        height: 84 * MediaQuery.textScalerOf(context).scale(14) / 14,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          itemCount: 7,
+          separatorBuilder: (_, __) => const SizedBox(width: 8),
+          itemBuilder: (context, index) {
+            final day = today.add(Duration(days: index - 2));
+            final apiDate = DateFormat('yyyy-MM-dd').format(day);
+            final selected = _activeFilters['date_from'] == apiDate &&
+                _activeFilters['date_to'] == apiDate;
+            return SizedBox(
+                width: 62,
+                child: OutlinedButton(
+                  key: ValueKey('appointment-day-$apiDate'),
+                  onPressed: () {
+                    _filterDateFromCtrl.text = _formatDateDisplay(day);
+                    _filterDateToCtrl.text = _formatDateDisplay(day);
+                    _applyFilters();
+                  },
+                  style: OutlinedButton.styleFrom(
+                      backgroundColor: selected ? _T.primary : _T.surface,
+                      foregroundColor:
+                          selected ? StudioPageStyle.onPrimary : _T.ink,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 4, vertical: 8),
+                      side:
+                          BorderSide(color: selected ? _T.primary : _T.border),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14))),
+                  child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(DateFormat.d(locale).format(day),
+                            style: const TextStyle(
+                                fontSize: 20, fontWeight: FontWeight.w700)),
+                        const SizedBox(height: 5),
+                        Text(DateFormat.E(locale).format(day),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 11)),
+                      ]),
+                ));
+          },
+        ));
+  }
 
   // ── Header ─────────────────────────────────
   Widget _buildHeaderHero() {
@@ -994,22 +1011,11 @@ class _AppointmentsPageState extends State<AppointmentsPage>
       padding: const EdgeInsets.only(bottom: 16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         StudioPageIntro(loc.appointmentSubtitle),
-        LayoutBuilder(builder: (_, constraints) {
-          final narrow = MediaQuery.textScalerOf(context).scale(14) > 21;
-          final stats = [
-            _statChip(loc.today, '$todayCount', Icons.today_outlined),
-            _statChip(loc.appointmentsInView, '${_appointments.length}',
-                Icons.event_note_outlined),
-          ];
-          return narrow
-              ? Column(
-                  children: [stats[0], const SizedBox(height: 10), stats[1]])
-              : Row(children: [
-                  Expanded(child: stats[0]),
-                  const SizedBox(width: 12),
-                  Expanded(child: stats[1])
-                ]);
-        }),
+        _buildDateStrip(),
+        const SizedBox(height: 16),
+        Text(
+            '${loc.today}: $todayCount · ${loc.appointmentsInView}: ${_appointments.length}',
+            style: const TextStyle(color: _T.inkSecondary, fontSize: 12)),
         const SizedBox(height: 18),
         _primaryBtn(
           label: loc.quickAppointment,
@@ -2252,7 +2258,7 @@ class _AppointmentsPageState extends State<AppointmentsPage>
         onPressed: loading ? null : onTap,
         style: ElevatedButton.styleFrom(
           backgroundColor: color,
-          foregroundColor: Colors.white,
+          foregroundColor: StudioPageStyle.onPrimary,
           disabledBackgroundColor: color.withValues(alpha: 0.4),
           elevation: 0,
           padding: const EdgeInsets.symmetric(vertical: 14),
@@ -2268,7 +2274,7 @@ class _AppointmentsPageState extends State<AppointmentsPage>
                     width: 16,
                     height: 16,
                     child: CircularProgressIndicator(
-                        strokeWidth: 2, color: Colors.white))
+                        strokeWidth: 2, color: StudioPageStyle.onPrimary))
               else if (icon != null)
                 Icon(icon, size: 17),
               const SizedBox(width: 8),
@@ -2364,7 +2370,7 @@ class _AppointmentsPageState extends State<AppointmentsPage>
                 color: disabled
                     ? _T.inkDisabled
                     : selected
-                        ? Colors.white
+                        ? StudioPageStyle.onPrimary
                         : _T.ink,
                 decoration: disabled ? TextDecoration.lineThrough : null,
               ),

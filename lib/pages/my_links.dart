@@ -86,7 +86,7 @@ class _MyLinksPageState extends State<MyLinksPage> {
       ..showSnackBar(SnackBar(
           content: Text(message),
           backgroundColor:
-              error ? const Color(0xFFCF354D) : StudioPageStyle.primary,
+              error ? StudioPageStyle.danger : StudioPageStyle.primary,
           behavior: SnackBarBehavior.floating));
   }
 
@@ -245,7 +245,7 @@ class _MyLinksPageState extends State<MyLinksPage> {
                       child: Text(loc.customersCancel)),
                   FilledButton(
                       style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xFFCF354D)),
+                          backgroundColor: StudioPageStyle.danger),
                       onPressed: () => Navigator.of(ctx).pop(true),
                       child: Text(loc.customersDelete))
                 ]));
@@ -284,7 +284,7 @@ class _MyLinksPageState extends State<MyLinksPage> {
           hintText: hint,
           prefixIcon: icon == null ? null : Icon(icon, size: 20, color: _muted),
           filled: true,
-          fillColor: Colors.white,
+          fillColor: StudioPageStyle.input,
           contentPadding: const EdgeInsets.all(16),
           border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
@@ -582,7 +582,7 @@ class _MyLinksPageState extends State<MyLinksPage> {
                                       if (error != null) ...[
                                         Text(error!,
                                             style: const TextStyle(
-                                                color: Color(0xFFCF354D))),
+                                                color: StudioPageStyle.danger)),
                                         const SizedBox(height: 16)
                                       ],
                                       SizedBox(
@@ -719,116 +719,115 @@ class _MyLinksPageState extends State<MyLinksPage> {
     final name = link['title']?.toString().trim() ?? '';
     final title = name.isEmpty ? _name(type) : name;
     return Container(
-        key: ValueKey('link-${link['id']}'),
-        margin: const EdgeInsets.only(bottom: 12),
-        decoration: BoxDecoration(
-            color: StudioPageStyle.surface,
-            borderRadius: StudioPageStyle.cardCorners,
-            border: Border.all(color: _border)),
-        child: Padding(
-            padding: const EdgeInsets.all(16),
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                        color: StudioPageStyle.mint,
-                        borderRadius: BorderRadius.circular(14)),
-                    child: const Icon(Icons.link_rounded,
-                        color: _accent, size: 22)),
-                const SizedBox(width: 12),
-                Expanded(
-                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                      Text(title.isEmpty ? loc.myLinksLinkType : title,
-                          style: const TextStyle(
-                              color: _ink,
-                              fontSize: 17,
-                              fontWeight: FontWeight.w700)),
-                      if (_name(type).isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        Text(_name(type),
-                            style: const TextStyle(color: _muted, fontSize: 12))
-                      ]
-                    ])),
-                if (_deleting.contains(_id(link['id'])))
-                  const Padding(
-                      padding: EdgeInsets.all(12),
-                      child: SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2)))
-                else
-                  PopupMenuButton<String>(
-                      key: ValueKey('link-menu-${link['id']}'),
-                      enabled: !_busy,
-                      tooltip: loc.linksActions,
-                      icon: const Icon(Icons.more_horiz, color: _muted),
-                      onSelected: (action) {
-                        switch (action) {
-                          case 'edit':
-                            _openForm(link: link);
-                          case 'delete':
-                            _delete(link);
-                          case 'up':
-                            _reorder(index, index - 1);
-                          case 'down':
-                            _reorder(index, index + 2);
-                        }
-                      },
-                      itemBuilder: (_) => [
+      key: ValueKey('link-${link['id']}'),
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+          color: StudioPageStyle.surface,
+          borderRadius: StudioPageStyle.cardCorners,
+          border: Border.all(color: _border)),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: StudioPageStyle.cardCorners,
+        child: InkWell(
+          onTap: _busy ? null : () => _openForm(link: link),
+          borderRadius: StudioPageStyle.cardCorners,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 16),
+            child: Row(children: [
+              if (!_busy)
+                ReorderableDragStartListener(
+                    index: index,
+                    child: Tooltip(
+                        message: loc.linksDrag,
+                        child: const Padding(
+                            padding: EdgeInsets.symmetric(
+                                horizontal: 4, vertical: 12),
+                            child: Icon(Icons.drag_indicator_rounded,
+                                color: _muted, size: 20)))),
+              Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                      color: StudioPageStyle.mint,
+                      borderRadius: BorderRadius.circular(12)),
+                  child:
+                      const Icon(Icons.link_rounded, color: _accent, size: 22)),
+              const SizedBox(width: 12),
+              Expanded(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                    Text(title.isEmpty ? loc.myLinksLinkType : title,
+                        style: const TextStyle(
+                            color: _ink,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 5),
+                    Text(link['url']?.toString() ?? '',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            color: _muted, fontSize: 12, height: 1.5)),
+                    if (_name(color).isNotEmpty) ...[
+                      const SizedBox(height: 7),
+                      Row(children: [
+                        Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                                color: _color(color['color']),
+                                shape: BoxShape.circle)),
+                        const SizedBox(width: 6),
+                        Flexible(
+                            child: Text(_name(color),
+                                style: const TextStyle(
+                                    color: _muted, fontSize: 10))),
+                      ]),
+                    ],
+                  ])),
+              if (_deleting.contains(_id(link['id'])))
+                const SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: CircularProgressIndicator(strokeWidth: 2))
+              else
+                PopupMenuButton<String>(
+                    key: ValueKey('link-menu-${link['id']}'),
+                    enabled: !_busy,
+                    tooltip: loc.linksActions,
+                    icon: const Icon(Icons.more_horiz, color: _muted),
+                    onSelected: (action) {
+                      switch (action) {
+                        case 'edit':
+                          _openForm(link: link);
+                        case 'delete':
+                          _delete(link);
+                        case 'up':
+                          _reorder(index, index - 1);
+                        case 'down':
+                          _reorder(index, index + 2);
+                      }
+                    },
+                    itemBuilder: (_) => [
+                          PopupMenuItem(
+                              value: 'edit', child: Text(loc.myLinksEditTitle)),
+                          if (index > 0)
                             PopupMenuItem(
-                                value: 'edit',
-                                child: Text(loc.myLinksEditTitle)),
-                            if (index > 0)
-                              PopupMenuItem(
-                                  value: 'up', child: Text(loc.linksMoveUp)),
-                            if (index < _links.length - 1)
-                              PopupMenuItem(
-                                  value: 'down',
-                                  child: Text(loc.linksMoveDown)),
+                                value: 'up', child: Text(loc.linksMoveUp)),
+                          if (index < _links.length - 1)
                             PopupMenuItem(
-                                value: 'delete',
-                                child: Text(loc.customersDelete,
-                                    style: const TextStyle(
-                                        color: Color(0xFFCF354D)))),
-                          ]),
-              ]),
-              const SizedBox(height: 14),
-              Text(link['url']?.toString() ?? '',
-                  style: const TextStyle(
-                      color: _muted, fontSize: 13, height: 1.5)),
-              const SizedBox(height: 14),
-              const Divider(height: 1, color: _border),
-              const SizedBox(height: 8),
-              Row(children: [
-                Expanded(
-                    child: Row(children: [
-                  Container(
-                      width: 10,
-                      height: 10,
-                      decoration: BoxDecoration(
-                          color: _color(color['color']),
-                          shape: BoxShape.circle)),
-                  const SizedBox(width: 7),
-                  Expanded(
-                      child: Text(_name(color),
-                          style: const TextStyle(color: _muted, fontSize: 12)))
-                ])),
-                if (!_busy)
-                  ReorderableDragStartListener(
-                      index: index,
-                      child: Tooltip(
-                          message: loc.linksDrag,
-                          child: const Padding(
-                              padding: EdgeInsets.all(10),
-                              child: Icon(Icons.drag_indicator_rounded,
-                                  color: _muted, size: 22))))
-              ]),
-            ])));
+                                value: 'down', child: Text(loc.linksMoveDown)),
+                          PopupMenuItem(
+                              value: 'delete',
+                              child: Text(loc.customersDelete,
+                                  style: const TextStyle(
+                                      color: StudioPageStyle.danger))),
+                        ]),
+            ]),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _message(IconData icon, String title, String subtitle,
@@ -903,7 +902,7 @@ class _MyLinksPageState extends State<MyLinksPage> {
                               Text(loc.myLinksTitle,
                                   style: const TextStyle(
                                       color: _ink,
-                                      fontFamily: 'Georgia',
+                                      fontFamily: null,
                                       fontFamilyFallback: StudioPageStyle.serif,
                                       fontSize: 32,
                                       height: 1.15,

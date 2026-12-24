@@ -1,3 +1,4 @@
+import 'package:liik_mobile/widgets/studio_page.dart';
 import 'dart:convert';
 import 'package:liik_mobile/app_locale.dart';
 import 'package:liik_mobile/dashboard_page.dart';
@@ -48,6 +49,7 @@ Map<String, dynamic> dashboardFixture({bool empty = false}) => {
 Widget dashboardApp(Locale locale,
         {double scale = 1, ValueChanged<int>? onTab}) =>
     MaterialApp(
+      theme: StudioPageStyle.theme,
       locale: locale,
       supportedLocales: liikLocales,
       localizationsDelegates: const [

@@ -558,7 +558,7 @@ class _DashboardPageState extends State<DashboardPage> {
         border: Border.all(color: StudioPageStyle.border),
         boxShadow: const [
           BoxShadow(
-              color: Color(0x0C503214), blurRadius: 12, offset: Offset(0, 4)),
+              color: Color(0x26000000), blurRadius: 12, offset: Offset(0, 4)),
         ],
       );
 
@@ -576,9 +576,9 @@ class _DashboardPageState extends State<DashboardPage> {
       Text(loc.dashboardWelcome,
           style: const TextStyle(
               color: _ink,
-              fontFamily: 'Georgia',
+              fontFamily: null,
               fontFamilyFallback: StudioPageStyle.serif,
-              fontSize: 36,
+              fontSize: 29,
               height: 1.08,
               letterSpacing: -1.1,
               fontWeight: FontWeight.w700)),
@@ -632,10 +632,9 @@ class _DashboardPageState extends State<DashboardPage> {
 
   Widget _statCard(String label, String value, IconData icon,
       {List<double> trend = const []}) {
-    final peak = trend.fold(1.0, (max, value) => value > max ? value : max);
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(13),
+      padding: const EdgeInsets.all(16),
       decoration: _cardDecoration(),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Icon(icon, size: 18, color: _accent),
@@ -647,26 +646,14 @@ class _DashboardPageState extends State<DashboardPage> {
         Text(value,
             style: const TextStyle(
                 color: StudioPageStyle.deep,
-                fontFamily: 'Georgia',
+                fontFamily: null,
                 fontFamilyFallback: StudioPageStyle.serif,
                 fontSize: 32,
                 fontWeight: FontWeight.w700,
                 height: 1.1)),
         if (trend.isNotEmpty) ...[
           const SizedBox(height: 8),
-          ExcludeSemantics(
-              child: SizedBox(
-            height: 23,
-            child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              for (final value in trend)
-                Expanded(
-                    child: Padding(
-                  padding: const EdgeInsetsDirectional.only(end: 3),
-                  child:
-                      Container(height: 2 + 21 * value / peak, color: _accent),
-                )),
-            ]),
-          )),
+          StudioSparkline(values: trend),
         ],
       ]),
     );
@@ -690,61 +677,69 @@ class _DashboardPageState extends State<DashboardPage> {
         ]),
       );
     }
-    return Container(
-      decoration: _cardDecoration(),
-      padding: const EdgeInsetsDirectional.only(start: 12, end: 6),
-      child: Row(children: [
-        const Icon(Icons.link_rounded, color: _accent, size: 20),
-        const SizedBox(width: 8),
-        Expanded(
-            child: InkWell(
-          onTap: () => _openBioLink(link),
-          child: Text(link.replaceFirst(RegExp(r'^https?://'), ''),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: _ink, fontWeight: FontWeight.w700)),
-        )),
-        IconButton(
-          tooltip: loc.dashboardCopyLink,
-          onPressed: () async {
-            await Clipboard.setData(ClipboardData(text: link));
-            if (mounted) _showSnack(loc.dashboardLinkCopied, success: true);
-          },
-          icon: const Icon(Icons.copy_outlined, color: _accent, size: 19),
-        ),
-      ]),
-    );
-  }
-
-  Widget _buildProfilePreview(AppLocalizations loc, String link) {
-    return Container(
-      decoration: _cardDecoration(),
-      child: ExpansionTile(
-        shape: const Border(),
-        collapsedShape: const Border(),
-        tilePadding: const EdgeInsets.symmetric(horizontal: 14),
-        childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
-        title: Text(loc.aiProfileBioPreview,
-            style: const TextStyle(
-                color: _accent, fontSize: 14, fontWeight: FontWeight.w700)),
-        children: [
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: Wrap(spacing: 6, runSpacing: 6, children: [
-              _bioAction(Icons.open_in_new, loc.themesViewPreview,
-                  () => _openBioLink(link)),
-              Builder(
-                  builder: (ctx) => _bioAction(Icons.ios_share_rounded,
-                      loc.dashboardShare, () => _shareBioSystem(ctx, link))),
-              _bioAction(Icons.qr_code_rounded, loc.dashboardQr,
-                  () => _showQrModal(link)),
-              _bioAction(Icons.edit_outlined, loc.aiProfileTabProfile,
-                  () => _navigateToPage(const AiProfilePage(), 'ai_profile')),
-            ]),
-          ),
-        ],
+    return StudioEntrance(
+        child: Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        borderRadius: StudioPageStyle.cardCorners,
+        border: Border.all(color: const Color(0xFF34476D)),
+        gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF203666), StudioPageStyle.surface]),
       ),
-    );
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          const CircleAvatar(
+              backgroundColor: StudioPageStyle.mint,
+              foregroundColor: StudioPageStyle.deep,
+              child: Icon(Icons.link_rounded)),
+          const SizedBox(width: 12),
+          Expanded(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                Text(loc.aiProfileTabProfile,
+                    style: const TextStyle(
+                        color: _ink,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700)),
+                const SizedBox(height: 4),
+                Text(link.replaceFirst(RegExp(r'^https?://'), ''),
+                    textDirection: ui.TextDirection.ltr,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        color: StudioPageStyle.deep, fontSize: 12)),
+              ])),
+          IconButton(
+              tooltip: loc.dashboardCopyLink,
+              icon: const Icon(Icons.copy_outlined, size: 18),
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: link));
+                if (mounted) _showSnack(loc.dashboardLinkCopied, success: true);
+              }),
+          IconButton(
+              tooltip: loc.dashboardQr,
+              onPressed: () => _showQrModal(link),
+              icon: const Icon(Icons.qr_code_rounded, size: 18)),
+        ]),
+        const SizedBox(height: 16),
+        Wrap(spacing: 10, runSpacing: 8, children: [
+          Builder(
+              builder: (source) => FilledButton.icon(
+                  onPressed: () => _shareBioSystem(source, link),
+                  icon: const Icon(Icons.ios_share_rounded, size: 17),
+                  label: Text(loc.dashboardShare))),
+          OutlinedButton.icon(
+              onPressed: () => _openBioLink(link),
+              icon: const Icon(Icons.open_in_new_rounded, size: 17),
+              label: Text(loc.themesViewPreview),
+              style: OutlinedButton.styleFrom(foregroundColor: _ink)),
+        ]),
+      ]),
+    ));
   }
 
   Widget _bioAction(IconData icon, String label, VoidCallback onPressed) =>
@@ -806,7 +801,7 @@ class _DashboardPageState extends State<DashboardPage> {
                       label,
                       style: const TextStyle(
                         fontSize: 13,
-                        color: Color(0xFF374151),
+                        color: StudioPageStyle.ink,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -815,7 +810,7 @@ class _DashboardPageState extends State<DashboardPage> {
                     value.toInt().toString(),
                     style: const TextStyle(
                       fontSize: 13,
-                      color: Color(0xFF111827),
+                      color: StudioPageStyle.ink,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -876,7 +871,7 @@ class _DashboardPageState extends State<DashboardPage> {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontSize: 13,
-                        color: Color(0xFF111827),
+                        color: StudioPageStyle.ink,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -886,7 +881,7 @@ class _DashboardPageState extends State<DashboardPage> {
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
-                      color: Color(0xFF0F172A),
+                      color: StudioPageStyle.ink,
                     ),
                   ),
                 ],
@@ -897,7 +892,7 @@ class _DashboardPageState extends State<DashboardPage> {
                 child: LinearProgressIndicator(
                   minHeight: 7,
                   value: ratio,
-                  backgroundColor: const Color(0xFFE2E8F0),
+                  backgroundColor: StudioPageStyle.border,
                   valueColor: const AlwaysStoppedAnimation<Color>(_accent),
                 ),
               ),
@@ -937,9 +932,9 @@ class _DashboardPageState extends State<DashboardPage> {
         Container(
             padding: const EdgeInsets.all(18),
             decoration: const BoxDecoration(
-                color: Color(0xFFEAF9F6), shape: BoxShape.circle),
+                color: StudioPageStyle.successSoft, shape: BoxShape.circle),
             child: const Icon(Icons.event_available_outlined,
-                color: Color(0xFF008577), size: 30)),
+                color: StudioPageStyle.success, size: 30)),
         const SizedBox(height: 14),
         Text(
             todayCount == 0
@@ -973,7 +968,7 @@ class _DashboardPageState extends State<DashboardPage> {
                 padding:
                     const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
                 decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: StudioPageStyle.background,
                     borderRadius: BorderRadius.circular(12)),
                 child: Text(_fmtTime(appt.time),
                     textAlign: TextAlign.center,
@@ -1008,11 +1003,11 @@ class _DashboardPageState extends State<DashboardPage> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
-                            color: const Color(0xFFE4F5EF),
+                            color: StudioPageStyle.successSoft,
                             borderRadius: BorderRadius.circular(8)),
                         child: Text(appt.statusName,
                             style: const TextStyle(
-                                color: Color(0xFF14765A),
+                                color: StudioPageStyle.success,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600))),
                 ])),
@@ -1090,7 +1085,7 @@ class _DashboardPageState extends State<DashboardPage> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: StudioPageStyle.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: StudioPageStyle.border),
         boxShadow: [
@@ -1106,7 +1101,7 @@ class _DashboardPageState extends State<DashboardPage> {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: const Color(0xFFFFF7ED),
+              color: StudioPageStyle.warningSoft,
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Text('⭐', style: TextStyle(fontSize: 22)),
@@ -1121,14 +1116,14 @@ class _DashboardPageState extends State<DashboardPage> {
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFF1E1E2D),
+                    color: StudioPageStyle.ink,
                   ),
                 ),
                 const SizedBox(height: 3),
                 Text(
                   AppLocalizations.of(context).dashboardReviewHint,
-                  style:
-                      const TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+                  style: const TextStyle(
+                      fontSize: 12, color: StudioPageStyle.secondary),
                 ),
               ],
             ),
@@ -1140,7 +1135,7 @@ class _DashboardPageState extends State<DashboardPage> {
                 onPressed: _openRatingModal,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFFF59E0B),
-                  foregroundColor: Colors.white,
+                  foregroundColor: StudioPageStyle.onPrimary,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10)),
@@ -1156,7 +1151,7 @@ class _DashboardPageState extends State<DashboardPage> {
               TextButton(
                 onPressed: _declineReview,
                 style: TextButton.styleFrom(
-                  foregroundColor: const Color(0xFF9CA3AF),
+                  foregroundColor: StudioPageStyle.secondary,
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   minimumSize: Size.zero,
@@ -1186,7 +1181,7 @@ class _DashboardPageState extends State<DashboardPage> {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-            colors: [_accent, Color(0xFF00A69A)],
+            colors: [_accent, StudioPageStyle.success],
             begin: Alignment.centerLeft,
             end: Alignment.centerRight,
           ),
@@ -1253,14 +1248,14 @@ class _DashboardPageState extends State<DashboardPage> {
       (
         icon: Icons.schedule_rounded,
         label: loc.dashboardWorkingHours,
-        color: const Color(0xFF008577),
+        color: StudioPageStyle.success,
         onTap: () => _navigateToPage(
             const WorkingPreferencesPage(), 'working_preferences')
       ),
       (
         icon: Icons.person_outline_rounded,
         label: loc.profileTitle,
-        color: const Color(0xFFA76B00),
+        color: StudioPageStyle.warning,
         onTap: () => _navigateToPage(const ProfilePage(), 'profile')
       ),
     ];
@@ -1283,7 +1278,8 @@ class _DashboardPageState extends State<DashboardPage> {
                       color: StudioPageStyle.surface,
                       shape: RoundedRectangleBorder(
                           borderRadius: StudioPageStyle.cardCorners,
-                          side: const BorderSide(color: Color(0xFFE8EDF3))),
+                          side:
+                              const BorderSide(color: StudioPageStyle.border)),
                       child: InkWell(
                           borderRadius: StudioPageStyle.cardCorners,
                           onTap: action.onTap,
@@ -1315,7 +1311,6 @@ class _DashboardPageState extends State<DashboardPage> {
 
   Widget _buildDashboardBody() {
     final loc = AppLocalizations.of(context);
-    final link = _bioPageLink;
     return RefreshIndicator(
       color: _accent,
       onRefresh: () => _fetchDashboard(force: true),
@@ -1325,6 +1320,13 @@ class _DashboardPageState extends State<DashboardPage> {
         children: [
           _heroSection(),
           const SizedBox(height: 22),
+          _buildSectionCard(
+              icon: Icons.event_available_outlined,
+              title: loc.dashboardTodayAppointments,
+              child: _buildTodayAppointments(context,
+                  todayCount: _todayAppointmentCount,
+                  appointments: _todayAppointments)),
+          const SizedBox(height: 18),
           Wrap(spacing: 8, runSpacing: 8, children: [
             FilledButton.icon(
               onPressed: () =>
@@ -1351,23 +1353,13 @@ class _DashboardPageState extends State<DashboardPage> {
               ),
             ),
           ]),
+          const SizedBox(height: 22),
+          _buildQuickActions(),
           const SizedBox(height: 16),
           if (_unreadAnnouncementCount > 0) ...[
             _buildAnnouncementBanner(),
             const SizedBox(height: 20)
           ],
-          _buildSectionCard(
-              icon: Icons.event_available_outlined,
-              title: loc.dashboardTodayAppointments,
-              child: _buildTodayAppointments(context,
-                  todayCount: _todayAppointmentCount,
-                  appointments: _todayAppointments)),
-          if (link != null && link.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            _buildProfilePreview(loc, link),
-          ],
-          const SizedBox(height: 22),
-          _buildQuickActions(),
           const SizedBox(height: 22),
           if (!_hasAiProfileContent) ...[
             _buildAiProfileBanner(),
@@ -1449,17 +1441,7 @@ class _DashboardPageState extends State<DashboardPage> {
           child: Divider(height: 1, color: StudioPageStyle.border),
         ),
         title: Row(children: [
-          Flexible(
-              child: Image.asset('assets/liik-logo-2.png',
-                  width: 100,
-                  height: 53,
-                  fit: BoxFit.contain,
-                  semanticLabel: 'Liik')),
-          const SizedBox(width: 7),
-          const Flexible(
-              child: Text('Studio',
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: _muted, fontSize: 12))),
+          const Flexible(child: StudioWordmark()),
         ]),
         actions: [
           IconButton(
@@ -1496,11 +1478,7 @@ class _DashboardPageState extends State<DashboardPage> {
                     child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Image.asset('assets/liik-logo-2.png',
-                              width: 148,
-                              height: 74,
-                              fit: BoxFit.contain,
-                              semanticLabel: 'Liik'),
+                          const StudioWordmark(),
                           const SizedBox(height: 14),
                           Text(loc.dashboardDrawerSubtitle,
                               style: const TextStyle(
@@ -1678,7 +1656,7 @@ class _RatingModalState extends State<_RatingModal> {
 
     return Container(
       decoration: const BoxDecoration(
-        color: Colors.white,
+        color: StudioPageStyle.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: EdgeInsets.fromLTRB(24, 20, 24, 24 + bottomPadding),
@@ -1704,14 +1682,15 @@ class _RatingModalState extends State<_RatingModal> {
             style: const TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w800,
-              color: Color(0xFF1E1E2D),
+              color: StudioPageStyle.ink,
             ),
           ),
           const SizedBox(height: 6),
           Text(
             AppLocalizations.of(context).dashboardFeedbackHint,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 13, color: Color(0xFF6B7280)),
+            style:
+                const TextStyle(fontSize: 13, color: StudioPageStyle.secondary),
           ),
           const SizedBox(height: 24),
 
@@ -1749,7 +1728,7 @@ class _RatingModalState extends State<_RatingModal> {
                 fontWeight: FontWeight.w600,
                 color: _selectedStars > 0
                     ? const Color(0xFFF59E0B)
-                    : const Color(0xFF9CA3AF),
+                    : StudioPageStyle.secondary,
               ),
             ),
           ),
@@ -1764,14 +1743,14 @@ class _RatingModalState extends State<_RatingModal> {
               hintText: AppLocalizations.of(context).dashboardFeedbackComment,
               hintStyle: const TextStyle(color: Color(0xFFD1D5DB)),
               filled: true,
-              fillColor: const Color(0xFFF9FAFB),
+              fillColor: StudioPageStyle.input,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                borderSide: const BorderSide(color: StudioPageStyle.border),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+                borderSide: const BorderSide(color: StudioPageStyle.border),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
@@ -1779,8 +1758,8 @@ class _RatingModalState extends State<_RatingModal> {
                     const BorderSide(color: Color(0xFF6366F1), width: 1.5),
               ),
               contentPadding: const EdgeInsets.all(14),
-              counterStyle:
-                  const TextStyle(fontSize: 11, color: Color(0xFF9CA3AF)),
+              counterStyle: const TextStyle(
+                  fontSize: 11, color: StudioPageStyle.secondary),
             ),
           ),
           const SizedBox(height: 20),
@@ -1792,9 +1771,9 @@ class _RatingModalState extends State<_RatingModal> {
               onPressed: (_selectedStars > 0 && !_submitting) ? _submit : null,
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF6366F1),
-                foregroundColor: Colors.white,
+                foregroundColor: StudioPageStyle.onPrimary,
                 disabledBackgroundColor: StudioPageStyle.border,
-                disabledForegroundColor: const Color(0xFF9CA3AF),
+                disabledForegroundColor: StudioPageStyle.secondary,
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
@@ -1819,7 +1798,7 @@ class _RatingModalState extends State<_RatingModal> {
               Navigator.pop(context);
             },
             style: TextButton.styleFrom(
-              foregroundColor: const Color(0xFF9CA3AF),
+              foregroundColor: StudioPageStyle.secondary,
             ),
             child: Text(AppLocalizations.of(context).commonNotNow,
                 style: const TextStyle(fontSize: 13)),

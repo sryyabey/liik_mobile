@@ -1,3 +1,4 @@
+import 'package:liik_mobile/widgets/studio_page.dart';
 import 'dart:convert';
 import 'package:liik_mobile/app_locale.dart';
 import 'package:liik_mobile/l10n/app_localizations.dart';
@@ -42,6 +43,7 @@ http.Response linksResponse(http.Request request, {bool empty = false}) {
 }
 
 Widget linksApp(Locale locale, {double scale = 1}) => MaterialApp(
+    theme: StudioPageStyle.theme,
     debugShowCheckedModeBanner: false,
     locale: locale,
     supportedLocales: liikLocales,

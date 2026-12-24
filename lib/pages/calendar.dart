@@ -894,7 +894,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
     String? localSlotsError;
     String? localSelectedTime = initialTime;
     const bg = StudioPageStyle.background;
-    const surface = Colors.white;
+    const surface = StudioPageStyle.surface;
     const accent = StudioPageStyle.primary;
     const muted = StudioPageStyle.secondary;
     const border = StudioPageStyle.border;
@@ -1580,7 +1580,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
                         onPressed: _slotActionBusy ? null : submit,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: accent,
-                          foregroundColor: Colors.white,
+                          foregroundColor: StudioPageStyle.onPrimary,
                           disabledBackgroundColor:
                               accent.withValues(alpha: 0.4),
                           shape: RoundedRectangleBorder(
@@ -1755,7 +1755,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
               style: IconButton.styleFrom(
                 foregroundColor: _primaryColor,
                 backgroundColor: Colors.white,
-                disabledForegroundColor: const Color(0xFFB0B7C3),
+                disabledForegroundColor: StudioPageStyle.secondary,
                 side: const BorderSide(color: Color(0xFFE1E8F0)),
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10)),
@@ -1817,7 +1817,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
                   decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: StudioPageStyle.surface,
                       borderRadius: BorderRadius.circular(12)),
                   child: Text(time,
                       style: const TextStyle(
@@ -1918,7 +1918,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
           constraints: const BoxConstraints(minHeight: 64),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: StudioPageStyle.surface,
             border: Border.all(color: Colors.grey.shade300),
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
@@ -2273,7 +2273,7 @@ class _CalendarDaySection extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: StudioPageStyle.surface,
                 borderRadius: BorderRadius.vertical(
                   top: const Radius.circular(16),
                   bottom: Radius.circular(isExpanded ? 0 : 16),

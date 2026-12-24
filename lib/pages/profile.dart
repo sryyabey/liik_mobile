@@ -592,7 +592,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   onPressed: _savingProfile ? null : _pickAvatar,
                   style: IconButton.styleFrom(
                       backgroundColor: _primaryColor,
-                      foregroundColor: Colors.white,
+                      foregroundColor: StudioPageStyle.onPrimary,
                       minimumSize: const Size(44, 44)),
                   icon: const Icon(Icons.add_a_photo_outlined, size: 18))),
         ]));
@@ -606,7 +606,7 @@ class _ProfilePageState extends State<ProfilePage> {
               ? loc.profileNameMissing
               : _nameController.text,
           style: const TextStyle(
-              fontFamily: 'Georgia',
+              fontFamily: null,
               fontFamilyFallback: StudioPageStyle.serif,
               fontSize: 26,
               height: 1.2,
@@ -936,7 +936,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   onPressed: _savingPassword ? null : _changePassword,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: _primaryColor,
-                    foregroundColor: Colors.white,
+                    foregroundColor: StudioPageStyle.onPrimary,
                     padding: const EdgeInsets.symmetric(
                         horizontal: 20, vertical: 14),
                     shape: RoundedRectangleBorder(
@@ -1137,7 +1137,7 @@ class _ProfilePageState extends State<ProfilePage> {
                         onPressed: _savingProfile ? null : _saveProfile,
                         style: ElevatedButton.styleFrom(
                             backgroundColor: _primaryColor,
-                            foregroundColor: Colors.white,
+                            foregroundColor: StudioPageStyle.onPrimary,
                             elevation: 0,
                             minimumSize: const Size(0, 48),
                             padding: const EdgeInsets.symmetric(

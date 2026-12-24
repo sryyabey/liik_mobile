@@ -77,10 +77,7 @@ class LiikAppState extends State<LiikApp> {
     return MaterialApp(
       title: 'Liik',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF0866EB)),
-        scaffoldBackgroundColor: const Color(0xFFF0F5FF),
-      ),
+      theme: StudioPageStyle.theme,
       localizationsDelegates: const [
         AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,

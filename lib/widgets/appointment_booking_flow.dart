@@ -1,3 +1,4 @@
+import 'studio_page.dart';
 import '../billing/plan_widgets.dart';
 import 'appointment_details.dart';
 import '../user_timezone.dart';
@@ -124,7 +125,7 @@ mixin AppointmentBookingFlow<T extends StatefulWidget> on State<T> {
   bool _bookingBusy = false;
   bool _bookingOpen = false;
   int? _bookingDefaultStatusId;
-  static const _bookingBlue = Color(0xFF0866EB);
+  static const _bookingBlue = StudioPageStyle.primary;
   int? _asInt(dynamic value) =>
       value is int ? value : int.tryParse(value?.toString() ?? '');
   String _normalizeSlotDate(String value) =>
@@ -335,7 +336,7 @@ mixin AppointmentBookingFlow<T extends StatefulWidget> on State<T> {
       prefixIcon: prefixIcon,
       suffixIcon: suffixIcon,
       filled: true,
-      fillColor: const Color(0xFFF8FAFC),
+      fillColor: StudioPageStyle.background,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
@@ -550,7 +551,7 @@ mixin AppointmentBookingFlow<T extends StatefulWidget> on State<T> {
                             width: 34,
                             margin: const EdgeInsets.only(right: 8),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF8FAFC),
+                              color: StudioPageStyle.background,
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(color: Colors.grey.shade200),
                             ),
@@ -653,7 +654,7 @@ mixin AppointmentBookingFlow<T extends StatefulWidget> on State<T> {
                                               bottom: 8,
                                             ),
                                             decoration: BoxDecoration(
-                                              color: const Color(0xFFF8FAFC),
+                                              color: StudioPageStyle.background,
                                               borderRadius:
                                                   BorderRadius.circular(12),
                                               border: Border.all(
@@ -741,13 +742,13 @@ mixin AppointmentBookingFlow<T extends StatefulWidget> on State<T> {
     String? localSaveError;
     bool countriesInitialized = false;
     // ── Design tokens ────────────────────────────────────────────────────────
-    const bg = Color(0xFFFAFBFD);
-    const surface = Colors.white;
-    const accent = Color(0xFF0C2032);
-    const muted = Color(0xFF627183);
-    const border = Color(0xFFE5EAF1);
-    const success = Color(0xFF18A058);
-    const danger = Color(0xFFE53935);
+    const bg = StudioPageStyle.background;
+    const surface = StudioPageStyle.surface;
+    const accent = StudioPageStyle.primary;
+    const muted = StudioPageStyle.secondary;
+    const border = StudioPageStyle.border;
+    const success = StudioPageStyle.success;
+    const danger = StudioPageStyle.danger;
     const radius = 14.0;
 
     InputDecoration field({
@@ -1033,8 +1034,7 @@ mixin AppointmentBookingFlow<T extends StatefulWidget> on State<T> {
                     final lastName = newLastNameCtrl.text.trim();
                     final phone = newPhoneCtrl.text.trim();
                     final email = newEmailCtrl.text.trim();
-                    if (firstName.isEmpty ||
-                        lastName.isEmpty) {
+                    if (firstName.isEmpty || lastName.isEmpty) {
                       setModalState(() =>
                           localSaveError = loc.appointmentsRequiredFields);
                       return;
@@ -1713,7 +1713,7 @@ mixin AppointmentBookingFlow<T extends StatefulWidget> on State<T> {
                           onPressed: _bookingBusy ? null : submit,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: accent,
-                            foregroundColor: Colors.white,
+                            foregroundColor: StudioPageStyle.onPrimary,
                             disabledBackgroundColor: Colors.black26,
                             disabledForegroundColor: Colors.white70,
                             shape: RoundedRectangleBorder(
@@ -1778,7 +1778,7 @@ class _SectionLabel extends StatelessWidget {
           fontSize: 11,
           fontWeight: FontWeight.w700,
           letterSpacing: 0.8,
-          color: Color(0xFF627183),
+          color: StudioPageStyle.secondary,
         ),
       );
 }
@@ -1830,8 +1830,7 @@ class _TabButton extends StatelessWidget {
             style: TextStyle(
               fontSize: 13,
               fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-              color:
-                  selected ? const Color(0xFF0C2032) : const Color(0xFF627183),
+              color: selected ? StudioPageStyle.ink : StudioPageStyle.secondary,
             ),
           ),
         ),
@@ -1866,7 +1865,7 @@ class _MinimalSwitch extends StatelessWidget {
           Switch.adaptive(
             value: value,
             onChanged: onChanged,
-            activeThumbColor: const Color(0xFF0C2032),
+            activeThumbColor: StudioPageStyle.ink,
             materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
         ],

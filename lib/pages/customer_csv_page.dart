@@ -290,7 +290,7 @@ class _CustomerCsvPageState extends State<CustomerCsvPage> {
                                 liveRegion: true,
                                 child: Text(_error!,
                                     style: const TextStyle(
-                                        color: Color(0xFFA33F2C))))),
+                                        color: StudioPageStyle.danger)))),
                       if (_preview != null) ...[
                         const SizedBox(height: 20),
                         Text(loc.customerCsvMapping,

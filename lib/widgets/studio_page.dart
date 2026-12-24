@@ -1,23 +1,111 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// Shared palette and layout for Studio screens.
 class StudioPageStyle {
-  static const background = Color(0xFFFAF6F0);
-  static const ink = Color(0xFF2B2118);
-  static const secondary = Color(0xFF756353);
-  static const primary = Color(0xFF1F6B5A);
-  static const border = Color(0xFFEADDCC);
-  static const surface = Color(0xFFFFFDF9);
-  static const soft = Color(0xFFF3ECE2);
-  static const mint = Color(0xFFE0EFE9);
-  static const deep = Color(0xFF174C40);
-  static const cardCorners = BorderRadius.only(
-    topLeft: Radius.circular(20),
-    bottomRight: Radius.circular(20),
-  );
-  static const serif = ['Georgia', 'Noto Serif', 'serif'];
+  static const background = Color(0xFF0B0D12);
+  static const ink = Color(0xFFF4F7FC);
+  static const secondary = Color(0xFF9AA7BC);
+  static const primary = Color(0xFF648BFF);
+  static const border = Color(0xFF283040);
+  static const surface = Color(0xFF141821);
+  static const soft = Color(0xFF1C2230);
+  static const mint = Color(0xFF202D4B);
+  static const deep = Color(0xFFA8BEFF);
+  static const onPrimary = Color(0xFF081024);
+  static const success = Color(0xFF54D6B0);
+  static const successSoft = Color(0xFF17332F);
+  static const danger = Color(0xFFFFAAA5);
+  static const dangerSoft = Color(0xFF341F2A);
+  static const warning = Color(0xFFF1CA83);
+  static const warningSoft = Color(0xFF30291C);
+  static const input = Color(0xFF10151E);
+  static const cardCorners = BorderRadius.all(Radius.circular(18));
+  static const serif = ['SF Pro Display', 'Roboto', 'sans-serif'];
   static const radius = 16.0;
   static const gutter = 16.0;
+
+  static ThemeData get theme {
+    const scheme = ColorScheme.dark(
+      primary: primary,
+      onPrimary: onPrimary,
+      secondary: success,
+      onSecondary: onPrimary,
+      surface: surface,
+      onSurface: ink,
+      error: danger,
+      onError: onPrimary,
+      outline: border,
+      surfaceContainerHighest: soft,
+    );
+    final shape =
+        RoundedRectangleBorder(borderRadius: BorderRadius.circular(12));
+    final base = ThemeData(
+        useMaterial3: true,
+        colorScheme: scheme,
+        scaffoldBackgroundColor: background);
+    return base.copyWith(
+      textTheme: base.textTheme.apply(bodyColor: ink, displayColor: ink),
+      dividerColor: border,
+      appBarTheme: const AppBarTheme(
+          backgroundColor: background,
+          foregroundColor: ink,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          systemOverlayStyle: SystemUiOverlayStyle.light),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: input,
+        labelStyle: const TextStyle(color: secondary),
+        hintStyle: const TextStyle(color: secondary),
+        border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: border)),
+        enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: border)),
+        focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: primary, width: 1.5)),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+              backgroundColor: primary,
+              foregroundColor: onPrimary,
+              minimumSize: const Size(44, 48),
+              shape: shape)),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+              backgroundColor: primary,
+              foregroundColor: onPrimary,
+              minimumSize: const Size(44, 48),
+              elevation: 0,
+              shape: shape)),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(
+              foregroundColor: deep,
+              minimumSize: const Size(44, 48),
+              side: const BorderSide(color: border),
+              shape: shape)),
+      textButtonTheme: TextButtonThemeData(
+          style: TextButton.styleFrom(
+              foregroundColor: deep, minimumSize: const Size(44, 44))),
+      bottomSheetTheme: const BottomSheetThemeData(
+          backgroundColor: surface,
+          modalBackgroundColor: surface,
+          surfaceTintColor: Colors.transparent,
+          showDragHandle: true,
+          dragHandleColor: secondary),
+      dialogTheme: const DialogThemeData(
+          backgroundColor: surface, surfaceTintColor: Colors.transparent),
+      popupMenuTheme: const PopupMenuThemeData(
+          color: soft, surfaceTintColor: Colors.transparent),
+      snackBarTheme: const SnackBarThemeData(
+          backgroundColor: soft,
+          contentTextStyle: TextStyle(color: ink),
+          behavior: SnackBarBehavior.floating),
+    );
+  }
 
   static AppBar appBar(
           {required String title,
@@ -129,9 +217,9 @@ class StudioSectionTabs extends StatelessWidget implements PreferredSizeWidget {
         onPressed: () => onSelected(index),
         style: TextButton.styleFrom(
           foregroundColor:
-              selected ? StudioPageStyle.deep : StudioPageStyle.secondary,
+              selected ? StudioPageStyle.onPrimary : StudioPageStyle.secondary,
           backgroundColor:
-              selected ? StudioPageStyle.mint : StudioPageStyle.surface,
+              selected ? StudioPageStyle.primary : StudioPageStyle.soft,
           minimumSize: const Size(0, 44),
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           shape: RoundedRectangleBorder(
@@ -154,4 +242,152 @@ class StudioSectionTabs extends StatelessWidget implements PreferredSizeWidget {
       ),
     );
   }
+}
+
+/// Shared, text-based brand remains crisp on compact dark navigation bars.
+class StudioWordmark extends StatelessWidget {
+  const StudioWordmark({super.key});
+  @override
+  Widget build(BuildContext context) => Semantics(
+        label: 'Liik Studio',
+        child: ExcludeSemantics(
+            child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Text('liik',
+                      style: TextStyle(
+                          color: StudioPageStyle.ink,
+                          fontSize: 32,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -1.6)),
+                  SizedBox(width: 12),
+                  Text('STUDIO',
+                      style: TextStyle(
+                          color: StudioPageStyle.secondary,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 2)),
+                ]))),
+      );
+}
+
+/// One-shot entrance which respects the device's reduced-motion setting.
+class StudioEntrance extends StatelessWidget {
+  final Widget child;
+  const StudioEntrance({super.key, required this.child});
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) return child;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 380),
+      curve: Curves.easeOutCubic,
+      child: child,
+      builder: (context, value, child) => Opacity(
+          opacity: value,
+          child: Transform.translate(
+              offset: Offset(0, 10 * (1 - value)), child: child)),
+    );
+  }
+}
+
+/// A compact chart uses only supplied data, including honest zero-value lines.
+class StudioSparkline extends StatelessWidget {
+  final List<double> values;
+  final Color color;
+  const StudioSparkline(
+      {super.key, required this.values, this.color = StudioPageStyle.success});
+  @override
+  Widget build(BuildContext context) {
+    final chart = CustomPaint(
+        painter: _StudioSparklinePainter(values, color),
+        size: const Size(double.infinity, 38));
+    return ExcludeSemantics(
+        child: SizedBox(
+      height: 38,
+      width: double.infinity,
+      child: MediaQuery.disableAnimationsOf(context)
+          ? chart
+          : TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: 1),
+              duration: const Duration(milliseconds: 750),
+              curve: Curves.easeOut,
+              child: chart,
+              builder: (_, progress, child) => ClipRect(
+                  clipper: _StudioRevealClipper(progress), child: child)),
+    ));
+  }
+}
+
+class _StudioSparklinePainter extends CustomPainter {
+  final List<double> values;
+  final Color color;
+  _StudioSparklinePainter(this.values, this.color);
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (values.isEmpty || size.width <= 0) return;
+    final maximum = values.fold<double>(1, (a, b) => b > a ? b : a);
+    final path = Path();
+    for (var i = 0; i < values.length; i++) {
+      final x = values.length == 1
+          ? size.width / 2
+          : i * size.width / (values.length - 1);
+      final y = size.height -
+          3 -
+          values[i].clamp(0, maximum) / maximum * (size.height - 6);
+      if (i == 0) {
+        path.moveTo(x, y);
+      } else {
+        path.lineTo(x, y);
+      }
+    }
+    if (values.length == 1) {
+      canvas.drawCircle(
+          Offset(
+              size.width / 2,
+              size.height -
+                  3 -
+                  values.first.clamp(0, maximum) / maximum * (size.height - 6)),
+          2,
+          Paint()..color = color);
+      return;
+    }
+    final fill = Path.from(path)
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(
+        fill,
+        Paint()
+          ..shader = LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                color.withValues(alpha: .22),
+                color.withValues(alpha: 0)
+              ]).createShader(Offset.zero & size));
+    canvas.drawPath(
+        path,
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round);
+  }
+
+  @override
+  bool shouldRepaint(covariant _StudioSparklinePainter old) =>
+      old.values != values || old.color != color;
+}
+
+class _StudioRevealClipper extends CustomClipper<Rect> {
+  final double progress;
+  const _StudioRevealClipper(this.progress);
+  @override
+  Rect getClip(Size size) =>
+      Rect.fromLTWH(0, 0, size.width * progress, size.height);
+  @override
+  bool shouldReclip(_StudioRevealClipper old) => old.progress != progress;
 }

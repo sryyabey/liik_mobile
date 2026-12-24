@@ -41,7 +41,7 @@ class MainNavBar extends StatelessWidget {
         child: NavigationBarTheme(
           data: NavigationBarThemeData(
             backgroundColor: StudioPageStyle.surface,
-            indicatorColor: StudioPageStyle.mint,
+            indicatorColor: StudioPageStyle.primary,
             indicatorShape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
             labelTextStyle: WidgetStateProperty.resolveWith((states) =>
@@ -54,7 +54,7 @@ class MainNavBar extends StatelessWidget {
             iconTheme: WidgetStateProperty.resolveWith((states) =>
                 IconThemeData(
                     color: states.contains(WidgetState.selected)
-                        ? StudioPageStyle.deep
+                        ? StudioPageStyle.onPrimary
                         : StudioPageStyle.secondary,
                     size: 23)),
           ),

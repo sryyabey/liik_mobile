@@ -1,3 +1,4 @@
+import 'package:liik_mobile/widgets/studio_page.dart';
 import 'dart:convert';
 import 'package:liik_mobile/app_locale.dart';
 import 'package:liik_mobile/l10n/app_localizations.dart';
@@ -68,6 +69,7 @@ http.Response appointmentResponse(http.Request request, {bool empty = false}) {
 
 Widget appointmentsApp(Locale locale, {double scale = 1, bool quick = false}) =>
     MaterialApp(
+      theme: StudioPageStyle.theme,
       locale: locale,
       supportedLocales: liikLocales,
       debugShowCheckedModeBanner: false,

@@ -21,7 +21,7 @@ const _kBorder = StudioPageStyle.border;
 
 const List<Color> _kCatColors = [
   StudioPageStyle.primary,
-  Color(0xFF795120),
+  StudioPageStyle.warning,
   Color(0xFF39516F),
   Color(0xFF923D2B),
 ];
@@ -410,7 +410,7 @@ class _HighlightCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                             fontSize: 15,
-                            fontFamily: 'Georgia',
+                            fontFamily: null,
                             fontFamilyFallback: StudioPageStyle.serif,
                             fontWeight: FontWeight.w700,
                             height: 1.3,
@@ -549,7 +549,7 @@ class _BlogPageState extends State<BlogPage> {
         ),
         title: Text(AppLocalizations.of(context).blogTitle,
             style: const TextStyle(
-              fontFamily: 'Georgia',
+              fontFamily: null,
               fontFamilyFallback: StudioPageStyle.serif,
               fontWeight: FontWeight.w700,
               fontSize: 24,
@@ -713,7 +713,7 @@ class _BlogListCard extends StatelessWidget {
                     post.title,
                     style: const TextStyle(
                         fontSize: 21,
-                        fontFamily: 'Georgia',
+                        fontFamily: null,
                         fontFamilyFallback: StudioPageStyle.serif,
                         fontWeight: FontWeight.w700,
                         height: 1.3,
