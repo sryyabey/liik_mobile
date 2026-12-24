@@ -1003,7 +1003,8 @@ mixin AppointmentBookingFlow<T extends StatefulWidget> on State<T> {
                   return;
                 }
                 final dateInput = dateCtrl.text.trim();
-                final createDate = _normalizeSlotDate(dateInput);
+                final createDate =
+                    AppointmentDateUtils.normalizeDateToApi(dateInput) ?? '';
                 final time =
                     _normalizeTimeToApi(selectedTime ?? timeCtrl.text) ?? '';
                 if (createDate.isEmpty || time.isEmpty) {

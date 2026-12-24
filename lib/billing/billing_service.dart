@@ -129,6 +129,7 @@ class BillingService extends ChangeNotifier with WidgetsBindingObserver {
   PlanStatus? status;
   final Map<String, ProductDetails> offers = {};
   String? annualIntroPrice;
+  GooglePlayProductDetails? _googleAnnualIntro;
   bool purchasingEnabled = false, loading = false, busy = false;
   String? notice;
   int _generation = 0, _rightsRevision = 0;
@@ -163,6 +164,7 @@ class BillingService extends ChangeNotifier with WidgetsBindingObserver {
     status = null;
     offers.clear();
     annualIntroPrice = null;
+    _googleAnnualIntro = null;
     _account = null;
     _retry.clear();
     purchasingEnabled = false;
@@ -193,6 +195,7 @@ class BillingService extends ChangeNotifier with WidgetsBindingObserver {
     loading = true;
     offers.clear();
     annualIntroPrice = null;
+    _googleAnnualIntro = null;
     purchasingEnabled = false;
     notice = null;
     notifyListeners();
@@ -247,8 +250,9 @@ class BillingService extends ChangeNotifier with WidgetsBindingObserver {
               if (intro != null) {
                 try {
                   final eligible = await introEligibility(product.id);
-                  if (kDebugMode)
+                  if (kDebugMode) {
                     debugPrint('[Billing] intro eligible=$eligible');
+                  }
                   if (generation != _generation) return;
                   if (eligible) {
                     annualIntroPrice = NumberFormat.currency(
@@ -257,9 +261,10 @@ class BillingService extends ChangeNotifier with WidgetsBindingObserver {
                     ).format(intro.price);
                   }
                 } catch (error) {
-                  if (kDebugMode)
+                  if (kDebugMode) {
                     debugPrint(
                         '[Billing] intro eligibility failed: ${error.runtimeType}');
+                  }
                   // Keep regular pricing when eligibility cannot be confirmed.
                 }
               }
@@ -268,10 +273,24 @@ class BillingService extends ChangeNotifier with WidgetsBindingObserver {
           }
         }
       }
+      if (platform == 'google' && offers['annual'] != null) {
+        final annualRows = rows.where((row) => row['period'] == 'annual');
+        for (final row in annualRows) {
+          for (final product
+              in products.whereType<GooglePlayProductDetails>()) {
+            if (matchesGoogleAnnualIntro(product, row, offers['annual']!)) {
+              _googleAnnualIntro = product;
+              annualIntroPrice = product.price;
+              break;
+            }
+          }
+        }
+      }
     } catch (_) {
       if (generation == _generation) {
         offers.clear();
         annualIntroPrice = null;
+        _googleAnnualIntro = null;
         purchasingEnabled = false;
         if (rightsRevision == _rightsRevision) status = null;
         notice = 'error';
@@ -327,6 +346,43 @@ class BillingService extends ChangeNotifier with WidgetsBindingObserver {
             RecurrenceMode.infiniteRecurring;
   }
 
+  /// Play returns only offers eligible for the current Google account.
+  /// Require the configured first-year offer and its full renewal schedule.
+  static bool matchesGoogleAnnualIntro(
+      GooglePlayProductDetails product, Map row, ProductDetails regular) {
+    if (row['period'] != 'annual' ||
+        product.id != row['google_product_id'] ||
+        product.subscriptionIndex == null) {
+      return false;
+    }
+    final offer = product
+        .productDetails.subscriptionOfferDetails![product.subscriptionIndex!];
+    if (offer.basePlanId != row['google_base_plan_id'] ||
+        offer.offerId != 'first-year-1999' ||
+        offer.installmentPlanDetails != null ||
+        offer.pricingPhases.length != 2) {
+      return false;
+    }
+    final intro = offer.pricingPhases.first;
+    final renewal = offer.pricingPhases.last;
+    final singleYear =
+        (intro.billingPeriod == 'P1Y' || intro.billingPeriod == 'P12M') &&
+            ((intro.recurrenceMode == RecurrenceMode.nonRecurring &&
+                    intro.billingCycleCount == 0) ||
+                (intro.recurrenceMode == RecurrenceMode.finiteRecurring &&
+                    intro.billingCycleCount == 1));
+    return singleYear &&
+        intro.priceAmountMicros > 0 &&
+        intro.priceAmountMicros < renewal.priceAmountMicros &&
+        intro.priceCurrencyCode == regular.currencyCode &&
+        renewal.priceCurrencyCode == regular.currencyCode &&
+        renewal.billingPeriod == 'P1Y' &&
+        renewal.billingCycleCount == 0 &&
+        renewal.recurrenceMode == RecurrenceMode.infiniteRecurring &&
+        (renewal.priceAmountMicros / 1000000 - regular.rawPrice).abs() <
+            0.000001;
+  }
+
   bool canBuy(String period) =>
       !loading &&
       !busy &&
@@ -344,7 +400,10 @@ class BillingService extends ChangeNotifier with WidgetsBindingObserver {
     notice = 'pending';
     notifyListeners();
     try {
-      final launched = await store.buy(offers[period]!, _account!);
+      final product = period == 'annual' && _googleAnnualIntro != null
+          ? _googleAnnualIntro!
+          : offers[period]!;
+      final launched = await store.buy(product, _account!);
       if (generation == _generation && !launched) {
         busy = false;
         notice = 'cancelled';

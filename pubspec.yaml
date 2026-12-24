@@ -3,7 +3,7 @@ description: "Liik bio-link and appointment application"
 publish_to: "none"
 
 # Liik release version and iOS build number. Do not copy Bağla release numbers.
-version: 2.0.3+4
+version: 2.0.4+6
 
 environment:
   sdk: ">=3.3.0 <4.0.0"

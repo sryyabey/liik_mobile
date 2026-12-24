@@ -1,3 +1,4 @@
+import '../web_navigation_policy.dart';
 import '../billing/plan_widgets.dart';
 import 'dart:convert';
 import 'package:liik_mobile/widgets/theme_tier_badge.dart';
@@ -283,13 +284,19 @@ class _ThemesPageState extends State<ThemesPage> {
     }
 
     final previewLanguage = Localizations.localeOf(context).toLanguageTag();
+    if (!isAllowedLiikWebUrl(url)) {
+      fail();
+      return;
+    }
     try {
       final controller = WebViewController();
       await controller.setJavaScriptMode(JavaScriptMode.unrestricted);
       await controller.setBackgroundColor(Colors.white);
       await controller.setNavigationDelegate(NavigationDelegate(
         onNavigationRequest: (request) {
-          if (!request.isMainFrame) return NavigationDecision.navigate;
+          if (!isAllowedLiikWebUrl(request.url)) {
+            return NavigationDecision.prevent;
+          }
           final target = Uri.tryParse(request.url), initial = Uri.parse(url);
           return target != null &&
                   (target.scheme == 'http' || target.scheme == 'https') &&

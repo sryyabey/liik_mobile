@@ -1,3 +1,4 @@
+import '../web_navigation_policy.dart';
 import 'package:liik_mobile/l10n/app_localizations.dart';
 import 'dart:convert';
 
@@ -361,11 +362,12 @@ class _AnnouncementDetailPageState extends State<_AnnouncementDetailPage> {
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(Colors.transparent)
       ..setNavigationDelegate(NavigationDelegate(
+        onNavigationRequest: announcementNavigationDecision,
         onPageFinished: (_) {
           if (mounted) setState(() => _webLoading = false);
         },
       ))
-      ..loadHtmlString(_html(widget.item.body));
+      ..loadHtmlString(_html(widget.item.body), baseUrl: 'https://liik.net/');
   }
 
   String _html(String body) => '''

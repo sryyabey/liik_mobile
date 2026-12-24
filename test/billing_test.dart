@@ -37,6 +37,7 @@ class FakeStore implements BillingStore {
   final controller = StreamController<List<PurchaseDetails>>.broadcast();
   final completed = <PurchaseDetails>[];
   String? account;
+  ProductDetails? boughtProduct;
   List<ProductDetails> listing = [appleProduct];
   int restoreCalls = 0, buyCalls = 0;
   @override
@@ -48,6 +49,7 @@ class FakeStore implements BillingStore {
   @override
   Future<bool> buy(ProductDetails product, String account) async {
     buyCalls++;
+    boughtProduct = product;
     this.account = account;
     return true;
   }
@@ -386,6 +388,104 @@ void main() {
         [false, false, true]);
     expect(products.last.price, 'Rp 49.000');
   });
+  for (final introMode in [
+    RecurrenceMode.nonRecurring,
+    RecurrenceMode.finiteRecurring
+  ]) {
+    test(
+        'Android $introMode loads both plans, buys eligible intro token and resets on reload',
+        () async {
+      PricingPhaseWrapper phase(
+              int micros, String price, String period, RecurrenceMode mode) =>
+          PricingPhaseWrapper(
+              billingCycleCount: mode == RecurrenceMode.finiteRecurring ? 1 : 0,
+              billingPeriod: period,
+              formattedPrice: price,
+              priceAmountMicros: micros,
+              priceCurrencyCode: 'USD',
+              recurrenceMode: mode);
+      final renewal =
+          phase(39990000, '\$39.99', 'P1Y', RecurrenceMode.infiniteRecurring);
+      SubscriptionOfferDetailsWrapper offer(
+              String base, List<PricingPhaseWrapper> phases, {String? id}) =>
+          SubscriptionOfferDetailsWrapper(
+              basePlanId: base,
+              offerId: id,
+              offerTags: const [],
+              offerIdToken: id ?? base,
+              pricingPhases: phases);
+      final products = GooglePlayProductDetails.fromProductDetails(
+          ProductDetailsWrapper(
+              description: 'Premium',
+              name: 'Premium',
+              title: 'Premium',
+              productId: 'dev.sryya.liik.premium',
+              productType: ProductType.subs,
+              subscriptionOfferDetails: [
+            offer('annual',
+                [phase(19990000, '\$19.99', 'P1Y', introMode), renewal],
+                id: 'first-year-1999'),
+            offer('monthly', [
+              phase(4990000, '\$4.99', 'P1M', RecurrenceMode.infiniteRecurring)
+            ]),
+            offer('annual', [renewal]),
+            offer(
+                'annual',
+                [
+                  phase(9990000, '\$9.99', 'P1M', RecurrenceMode.nonRecurring),
+                  renewal
+                ],
+                id: 'first-year-1999'),
+          ]));
+      final store = FakeStore()..listing = products;
+      final service = BillingService(
+          store: store,
+          platform: 'google',
+          request: (path, body) async {
+            if (path == 'products') {
+              return {
+                'purchasing_enabled': true,
+                'products': [
+                  for (final period in ['monthly', 'annual'])
+                    {
+                      'period': period,
+                      'google_product_id': 'dev.sryya.liik.premium',
+                      'google_base_plan_id': period,
+                    }
+                ]
+              };
+            }
+            return api(path, body);
+          });
+      await service.load();
+      expect(service.offers['monthly']!.price, '\$4.99');
+      expect(service.offers['annual']!.price, '\$39.99');
+      expect(service.annualIntroPrice, '\$19.99');
+      expect(
+          BillingService.matchesGoogleAnnualIntro(
+              products.last,
+              {
+                'period': 'annual',
+                'google_product_id': 'dev.sryya.liik.premium',
+                'google_base_plan_id': 'annual'
+              },
+              products[2]),
+          false);
+      await service.buy('annual');
+      expect((store.boughtProduct as GooglePlayProductDetails).offerToken,
+          'first-year-1999');
+      store.listing = products.sublist(1, 3);
+      await service.load();
+      expect(service.annualIntroPrice, isNull);
+      // The first checkout has finished before a later purchase attempt.
+      service.busy = false;
+      await service.buy('annual');
+      expect((store.boughtProduct as GooglePlayProductDetails).offerToken,
+          'annual');
+      service.dispose();
+      await store.controller.close();
+    });
+  }
   test('Apple JWS environment selects sandbox routing only', () {
     final payload = base64Url
         .encode(utf8.encode('{"environment":"Sandbox"}'))

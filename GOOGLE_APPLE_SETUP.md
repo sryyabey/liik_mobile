@@ -23,6 +23,33 @@ Yerel Google ayarları `liik-512407` projesine ait client ID değerlerini içeri
 
 ## Yerel ayarlar ve paketleme
 
+### Google Play abonelikleri
+
+Play Console ürünü: `dev.sryya.liik.premium`. Temel planlar `monthly`
+(4,99 USD/ay) ve `annual` (39,99 USD/yıl); yıllık giriş teklifi
+`first-year-1999` (ilk yıl 19,99 USD, ardından normal yıllık yenileme).
+Fiyatlar uygulamada sabitlenmez; Google Play'in yerel fiyatları gösterilir.
+Promosyon yalnız Google Play uygun teklif olarak döndürdüğünde seçilir;
+uygun olmayan kullanıcı normal yıllık planı alır.
+
+Mobil uygulama kimlikleri `/api/billing/products` üzerinden alır. Backend
+`config/billing.php` varsayılanları ve `.env.example` bu ürünlerle eşleşir.
+Üretimde mevcut boş/eski ortam değişkenleri varsa şu değerleri uygulayın:
+
+```dotenv
+GOOGLE_PREMIUM_MONTHLY_PRODUCT_ID=dev.sryya.liik.premium
+GOOGLE_PREMIUM_MONTHLY_BASE_PLAN_ID=monthly
+GOOGLE_PREMIUM_ANNUAL_PRODUCT_ID=dev.sryya.liik.premium
+GOOGLE_PREMIUM_ANNUAL_BASE_PLAN_ID=annual
+```
+
+Backend yapılandırma önbelleğini dağıtımda yenileyin. Satın alma için
+`BILLING_ENABLED=true` ve Google Play satın alma doğrulaması yetkili servis
+hesabı (`GOOGLE_BILLING_SERVICE_ACCOUNT_PATH`) sunucuda yapılandırılmalıdır.
+Servis hesabı anahtarı APK/AAB içine konulmaz. Play internal testing'de
+lisans test hesabıyla aylık, yıllık, ilk yıl teklifi, yeniden yükleme ve
+satın almayı geri yükleme akışlarını doğrulayın.
+
 `auth-config.example.json` dosyasını `auth-config.local.json` olarak kopyala ve gerçek değerlerle doldur.
 
 ```sh

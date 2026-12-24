@@ -5,7 +5,7 @@ Liik mobil uygulaması.
 ## Apple sürüm hazırlığı
 
 Sürümün tek kaynağı `pubspec.yaml` içindeki `version` alanıdır.
-`2.0.3+4`, Apple'da Version **2.0.3**, Build **4** anlamına gelir.
+`2.0.4+5`, Apple'da Version **2.0.4**, Build **5** anlamına gelir.
 Build sayacı Liik'e aittir; Bağla'nın build numaraları kullanılmaz.
 Yeni bir yükleme için pubspec sürümünü/build değerini açıkça artırın.
 
@@ -35,7 +35,7 @@ Sürüm korumasının regresyon testleri: `python3 scripts/test_ios_version.py`.
 
 Bu alan Android'in `versionCode` değerini de etkiler. Google Play'de yayımlanmış
 versionCode varsa Android dağıtımında mağazanın artan kod şartını ayrıca koruyun;
-iOS için seçilen 4 değerini yayımlanmış daha yüksek bir Android kodunun yerine yüklemeyin.
+iOS için seçilen 5 değerini yayımlanmış daha yüksek bir Android kodunun yerine yüklemeyin.
 
 ## Getting Started
 

@@ -1,3 +1,4 @@
+import '../web_navigation_policy.dart';
 import '../billing/plan_widgets.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -596,11 +597,13 @@ class _AiProfilePageState extends State<AiProfilePage>
 
   void _updatePreview() {
     final url = _buildPreviewUrl();
-    if (url == null) {
+    if (url == null || !isAllowedLiikWebUrl(url)) {
       setState(() {
         _previewUrl = null;
         _previewController = null;
-        _previewError = null;
+        _previewError = url == null
+            ? null
+            : AppLocalizations.of(context).themesPreviewError;
         _previewLoading = false;
         _previewLastVisitedUrl = null;
       });
@@ -618,6 +621,9 @@ class _AiProfilePageState extends State<AiProfilePage>
             });
         },
         onNavigationRequest: (req) {
+          if (!isAllowedLiikWebUrl(req.url)) {
+            return NavigationDecision.prevent;
+          }
           if (mounted)
             setState(() {
               _previewLastVisitedUrl = req.url;
@@ -807,8 +813,15 @@ class _AiProfilePageState extends State<AiProfilePage>
       return;
     }
     final url = Uri.parse(apiBaseUrl).replace(path: '/@$_userSlug').toString();
+    if (!isAllowedLiikWebUrl(url)) {
+      _snack(AppLocalizations.of(context).themesPreviewError);
+      return;
+    }
     final ctrl = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..setNavigationDelegate(NavigationDelegate(
+        onNavigationRequest: liikNavigationDecision,
+      ))
       ..loadRequest(Uri.parse(url), headers: {
         'Accept-Language': Localizations.localeOf(context).toLanguageTag(),
       });

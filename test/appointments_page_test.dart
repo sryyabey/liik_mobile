@@ -197,7 +197,7 @@ void main() {
     }
   }
   for (final phone in ['', '11987654321']) {
-  testWidgets('Quick creation accepts optional phone [$phone] and disables SMS',
+    testWidgets('Quick creation accepts optional phone [$phone] and disables SMS',
       (tester) async {
     Map<String, dynamic>? saved;
     await http.runWithClient(() async {
@@ -242,10 +242,19 @@ void main() {
       expect(saved!['no_reminder'], isTrue);
       expect(tester.takeException(), isNull);
     },
-        () => billingMockClient((request) async {
+        () => MockClient((request) async {
+              if (request.url.path == '/api/billing/status') {
+                final date = request.url.queryParameters['date'];
+                if (date != null &&
+                    !RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(date)) {
+                  return http.Response('{"message":"Invalid date format"}', 422);
+                }
+                return billingStatusResponse(premium: false);
+              }
               if (request.method == 'POST' &&
                   request.url.path.endsWith('quick_appointment')) {
                 saved = jsonDecode(request.body) as Map<String, dynamic>;
+                expect(saved!['date'], '2026-10-20');
                 return http.Response('{"data":{},"code":"CREATED"}', 201);
               }
               return appointmentResponse(request);

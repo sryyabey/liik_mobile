@@ -1,3 +1,4 @@
+import '../web_navigation_policy.dart';
 import '../api_locale.dart';
 import 'package:intl/intl.dart';
 import 'package:liik_mobile/l10n/app_localizations.dart';
@@ -151,22 +152,26 @@ class _BlogWebViewPageState extends State<BlogWebViewPage> {
   late final WebViewController _wc;
   bool _loading = true;
   int _progress = 0;
+  late final bool _blocked;
 
   @override
   void initState() {
     super.initState();
+    _blocked = !isAllowedLiikWebUrl(widget.url);
+    _loading = !_blocked;
     _wc = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(StudioPageStyle.surface)
       ..setNavigationDelegate(NavigationDelegate(
+        onNavigationRequest: liikNavigationDecision,
         onProgress: (p) {
           if (mounted) setState(() => _progress = p);
         },
         onPageFinished: (_) {
           if (mounted) setState(() => _loading = false);
         },
-      ))
-      ..loadRequest(Uri.parse(widget.url));
+      ));
+    if (!_blocked) _wc.loadRequest(Uri.parse(widget.url));
   }
 
   @override
@@ -196,7 +201,9 @@ class _BlogWebViewPageState extends State<BlogWebViewPage> {
               : const Divider(height: 1, color: _kBorder),
         ),
       ),
-      body: WebViewWidget(controller: _wc),
+      body: _blocked
+          ? Center(child: Text(AppLocalizations.of(context).blogLoadFailed))
+          : WebViewWidget(controller: _wc),
     );
   }
 }
