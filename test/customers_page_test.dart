@@ -56,7 +56,8 @@ void main() {
     await http.runWithClient(() async {
       await tester.pumpWidget(contactsApp(defaultLiikLocale));
       await tester.pumpAndSettle();
-      final loc = AppLocalizations.of(tester.element(find.byType(CustomersPage)));
+      final loc =
+          AppLocalizations.of(tester.element(find.byType(CustomersPage)));
       await tester.tap(find.text(loc.customersAdd));
       await tester.pumpAndSettle();
       await tester.enterText(contactField('name'), 'Jamie Lee');
@@ -69,13 +70,14 @@ void main() {
       expect(saved!['email'], isNull);
       expect(find.byType(BottomSheet), findsNothing);
       expect(tester.takeException(), isNull);
-    }, () => billingMockClient((request) async {
-      if (request.method == 'POST') {
-        saved = jsonDecode(request.body);
-        return http.Response('{"data":{}}', 201);
-      }
-      return contactsResponse(request);
-    }));
+    },
+        () => billingMockClient((request) async {
+              if (request.method == 'POST') {
+                saved = jsonDecode(request.body);
+                return http.Response('{"data":{}}', 201);
+              }
+              return contactsResponse(request);
+            }));
   });
   testWidgets('Clearing contact details also clears the phone country',
       (tester) async {
@@ -83,7 +85,8 @@ void main() {
     await http.runWithClient(() async {
       await tester.pumpWidget(contactsApp(defaultLiikLocale));
       await tester.pumpAndSettle();
-      final loc = AppLocalizations.of(tester.element(find.byType(CustomersPage)));
+      final loc =
+          AppLocalizations.of(tester.element(find.byType(CustomersPage)));
       await tester.ensureVisible(find.byType(PopupMenuButton<String>));
       await tester.tap(find.byType(PopupMenuButton<String>));
       await tester.pumpAndSettle();
@@ -100,13 +103,14 @@ void main() {
       expect(saved!['country_id'], isNull);
       expect(find.byType(BottomSheet), findsNothing);
       expect(tester.takeException(), isNull);
-    }, () => billingMockClient((request) async {
-      if (request.method == 'PUT') {
-        saved = jsonDecode(request.body);
-        return http.Response('{"data":{}}', 200);
-      }
-      return contactsResponse(request);
-    }));
+    },
+        () => billingMockClient((request) async {
+              if (request.method == 'PUT') {
+                saved = jsonDecode(request.body);
+                return http.Response('{"data":{}}', 200);
+              }
+              return contactsResponse(request);
+            }));
   });
   for (final locale in liikLocales) {
     for (final scale in [1.0, 1.8]) {
@@ -136,7 +140,15 @@ void main() {
           expect(requests.any((uri) => uri.queryParameters['search'] == 'Alex'),
               true);
           final alphabet = find.widgetWithText(ChoiceChip, 'A');
-          await tester.ensureVisible(alphabet);
+          await tester.scrollUntilVisible(alphabet, 160,
+              scrollable: find
+                  .descendant(
+                      of: find.byKey(const ValueKey('contacts-alphabet')),
+                      matching: find.byType(Scrollable))
+                  .first);
+          await Scrollable.ensureVisible(tester.element(alphabet),
+              alignment: .5);
+          await tester.pumpAndSettle();
           await tester.tap(alphabet);
           await tester.pumpAndSettle();
           expect(requests.last.queryParameters['starts_with'], 'A');
@@ -159,7 +171,8 @@ void main() {
           expect(tester.takeException(), isNull);
           Navigator.of(tester.element(find.byType(BottomSheet))).pop();
           await tester.pumpAndSettle();
-          final appointments = find.text(loc.customersAppointments);
+          final appointments =
+              find.widgetWithText(TextButton, loc.customersAppointments);
           await tester.ensureVisible(appointments);
           await tester.pumpAndSettle();
           await tester.tap(appointments);

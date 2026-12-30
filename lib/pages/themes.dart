@@ -1,3 +1,4 @@
+import '../widgets/studio_scaffold.dart';
 import '../web_navigation_policy.dart';
 import '../billing/plan_widgets.dart';
 import 'dart:convert';
@@ -619,7 +620,7 @@ class _ThemesPageState extends State<ThemesPage> {
       ]));
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => StudioScaffold(
         backgroundColor: StudioPageStyle.background,
         appBar: AppBar(
             backgroundColor: StudioPageStyle.background,
@@ -652,19 +653,20 @@ class _ThemesPageState extends State<ThemesPage> {
                 color: StudioPageStyle.primary,
                 child: SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+                    padding:
+                        const EdgeInsetsDirectional.fromSTEB(20, 12, 20, 32),
                     child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(loc.themesTitle,
                               style: const TextStyle(
-                                  color: StudioPageStyle.ink,
-                                  fontFamily: null,
-                                  fontFamilyFallback: StudioPageStyle.serif,
-                                  fontSize: 32,
-                                  height: 1.15,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: -1)),
+                                color: StudioPageStyle.ink,
+                                fontFamily: null,
+                                fontFamilyFallback: StudioPageStyle.serif,
+                                fontSize: 32,
+                                height: 1.15,
+                                fontWeight: FontWeight.w800,
+                              )),
                           const SizedBox(height: 9),
                           Text(loc.themesSubtitle,
                               style: const TextStyle(
@@ -739,7 +741,8 @@ class _ThemesPageState extends State<ThemesPage> {
             : SafeArea(
                 top: false,
                 child: Container(
-                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+                    padding:
+                        const EdgeInsetsDirectional.fromSTEB(20, 12, 20, 16),
                     decoration: const BoxDecoration(
                         color: StudioPageStyle.surface,
                         border: Border(

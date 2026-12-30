@@ -1,3 +1,4 @@
+import 'studio_navigation.dart';
 import 'package:flutter/material.dart';
 
 import '../main_tabs_page.dart';
@@ -18,14 +19,18 @@ class MainNavBar extends StatelessWidget {
 
   void _onTap(BuildContext context, int index) {
     if (index == currentIndex && !allowReselectCurrent) return;
+    if (ModalRoute.of(context)?.popDisposition == RoutePopDisposition.doNotPop)
+      return;
     Feedback.forTap(context);
     if (onIndexSelected != null) {
       onIndexSelected!(index);
       return;
     }
-    Navigator.pushReplacement(
-      context,
+    if (StudioNavigationHost.maybeOf(context)?.selectTab(context, index) ==
+        true) return;
+    Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => MainTabsPage(initialIndex: index)),
+      (_) => false,
     );
   }
 

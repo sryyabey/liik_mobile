@@ -5,18 +5,21 @@ const liikLocales = [
   Locale('en', 'US'),
   Locale('en', 'GB'),
   Locale('pt', 'BR'),
-  Locale('id', 'ID')
+  Locale('id', 'ID'),
+  Locale('ar')
 ];
 const defaultLiikLocale = Locale('en', 'US');
 
 Locale resolveLiikLocale(Locale? locale) {
-  switch (locale?.languageCode) {
+  switch (locale?.languageCode.toLowerCase()) {
     case 'en':
       return locale?.countryCode == 'GB' ? liikLocales[1] : liikLocales[0];
     case 'pt':
       return liikLocales[2];
     case 'id':
       return liikLocales[3];
+    case 'ar':
+      return const Locale('ar');
     default:
       return defaultLiikLocale;
   }
@@ -34,6 +37,7 @@ String liikLocaleLabel(Locale locale) =>
       'en-GB' => 'English (UK)',
       'pt-BR' => 'Português (Brasil)',
       'id-ID' => 'Bahasa Indonesia',
+      'ar' => 'العربية',
       _ => 'English (US)',
     };
 
@@ -50,6 +54,7 @@ class LiikLanguagePicker extends StatelessWidget {
       'en-GB' => 'EN · UK',
       'pt-BR' => 'PT · BR',
       'id-ID' => 'ID',
+      'ar' => 'العربية',
       _ => 'EN · US',
     };
     return PopupMenuButton<Locale>(
@@ -114,3 +119,40 @@ const liikAlphabet = [
   'Y',
   'Z'
 ];
+
+const liikArabicAlphabet = [
+  'ا',
+  'أ',
+  'إ',
+  'آ',
+  'ب',
+  'ت',
+  'ث',
+  'ج',
+  'ح',
+  'خ',
+  'د',
+  'ذ',
+  'ر',
+  'ز',
+  'س',
+  'ش',
+  'ص',
+  'ض',
+  'ط',
+  'ظ',
+  'ع',
+  'غ',
+  'ف',
+  'ق',
+  'ك',
+  'ل',
+  'م',
+  'ن',
+  'ه',
+  'و',
+  'ي',
+];
+List<String> liikAlphabetFor(Locale locale) => locale.languageCode == 'ar'
+    ? [...liikArabicAlphabet, ...liikAlphabet]
+    : liikAlphabet;

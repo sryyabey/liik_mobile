@@ -1,5 +1,6 @@
 {
   "@@locale": "pt",
+  "dashboardReviewAiChanges": "Revisar alterações da IA (navegador)",
   "loginTitle": "Entrar",
   "emailLabel": "E-mail",
   "passwordLabel": "Senha",
@@ -1323,5 +1324,17 @@
         "type": "String"
       }
     }
-  }
+  },
+  "premiumFreeLabel": "Grátis",
+  "premiumPaidLabel": "Premium",
+  "profilePublicHint": "Estes dados aparecem na sua página pública de agendamento.",
+  "profilePreferencesTitle": "Preferências",
+  "profilePreferencesHint": "Escolha o fuso horário dos agendamentos e o idioma do app.",
+  "profileUnsaved": "Alterações não salvas",
+  "profileUpToDate": "Todas as alterações salvas",
+  "profileDiscardTitle": "Descartar alterações?",
+  "profileDiscardBody": "Atualizar substituirá as alterações não salvas do seu perfil.",
+  "profileDiscardAction": "Descartar e atualizar",
+  "profileUsernameHint": "Seu link público será atualizado após salvar.",
+  "profileLoadError": "Não foi possível carregar seu perfil. Verifique sua conexão e tente novamente."
 }

@@ -44,7 +44,7 @@ void main() {
               expect(request.headers['Authorization'], 'Bearer access');
               return http.Response('{}', 200);
             }));
-    expect(requests.length, 16);
+    expect(requests.length, liikLocales.length * 4);
   });
 
   test('Explicit per-screen language is respected without duplicate headers',

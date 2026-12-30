@@ -1,10 +1,10 @@
+import '../widgets/studio_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../config.dart';
 import '../l10n/app_localizations.dart';
 import '../widgets/studio_page.dart';
-import '../main_tabs_page.dart';
 import 'billing_service.dart';
 
 class PremiumPage extends StatefulWidget {
@@ -59,12 +59,12 @@ class _PremiumPageState extends State<PremiumPage> {
 
   Widget _heading(String text) => Text(text,
       style: const TextStyle(
-          color: _ink,
-          fontFamily: null,
-          fontFamilyFallback: StudioPageStyle.serif,
-          fontSize: 19,
-          fontWeight: FontWeight.w700,
-          letterSpacing: -.4));
+        color: _ink,
+        fontFamily: null,
+        fontFamilyFallback: StudioPageStyle.serif,
+        fontSize: 19,
+        fontWeight: FontWeight.w700,
+      ));
 
   Widget _hero(AppLocalizations loc) => _surface(
       Column(children: [
@@ -83,13 +83,13 @@ class _PremiumPageState extends State<PremiumPage> {
         Text(loc.premiumTitle,
             textAlign: TextAlign.center,
             style: const TextStyle(
-                color: StudioPageStyle.deep,
-                fontFamily: null,
-                fontFamilyFallback: StudioPageStyle.serif,
-                fontSize: 32,
-                height: 1.08,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -1)),
+              color: StudioPageStyle.deep,
+              fontFamily: null,
+              fontFamilyFallback: StudioPageStyle.serif,
+              fontSize: 32,
+              height: 1.08,
+              fontWeight: FontWeight.w700,
+            )),
         const SizedBox(height: 12),
         Text(loc.premiumIntro,
             textAlign: TextAlign.center,
@@ -202,14 +202,14 @@ class _PremiumPageState extends State<PremiumPage> {
     return _surface(
         Column(children: [
           Row(children: [
-            Expanded(child: _heading('Free')),
+            Expanded(child: _heading(loc.premiumFreeLabel)),
             Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
                     color: StudioPageStyle.mint,
                     borderRadius: BorderRadius.circular(8)),
-                child: const Text('Premium',
+                child: Text(loc.premiumPaidLabel,
                     style: TextStyle(
                         color: _accent,
                         fontSize: 13,
@@ -244,12 +244,14 @@ class _PremiumPageState extends State<PremiumPage> {
                                     fontWeight: FontWeight.w700)),
                             const SizedBox(height: 5),
                             LayoutBuilder(builder: (context, size) {
-                              final free = Text('Free · ${features[i].$4}',
+                              final free = Text(
+                                  '${loc.premiumFreeLabel} · ${features[i].$4}',
                                   style: const TextStyle(
                                       color: _muted,
                                       fontSize: 12,
                                       height: 1.5));
-                              final paid = Text('Premium · ${features[i].$5}',
+                              final paid = Text(
+                                  '${loc.premiumPaidLabel} · ${features[i].$5}',
                                   style: const TextStyle(
                                       color: _accent,
                                       fontSize: 12,
@@ -331,14 +333,13 @@ class _PremiumPageState extends State<PremiumPage> {
                             billing.offers[value]?.price ??
                             loc.premiumUnavailable,
                         style: TextStyle(
-                            color:
-                                billing.offers[value] == null ? _muted : _ink,
-                            fontFamily: null,
-                            fontFamilyFallback: StudioPageStyle.serif,
-                            fontSize: billing.offers[value] == null ? 14 : 27,
-                            height: 1.2,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -.5)),
+                          color: billing.offers[value] == null ? _muted : _ink,
+                          fontFamily: null,
+                          fontFamilyFallback: StudioPageStyle.serif,
+                          fontSize: billing.offers[value] == null ? 14 : 27,
+                          height: 1.2,
+                          fontWeight: FontWeight.w800,
+                        )),
                     if (introPrice != null) ...[
                       const SizedBox(height: 6),
                       Text(loc.premiumFirstYear,
@@ -382,29 +383,20 @@ class _PremiumPageState extends State<PremiumPage> {
               (subscription['expires_at'] ?? status?.data['legacy_expires_at'])
                       ?.toString() ??
                   '');
-          return Scaffold(
+          return StudioScaffold(
             backgroundColor: StudioPageStyle.background,
             appBar: AppBar(
               title: Text(loc.premiumTitle,
                   style: const TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -.2)),
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                  )),
               backgroundColor: StudioPageStyle.background,
               foregroundColor: _ink,
               elevation: 0,
               scrolledUnderElevation: 0,
               centerTitle: false,
               actions: [
-                IconButton(
-                  tooltip: loc.dashboardHome,
-                  icon: const Icon(Icons.home_outlined, color: _accent),
-                  onPressed: () => Navigator.of(context).pushAndRemoveUntil(
-                    MaterialPageRoute<void>(
-                        builder: (_) => const MainTabsPage()),
-                    (_) => false,
-                  ),
-                ),
                 IconButton(
                     tooltip: loc.refresh,
                     onPressed:
@@ -422,7 +414,7 @@ class _PremiumPageState extends State<PremiumPage> {
                         child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 600),
               child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+                  padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 28),
                   children: [
                     _hero(loc),
                     const SizedBox(height: 12),
@@ -459,7 +451,8 @@ class _PremiumPageState extends State<PremiumPage> {
                     }),
                     if (!billing.loading && !billing.offers.containsKey(period))
                       Padding(
-                          padding: const EdgeInsets.fromLTRB(4, 12, 4, 0),
+                          padding:
+                              const EdgeInsetsDirectional.fromSTEB(4, 12, 4, 0),
                           child: Text(loc.premiumStoreNotReady,
                               style: const TextStyle(
                                   color: _muted, fontSize: 12, height: 1.5))),

@@ -1,3 +1,4 @@
+import 'dart:ui' as ui;
 import 'package:liik_mobile/l10n/app_localizations.dart';
 import 'dart:convert';
 
@@ -285,12 +286,13 @@ class _RegisterPageState extends State<RegisterPage> {
       padding: const EdgeInsets.only(bottom: 20),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Padding(
-          padding: const EdgeInsets.only(left: 2, bottom: 9),
+          padding: const EdgeInsetsDirectional.only(start: 2, bottom: 9),
           child: Text(label,
               style: const TextStyle(
                   color: _ink, fontSize: 13, fontWeight: FontWeight.w700)),
         ),
         TextField(
+          textDirection: ui.TextDirection.ltr,
           controller: controller,
           enabled: !_busy,
           obscureText: password && _hidePassword,
@@ -351,14 +353,14 @@ class _RegisterPageState extends State<RegisterPage> {
             constraints: const BoxConstraints(maxWidth: 480),
             child: SingleChildScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: const EdgeInsets.fromLTRB(28, 8, 28, 24),
+              padding: const EdgeInsetsDirectional.fromSTEB(28, 8, 28, 24),
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(children: [
                       Expanded(
                           child: Align(
-                              alignment: Alignment.centerLeft,
+                              alignment: AlignmentDirectional.centerStart,
                               child: Image.asset('assets/liik-logo-2.png',
                                   width: 112,
                                   height: 56,
@@ -376,13 +378,13 @@ class _RegisterPageState extends State<RegisterPage> {
                     const SizedBox(height: 20),
                     Text(loc.registerTitle,
                         style: const TextStyle(
-                            color: _ink,
-                            fontFamily: 'Georgia',
-                            fontFamilyFallback: StudioPageStyle.serif,
-                            fontSize: 36,
-                            fontWeight: FontWeight.w700,
-                            height: 1.08,
-                            letterSpacing: -.9)),
+                          color: _ink,
+                          fontFamily: null,
+                          fontFamilyFallback: StudioPageStyle.serif,
+                          fontSize: 36,
+                          fontWeight: FontWeight.w700,
+                          height: 1.08,
+                        )),
                     const SizedBox(height: 18),
                     Container(
                       padding: const EdgeInsets.all(14),

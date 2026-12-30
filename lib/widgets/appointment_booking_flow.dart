@@ -1,3 +1,5 @@
+import '../utils/locale_text.dart';
+import 'dart:ui' as ui;
 import 'studio_page.dart';
 import '../billing/plan_widgets.dart';
 import 'appointment_details.dart';
@@ -406,7 +408,7 @@ mixin AppointmentBookingFlow<T extends StatefulWidget> on State<T> {
 
     ModalRoute<dynamic>? pickerRoute;
     final searchCtrl = TextEditingController();
-    const letters = ['#', ...liikAlphabet];
+    final letters = ['#', ...liikAlphabetFor(Localizations.localeOf(context))];
     List<Map<String, dynamic>> customers = [];
     bool loading = false;
     String? error;
@@ -498,7 +500,8 @@ mixin AppointmentBookingFlow<T extends StatefulWidget> on State<T> {
 
               final bottomInset = MediaQuery.of(ctx).viewInsets.bottom + 12;
               return Padding(
-                padding: EdgeInsets.fromLTRB(16, 16, 16, bottomInset),
+                padding:
+                    EdgeInsetsDirectional.fromSTEB(16, 16, 16, bottomInset),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -549,7 +552,7 @@ mixin AppointmentBookingFlow<T extends StatefulWidget> on State<T> {
                         children: [
                           Container(
                             width: 34,
-                            margin: const EdgeInsets.only(right: 8),
+                            margin: const EdgeInsetsDirectional.only(end: 8),
                             decoration: BoxDecoration(
                               color: StudioPageStyle.background,
                               borderRadius: BorderRadius.circular(12),
@@ -1277,7 +1280,8 @@ mixin AppointmentBookingFlow<T extends StatefulWidget> on State<T> {
                 child: SingleChildScrollView(
                   keyboardDismissBehavior:
                       ScrollViewKeyboardDismissBehavior.onDrag,
-                  padding: EdgeInsets.fromLTRB(20, 16, 20, bottomInset),
+                  padding:
+                      EdgeInsetsDirectional.fromSTEB(20, 16, 20, bottomInset),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1463,9 +1467,11 @@ mixin AppointmentBookingFlow<T extends StatefulWidget> on State<T> {
                         ],
                         const SizedBox(height: 10),
                         TextField(
+                          textDirection: ui.TextDirection.ltr,
                           controller: newPhoneCtrl,
                           keyboardType: TextInputType.phone,
                           inputFormatters: [
+                            const LocaleDigitsFormatter(),
                             FilteringTextInputFormatter.allow(
                                 RegExp(r'[0-9+(). -]')),
                             LengthLimitingTextInputFormatter(40),
@@ -1478,6 +1484,7 @@ mixin AppointmentBookingFlow<T extends StatefulWidget> on State<T> {
                         ),
                         const SizedBox(height: 10),
                         TextField(
+                          textDirection: ui.TextDirection.ltr,
                           controller: newEmailCtrl,
                           keyboardType: TextInputType.emailAddress,
                           decoration: field(

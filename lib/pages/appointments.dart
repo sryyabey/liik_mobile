@@ -1,3 +1,4 @@
+import '../widgets/studio_scaffold.dart';
 import '../billing/billing_service.dart';
 import '../billing/plan_widgets.dart';
 import '../widgets/studio_page.dart';
@@ -239,7 +240,7 @@ class _AppointmentsPageState extends State<AppointmentsPage>
   Future<void> _openBooking() async {
     await showBookingSheet(
       initialDate: widget.initialQuickDate ??
-          DateFormat('yyyy-MM-dd').format(UserTimeZone.now()),
+          DateFormat('yyyy-MM-dd', 'en').format(UserTimeZone.now()),
       initialTime: widget.initialQuickTime ?? '',
     );
   }
@@ -934,10 +935,10 @@ class _AppointmentsPageState extends State<AppointmentsPage>
               children: [
                 Text(title,
                     style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: _T.ink,
-                        letterSpacing: -0.2)),
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: _T.ink,
+                    )),
                 if (subtitle != null) ...[
                   const SizedBox(height: 2),
                   Text(subtitle,
@@ -965,7 +966,7 @@ class _AppointmentsPageState extends State<AppointmentsPage>
           separatorBuilder: (_, __) => const SizedBox(width: 8),
           itemBuilder: (context, index) {
             final day = today.add(Duration(days: index - 2));
-            final apiDate = DateFormat('yyyy-MM-dd').format(day);
+            final apiDate = DateFormat('yyyy-MM-dd', 'en').format(day);
             final selected = _activeFilters['date_from'] == apiDate &&
                 _activeFilters['date_to'] == apiDate;
             return SizedBox(
@@ -1142,7 +1143,7 @@ class _AppointmentsPageState extends State<AppointmentsPage>
                         Expanded(
                             child: statusName.isNotEmpty
                                 ? Align(
-                                    alignment: Alignment.centerLeft,
+                                    alignment: AlignmentDirectional.centerStart,
                                     child:
                                         _statusBadge(statusName, statusColor))
                                 : const SizedBox.shrink()),
@@ -1552,7 +1553,7 @@ class _AppointmentsPageState extends State<AppointmentsPage>
         return SafeArea(
           top: false,
           child: Padding(
-            padding: EdgeInsets.fromLTRB(20, 20, 20, bottom),
+            padding: EdgeInsetsDirectional.fromSTEB(20, 20, 20, bottom),
             child: SingleChildScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               child: Column(
@@ -1570,10 +1571,10 @@ class _AppointmentsPageState extends State<AppointmentsPage>
                                   children: [
                                 Text(loc.editAppointment,
                                     style: const TextStyle(
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.w700,
-                                        color: _T.ink,
-                                        letterSpacing: -0.3)),
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w700,
+                                      color: _T.ink,
+                                    )),
                                 const SizedBox(height: 2),
                                 Text(customerName,
                                     style: const TextStyle(
@@ -1781,7 +1782,7 @@ class _AppointmentsPageState extends State<AppointmentsPage>
             : <Map<String, dynamic>>[];
         return SafeArea(
           child: Padding(
-            padding: EdgeInsets.fromLTRB(
+            padding: EdgeInsetsDirectional.fromSTEB(
                 20, 20, 20, MediaQuery.of(ctx).viewInsets.bottom + 28),
             child: SingleChildScrollView(
                 child: Column(
@@ -1796,10 +1797,10 @@ class _AppointmentsPageState extends State<AppointmentsPage>
                         Expanded(
                             child: Text(loc.customerPreview,
                                 style: const TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w700,
-                                    color: _T.ink,
-                                    letterSpacing: -0.3))),
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w700,
+                                  color: _T.ink,
+                                ))),
                         _iconBtn(Icons.close,
                             onTap: () => Navigator.of(ctx).pop()),
                       ]),
@@ -2064,7 +2065,7 @@ class _AppointmentsPageState extends State<AppointmentsPage>
           top: false,
           child: SingleChildScrollView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: EdgeInsets.fromLTRB(20, 20, 20, bottom),
+            padding: EdgeInsetsDirectional.fromSTEB(20, 20, 20, bottom),
             child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -2078,10 +2079,10 @@ class _AppointmentsPageState extends State<AppointmentsPage>
                             children: [
                           Text(loc.reschedule,
                               style: const TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w700,
-                                  color: _T.ink,
-                                  letterSpacing: -0.4)),
+                                fontSize: 20,
+                                fontWeight: FontWeight.w700,
+                                color: _T.ink,
+                              )),
                           const SizedBox(height: 3),
                           Text(customerName,
                               style: const TextStyle(
@@ -2384,7 +2385,8 @@ class _AppointmentsPageState extends State<AppointmentsPage>
   // ── Build ───────────────────────────────────
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return StudioScaffold(
+      navigationIndex: 1,
       backgroundColor: _T.bg,
       appBar: StudioPageStyle.appBar(
           title: loc.appointmentsTitle,
@@ -2398,7 +2400,7 @@ class _AppointmentsPageState extends State<AppointmentsPage>
         color: _T.primary,
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 32),
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const PlanQuotaBanner(quota: 'daily_appointments'),

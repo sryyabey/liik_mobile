@@ -1,3 +1,4 @@
+import '../widgets/studio_scaffold.dart';
 import 'dart:convert';
 
 import 'package:liik_mobile/auth.dart';
@@ -418,13 +419,13 @@ class _WorkingPreferencesPageState extends State<WorkingPreferencesPage> {
       title: loc.workingPrefsTemplatesTitle,
       subtitle: loc.workingPrefsTemplatesSubtitle,
       icon: Icons.auto_awesome_rounded,
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 12),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(
           children: templates.map((t) {
             return Padding(
-              padding: const EdgeInsets.only(right: 10),
+              padding: const EdgeInsetsDirectional.only(end: 10),
               child: _TemplateChip(
                 template: t,
                 onTap: () => _applyTemplate(t),
@@ -570,7 +571,7 @@ class _WorkingPreferencesPageState extends State<WorkingPreferencesPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return StudioScaffold(
       backgroundColor: _bg,
       appBar: AppBar(
         automaticallyImplyLeading: false,
@@ -595,13 +596,7 @@ class _WorkingPreferencesPageState extends State<WorkingPreferencesPage> {
             color: _textPrimary,
           ),
         ),
-        actions: [
-          IconButton(
-            tooltip: loc.dashboardHome,
-            onPressed: _goHome,
-            icon: const Icon(Icons.home_rounded, size: 20),
-          ),
-        ],
+        actions: [],
       ),
       body: _buildBody(),
       bottomNavigationBar:
@@ -615,7 +610,7 @@ class _WorkingPreferencesPageState extends State<WorkingPreferencesPage> {
         color: _surface,
         border: Border(top: BorderSide(color: _border)),
       ),
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 16, 12),
       child: SafeArea(
         top: false,
         child: _PrimaryButton(
@@ -684,7 +679,7 @@ class _WorkingPreferencesPageState extends State<WorkingPreferencesPage> {
           return Opacity(opacity: value, child: child);
         },
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 20, 16, 108),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 20, 16, 108),
           physics: const AlwaysScrollableScrollPhysics(),
           children: [
             _buildTemplatesCard(),
@@ -782,7 +777,7 @@ class _WorkingPreferencesPageState extends State<WorkingPreferencesPage> {
                 .toList(),
           ),
           Align(
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             child: TextButton.icon(
               onPressed: () => _addSlot(pref),
               icon: const Icon(Icons.add_rounded),
@@ -1000,7 +995,7 @@ class _WorkingPreferencesPageState extends State<WorkingPreferencesPage> {
             );
           }),
           Align(
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             child: TextButton.icon(
               onPressed: _addHoliday,
               icon: const Icon(Icons.add_rounded),
@@ -1032,7 +1027,7 @@ class _TemplateChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: StudioPageStyle.soft,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
@@ -1124,7 +1119,9 @@ class _ToggleSwitch extends StatelessWidget {
         ),
         child: AnimatedAlign(
           duration: const Duration(milliseconds: 180),
-          alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+          alignment: value
+              ? AlignmentDirectional.centerEnd
+              : AlignmentDirectional.centerStart,
           child: Container(
             width: 20,
             height: 20,

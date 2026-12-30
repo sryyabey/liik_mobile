@@ -47,7 +47,9 @@ Map<String, dynamic> dashboardFixture({bool empty = false}) => {
     };
 
 Widget dashboardApp(Locale locale,
-        {double scale = 1, ValueChanged<int>? onTab}) =>
+        {double scale = 1,
+        ValueChanged<int>? onTab,
+        bool reducedMotion = true}) =>
     MaterialApp(
       theme: StudioPageStyle.theme,
       locale: locale,
@@ -59,8 +61,9 @@ Widget dashboardApp(Locale locale,
         GlobalCupertinoLocalizations.delegate
       ],
       builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(textScaler: TextScaler.linear(scale)),
+          data: MediaQuery.of(context).copyWith(
+              textScaler: TextScaler.linear(scale),
+              disableAnimations: reducedMotion),
           child: child!),
       home: DashboardPage(onTabSelected: onTab),
     );

@@ -1,5 +1,6 @@
 {
   "@@locale": "id",
+  "dashboardReviewAiChanges": "Tinjau perubahan AI (browser)",
   "loginTitle": "Masuk",
   "emailLabel": "Email",
   "passwordLabel": "Kata sandi",
@@ -1323,5 +1324,17 @@
         "type": "String"
       }
     }
-  }
+  },
+  "premiumFreeLabel": "Gratis",
+  "premiumPaidLabel": "Premium",
+  "profilePublicHint": "Informasi ini muncul di halaman pemesanan publik Anda.",
+  "profilePreferencesTitle": "Preferensi",
+  "profilePreferencesHint": "Pilih zona waktu pemesanan dan bahasa aplikasi.",
+  "profileUnsaved": "Perubahan belum disimpan",
+  "profileUpToDate": "Semua perubahan tersimpan",
+  "profileDiscardTitle": "Buang perubahan?",
+  "profileDiscardBody": "Memuat ulang akan mengganti perubahan profil yang belum disimpan.",
+  "profileDiscardAction": "Buang dan muat ulang",
+  "profileUsernameHint": "Tautan publik diperbarui setelah Anda menyimpan.",
+  "profileLoadError": "Tidak dapat memuat profil. Periksa koneksi Anda dan coba lagi."
 }

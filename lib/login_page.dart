@@ -1,3 +1,4 @@
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:liik_mobile/l10n/app_localizations.dart';
@@ -287,7 +288,7 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Widget _label(String text) => Padding(
-        padding: const EdgeInsets.only(left: 2, bottom: 9),
+        padding: const EdgeInsetsDirectional.only(start: 2, bottom: 9),
         child: Text(text,
             style: const TextStyle(
                 color: _ink, fontSize: 13, fontWeight: FontWeight.w700)),
@@ -306,7 +307,7 @@ class _LoginPageState extends State<LoginPage> {
             builder: (context, constraints) => SingleChildScrollView(
                   keyboardDismissBehavior:
                       ScrollViewKeyboardDismissBehavior.onDrag,
-                  padding: const EdgeInsets.fromLTRB(28, 8, 28, 24),
+                  padding: const EdgeInsetsDirectional.fromSTEB(28, 8, 28, 24),
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
                         minHeight: (constraints.maxHeight - 32)
@@ -317,7 +318,7 @@ class _LoginPageState extends State<LoginPage> {
                           Row(children: [
                             Expanded(
                                 child: Align(
-                                    alignment: Alignment.centerLeft,
+                                    alignment: AlignmentDirectional.centerStart,
                                     child: Image.asset('assets/liik-logo-2.png',
                                         width: 112,
                                         height: 56,
@@ -331,13 +332,13 @@ class _LoginPageState extends State<LoginPage> {
                           const SizedBox(height: 20),
                           Text(loc.loginWelcome,
                               style: const TextStyle(
-                                  color: _ink,
-                                  fontFamily: 'Georgia',
-                                  fontFamilyFallback: StudioPageStyle.serif,
-                                  fontSize: 36,
-                                  fontWeight: FontWeight.w700,
-                                  height: 1.08,
-                                  letterSpacing: -.9)),
+                                color: _ink,
+                                fontFamily: null,
+                                fontFamilyFallback: StudioPageStyle.serif,
+                                fontSize: 36,
+                                fontWeight: FontWeight.w700,
+                                height: 1.08,
+                              )),
                           const SizedBox(height: 12),
                           Text(loc.loginWelcomeDescription,
                               style: const TextStyle(
@@ -358,6 +359,7 @@ class _LoginPageState extends State<LoginPage> {
                                   children: [
                                     _label(loc.emailLabel),
                                     TextFormField(
+                                      textDirection: ui.TextDirection.ltr,
                                       controller: emailController,
                                       enabled: !_busy,
                                       keyboardType: TextInputType.emailAddress,
@@ -387,6 +389,7 @@ class _LoginPageState extends State<LoginPage> {
                                     const SizedBox(height: 20),
                                     _label(loc.passwordLabel),
                                     TextFormField(
+                                      textDirection: ui.TextDirection.ltr,
                                       controller: passwordController,
                                       enabled: !_busy,
                                       obscureText: _hidePassword,
@@ -426,7 +429,7 @@ class _LoginPageState extends State<LoginPage> {
                                               : null,
                                     ),
                                     Align(
-                                      alignment: Alignment.centerRight,
+                                      alignment: AlignmentDirectional.centerEnd,
                                       child: TextButton(
                                         onPressed: _busy
                                             ? null

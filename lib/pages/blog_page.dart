@@ -1,3 +1,4 @@
+import '../widgets/studio_scaffold.dart';
 import '../web_navigation_policy.dart';
 import '../api_locale.dart';
 import 'package:intl/intl.dart';
@@ -22,8 +23,8 @@ const _kBorder = StudioPageStyle.border;
 const List<Color> _kCatColors = [
   StudioPageStyle.primary,
   StudioPageStyle.warning,
-  Color(0xFF39516F),
-  Color(0xFF923D2B),
+  StudioPageStyle.deep,
+  StudioPageStyle.danger,
 ];
 
 Color _colorForSlug(String? slug) {
@@ -176,7 +177,7 @@ class _BlogWebViewPageState extends State<BlogWebViewPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return StudioScaffold(
       backgroundColor: StudioPageStyle.surface,
       appBar: AppBar(
         title: Text(
@@ -318,7 +319,7 @@ class _BlogHighlightsStripState extends State<BlogHighlightsStrip> {
       children: [
         // Başlık satırı
         Padding(
-          padding: const EdgeInsets.fromLTRB(2, 0, 2, 10),
+          padding: const EdgeInsetsDirectional.fromSTEB(2, 0, 2, 10),
           child: Row(
             children: [
               Container(
@@ -538,7 +539,7 @@ class _BlogPageState extends State<BlogPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return StudioScaffold(
       backgroundColor: _kBg,
       appBar: AppBar(
         automaticallyImplyLeading: false,

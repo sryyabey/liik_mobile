@@ -1,3 +1,4 @@
+import '../widgets/studio_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:liik_mobile/l10n/app_localizations.dart';
 
@@ -43,7 +44,8 @@ class _AppointmentsSectionState extends State<AppointmentsSection> {
       onSelected: (index) => _selectCalendar(index == 1),
     );
 
-    return Scaffold(
+    return StudioScaffold(
+      navigationIndex: 1,
       backgroundColor: StudioPageStyle.background,
       body: IndexedStack(
         index: _calendarSelected ? 1 : 0,

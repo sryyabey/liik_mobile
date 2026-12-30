@@ -198,7 +198,7 @@ class StudioSectionTabs extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 8),
         decoration: const BoxDecoration(
           border: Border(bottom: BorderSide(color: StudioPageStyle.border)),
         ),
@@ -296,26 +296,37 @@ class StudioEntrance extends StatelessWidget {
 class StudioSparkline extends StatelessWidget {
   final List<double> values;
   final Color color;
+  final double? revealProgress;
   const StudioSparkline(
-      {super.key, required this.values, this.color = StudioPageStyle.success});
+      {super.key,
+      required this.values,
+      this.color = StudioPageStyle.success,
+      this.revealProgress});
   @override
   Widget build(BuildContext context) {
     final chart = CustomPaint(
-        painter: _StudioSparklinePainter(values, color),
+        painter: _StudioSparklinePainter(values, color,
+            pointsOpacity: revealProgress == null
+                ? 0
+                : ((revealProgress! - .78) / .22).clamp(0.0, 1.0)),
         size: const Size(double.infinity, 38));
     return ExcludeSemantics(
         child: SizedBox(
       height: 38,
       width: double.infinity,
-      child: MediaQuery.disableAnimationsOf(context)
-          ? chart
-          : TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0, end: 1),
-              duration: const Duration(milliseconds: 750),
-              curve: Curves.easeOut,
-              child: chart,
-              builder: (_, progress, child) => ClipRect(
-                  clipper: _StudioRevealClipper(progress), child: child)),
+      child: revealProgress != null
+          ? ClipRect(
+              clipper: _StudioRevealClipper(revealProgress!.clamp(0, 1)),
+              child: chart)
+          : MediaQuery.disableAnimationsOf(context)
+              ? chart
+              : TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0, end: 1),
+                  duration: const Duration(milliseconds: 750),
+                  curve: Curves.easeOut,
+                  child: chart,
+                  builder: (_, progress, child) => ClipRect(
+                      clipper: _StudioRevealClipper(progress), child: child)),
     ));
   }
 }
@@ -323,12 +334,14 @@ class StudioSparkline extends StatelessWidget {
 class _StudioSparklinePainter extends CustomPainter {
   final List<double> values;
   final Color color;
-  _StudioSparklinePainter(this.values, this.color);
+  final double pointsOpacity;
+  _StudioSparklinePainter(this.values, this.color, {this.pointsOpacity = 0});
   @override
   void paint(Canvas canvas, Size size) {
     if (values.isEmpty || size.width <= 0) return;
     final maximum = values.fold<double>(1, (a, b) => b > a ? b : a);
     final path = Path();
+    final points = <Offset>[];
     for (var i = 0; i < values.length; i++) {
       final x = values.length == 1
           ? size.width / 2
@@ -336,6 +349,7 @@ class _StudioSparklinePainter extends CustomPainter {
       final y = size.height -
           3 -
           values[i].clamp(0, maximum) / maximum * (size.height - 6);
+      points.add(Offset(x, y));
       if (i == 0) {
         path.moveTo(x, y);
       } else {
@@ -375,11 +389,19 @@ class _StudioSparklinePainter extends CustomPainter {
           ..strokeWidth = 2
           ..strokeCap = StrokeCap.round
           ..strokeJoin = StrokeJoin.round);
+    if (pointsOpacity > 0) {
+      for (final point in points) {
+        canvas.drawCircle(point, 2.5,
+            Paint()..color = color.withValues(alpha: pointsOpacity));
+      }
+    }
   }
 
   @override
   bool shouldRepaint(covariant _StudioSparklinePainter old) =>
-      old.values != values || old.color != color;
+      old.values != values ||
+      old.color != color ||
+      old.pointsOpacity != pointsOpacity;
 }
 
 class _StudioRevealClipper extends CustomClipper<Rect> {

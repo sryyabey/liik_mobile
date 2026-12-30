@@ -1,3 +1,4 @@
+import '../widgets/studio_scaffold.dart';
 import '../billing/billing_service.dart';
 import '../billing/plan_widgets.dart';
 import '../widgets/studio_page.dart';
@@ -797,7 +798,8 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
     if (slots.isEmpty) return null;
     final todayIso = _toIsoDate(UserTimeZone.now());
     if (dayIso != todayIso) return null;
-    final now = currentTime ?? DateFormat('HH:mm').format(UserTimeZone.now());
+    final now =
+        currentTime ?? DateFormat('HH:mm', 'en').format(UserTimeZone.now());
     for (final slot in slots) {
       if (slot.time.compareTo(now) >= 0) return slot.time;
     }
@@ -1321,7 +1323,8 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
               child: SingleChildScrollView(
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: EdgeInsets.fromLTRB(20, 16, 20, bottomInset),
+                padding:
+                    EdgeInsetsDirectional.fromSTEB(20, 16, 20, bottomInset),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1347,7 +1350,6 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
                             style: const TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.w700,
-                              letterSpacing: -0.4,
                               color: accent,
                             ),
                           ),
@@ -1721,7 +1723,8 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
     final appointmentsLookup = _appointmentsLookupFor(data);
     final statusColors = data.statusColors;
     final workingPrefs = data.workingPreferences;
-    final currentTimeLabel = DateFormat('HH:mm').format(UserTimeZone.now());
+    final currentTimeLabel =
+        DateFormat('HH:mm', 'en').format(UserTimeZone.now());
 
     List<Map<String, dynamic>> appointmentsForSlot(
       String dayDate,
@@ -2116,7 +2119,8 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
       _hasUserPack = next.asData?.value.hasUserPack ?? _hasUserPack;
     });
     final asyncData = ref.watch(weeklyCalendarProvider(_weekStart));
-    return Scaffold(
+    return StudioScaffold(
+      navigationIndex: 1,
       backgroundColor: StudioPageStyle.background,
       appBar: StudioPageStyle.appBar(
           title: widget.sectionTabs == null
@@ -2141,7 +2145,7 @@ class _CalendarPageState extends ConsumerState<CalendarPage>
           }
         },
         child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 0),
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               _weekControls(asyncData),
@@ -2373,8 +2377,8 @@ class _CalendarDaySection extends StatelessWidget {
                               ),
                             )
                           : Padding(
-                              padding:
-                                  const EdgeInsets.fromLTRB(12, 10, 12, 12),
+                              padding: const EdgeInsetsDirectional.fromSTEB(
+                                  12, 10, 12, 12),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: slots.map((slot) {

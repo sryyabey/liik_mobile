@@ -1,3 +1,6 @@
+import '../utils/locale_text.dart';
+import 'dart:ui' as ui;
+import '../widgets/studio_scaffold.dart';
 import '../web_navigation_policy.dart';
 import '../billing/plan_widgets.dart';
 import 'dart:async';
@@ -847,7 +850,7 @@ class _AiProfilePageState extends State<AiProfilePage>
             children: [
               // Handle + başlık
               Container(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 10),
                 child: Column(
                   children: [
                     Container(
@@ -907,7 +910,7 @@ class _AiProfilePageState extends State<AiProfilePage>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return StudioScaffold(
       backgroundColor: _bg,
       body: _loading
           ? _buildLoadingScreen()
@@ -922,7 +925,7 @@ class _AiProfilePageState extends State<AiProfilePage>
       headerSliverBuilder: (context, innerBoxIsScrolled) => [
         SliverAppBar(
           expandedHeight:
-              MediaQuery.textScalerOf(context).scale(14) > 20 ? 255 : 200,
+              200 + (MediaQuery.textScalerOf(context).scale(14) - 14) * 8,
           pinned: true,
           backgroundColor: StudioPageStyle.background,
           surfaceTintColor: Colors.transparent,
@@ -1161,7 +1164,7 @@ class _AiProfilePageState extends State<AiProfilePage>
               LinearGradient(colors: [StudioPageStyle.background, _aiSoft]),
         ),
         alignment: Alignment.bottomCenter,
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 56),
+        padding: const EdgeInsetsDirectional.fromSTEB(24, 0, 24, 56),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Container(
             padding: const EdgeInsets.all(8),
@@ -1231,7 +1234,7 @@ class _AiProfilePageState extends State<AiProfilePage>
       children: [
         Expanded(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 20, 16, 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -1248,7 +1251,7 @@ class _AiProfilePageState extends State<AiProfilePage>
             color: StudioPageStyle.surface,
             border: Border(top: BorderSide(color: StudioPageStyle.border)),
           ),
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 16, 16),
           child: SafeArea(
             top: false,
             child: SizedBox(
@@ -1348,8 +1351,10 @@ class _AiProfilePageState extends State<AiProfilePage>
                     hint: loc.aiProfileFieldExperienceHint,
                     error: _fieldErrors['deneyim'],
                     keyboard: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    validator: (v) {
+                    inputFormatters: [
+                      const LocaleDigitsFormatter(),
+                      FilteringTextInputFormatter.digitsOnly
+                    ], validator: (v) {
                   if (v == null || v.isEmpty) return null;
                   final n = int.tryParse(v);
                   if (n == null || n < 0 || n > 50)
@@ -1722,11 +1727,12 @@ class _AiProfilePageState extends State<AiProfilePage>
                       fontSize: 13)),
             ),
             const SizedBox(width: 8),
-            Text(AppLocalizations.of(context).aiProfileGooglePreview,
-                style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: StudioPageStyle.ink)),
+            Flexible(
+                child: Text(AppLocalizations.of(context).aiProfileGooglePreview,
+                    style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: StudioPageStyle.ink))),
           ],
         ),
         const SizedBox(height: 10),
@@ -1861,12 +1867,14 @@ class _AiProfilePageState extends State<AiProfilePage>
         ),
     };
 
-    return Row(
+    return Wrap(
+      spacing: 8,
+      runSpacing: 6,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Text(loc.aiProfileSeoScore,
             style: const TextStyle(
                 fontSize: 12, color: StudioPageStyle.secondary)),
-        const SizedBox(width: 8),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(
@@ -1894,12 +1902,13 @@ class _AiProfilePageState extends State<AiProfilePage>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          Wrap(
+            spacing: 6,
+            runSpacing: 3,
             children: [
               Text(label,
                   style: const TextStyle(
                       fontSize: 11, color: StudioPageStyle.secondary)),
-              const Spacer(),
               Text('$len / $max',
                   style: TextStyle(
                       fontSize: 11,
@@ -1957,7 +1966,7 @@ class _AiProfilePageState extends State<AiProfilePage>
         // ── Otomatik kayıt bilgisi ────────────────────────────────────────
         Container(
           color: StudioPageStyle.surface,
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 16, 0),
           child: Row(
             children: [
               AnimatedSwitcher(
@@ -2028,7 +2037,7 @@ class _AiProfilePageState extends State<AiProfilePage>
                   final isSaved = id != null && id == _savedThemeId;
 
                   return Padding(
-                    padding: const EdgeInsets.only(right: 8),
+                    padding: const EdgeInsetsDirectional.only(end: 8),
                     child: ChoiceChip(
                       label: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -2075,7 +2084,7 @@ class _AiProfilePageState extends State<AiProfilePage>
         // ── Alt aksiyon çubuğu ────────────────────────────────────────────
         Container(
           color: StudioPageStyle.surface,
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 16, 16),
           child: SafeArea(
             top: false,
             child: Row(
@@ -2093,28 +2102,6 @@ class _AiProfilePageState extends State<AiProfilePage>
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10)),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                // Tamamla → Dashboard
-                Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: () => Navigator.of(context).pushAndRemoveUntil(
-                        MaterialPageRoute(
-                            builder: (_) =>
-                                const MainTabsPage(initialIndex: 0)),
-                        (_) => false),
-                    icon: const Icon(Icons.check_rounded, size: 16),
-                    label: Text(
-                        AppLocalizations.of(context).aiProfileRemainingNone),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF10B981),
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10)),
-                      elevation: 0,
                     ),
                   ),
                 ),
@@ -2328,7 +2315,7 @@ class _AiProfilePageState extends State<AiProfilePage>
   Widget _buildLinkTemplatesBar() {
     return Container(
       color: StudioPageStyle.surface,
-      padding: const EdgeInsets.fromLTRB(16, 12, 0, 12),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 0, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -2351,7 +2338,7 @@ class _AiProfilePageState extends State<AiProfilePage>
             height: 68,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.only(right: 16),
+              padding: const EdgeInsetsDirectional.only(end: 16),
               itemCount: _kLinkTemplates.length,
               separatorBuilder: (_, __) => const SizedBox(width: 8),
               itemBuilder: (_, i) {
@@ -2425,7 +2412,7 @@ class _AiProfilePageState extends State<AiProfilePage>
         // Bilgi çubuğu
         Container(
           color: StudioPageStyle.surface,
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 8),
           child: Row(
             children: [
               const Icon(Icons.drag_indicator,
@@ -2472,7 +2459,7 @@ class _AiProfilePageState extends State<AiProfilePage>
         // Kaydet butonu
         Container(
           color: StudioPageStyle.surface,
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 16, 16),
           child: SafeArea(
             top: false,
             child: SizedBox(
@@ -2537,8 +2524,8 @@ class _AiProfilePageState extends State<AiProfilePage>
         children: [
           ListTile(
             dense: true,
-            contentPadding:
-                const EdgeInsets.only(left: 8, right: 12, top: 2, bottom: 2),
+            contentPadding: const EdgeInsetsDirectional.only(
+                start: 8, end: 12, top: 2, bottom: 2),
             leading: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -2574,8 +2561,9 @@ class _AiProfilePageState extends State<AiProfilePage>
           ),
           if (active)
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+              padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 12),
               child: TextField(
+                textDirection: ui.TextDirection.ltr,
                 controller: ctrl,
                 onChanged: (v) => _linkState[typeId]!['url'] = v,
                 keyboardType: TextInputType.url,
@@ -2631,7 +2619,7 @@ class _AiProfilePageState extends State<AiProfilePage>
                 onTap: () => setState(() => _selectedTon = ton),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 180),
-                  margin: const EdgeInsets.only(right: 8),
+                  margin: const EdgeInsetsDirectional.only(end: 8),
                   padding:
                       const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
                   decoration: BoxDecoration(

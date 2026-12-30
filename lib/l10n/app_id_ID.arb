@@ -12,5 +12,17 @@
   "appointmentShareFailed": "Tidak dapat membagikan janji temu. Coba salin tautan.",
   "appointmentTimezone": "Zona waktu",
   "calendarSubtitle": "Rencanakan minggu Anda, lihat detail dan bagikan janji temu.",
-  "profileDesignIntro": "Sesuaikan profil Anda. Kelola detail, visibilitas, dan pengaturan akun."
+  "profileDesignIntro": "Sesuaikan profil Anda. Kelola detail, visibilitas, dan pengaturan akun.",
+  "premiumFreeLabel": "Gratis",
+  "premiumPaidLabel": "Premium",
+  "profilePublicHint": "Informasi ini muncul di halaman pemesanan publik Anda.",
+  "profilePreferencesTitle": "Preferensi",
+  "profilePreferencesHint": "Pilih zona waktu pemesanan dan bahasa aplikasi.",
+  "profileUnsaved": "Perubahan belum disimpan",
+  "profileUpToDate": "Semua perubahan tersimpan",
+  "profileDiscardTitle": "Buang perubahan?",
+  "profileDiscardBody": "Memuat ulang akan mengganti perubahan profil yang belum disimpan.",
+  "profileDiscardAction": "Buang dan muat ulang",
+  "profileUsernameHint": "Tautan publik diperbarui setelah Anda menyimpan.",
+  "profileLoadError": "Tidak dapat memuat profil. Periksa koneksi Anda dan coba lagi."
 }

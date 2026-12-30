@@ -1,3 +1,4 @@
+import 'widgets/studio_navigation.dart';
 import 'package:flutter/material.dart';
 
 import 'dashboard_page.dart';
@@ -17,6 +18,17 @@ class MainTabsPage extends StatefulWidget {
 class _MainTabsPageState extends State<MainTabsPage> {
   late final PageController _pageController;
   late int _currentIndex;
+  StudioNavigationController? _navigation;
+  Route<dynamic>? _rootRoute;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _navigation = StudioNavigationHost.maybeOf(context);
+    _rootRoute = ModalRoute.of(context);
+    if (_rootRoute != null) _navigation?.attach(_rootRoute!, _onNavTap);
+  }
+
   final List<Widget?> _pages = List.filled(3, null);
 
   @override
@@ -30,6 +42,7 @@ class _MainTabsPageState extends State<MainTabsPage> {
 
   @override
   void dispose() {
+    _navigation?.detach(_rootRoute);
     _pageController.dispose();
     super.dispose();
   }
@@ -64,6 +77,10 @@ class _MainTabsPageState extends State<MainTabsPage> {
     setState(() {
       _currentIndex = index;
     });
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _pageController.jumpToPage(index);
+      return;
+    }
     _pageController.animateToPage(
       index,
       duration: const Duration(milliseconds: 250),
@@ -81,18 +98,39 @@ class _MainTabsPageState extends State<MainTabsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: PageView.builder(
+      body: StudioNavigationPlacement(
+          child: PageView.builder(
         controller: _pageController,
         onPageChanged: _onPageChanged,
         itemCount: 3,
         physics:
             _currentIndex == 1 ? const NeverScrollableScrollPhysics() : null,
-        itemBuilder: (context, index) => _buildPage(index),
-      ),
+        itemBuilder: (context, index) => TickerMode(
+            enabled: index == _currentIndex,
+            child: _RetainedStudioTab(child: _buildPage(index))),
+      )),
       bottomNavigationBar: MainNavBar(
         currentIndex: _currentIndex,
         onIndexSelected: _onNavTap,
       ),
     );
+  }
+}
+
+class _RetainedStudioTab extends StatefulWidget {
+  final Widget child;
+  const _RetainedStudioTab({required this.child});
+  @override
+  State<_RetainedStudioTab> createState() => _RetainedStudioTabState();
+}
+
+class _RetainedStudioTabState extends State<_RetainedStudioTab>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
   }
 }

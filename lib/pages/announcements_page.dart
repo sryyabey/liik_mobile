@@ -1,3 +1,5 @@
+import '../widgets/studio_page.dart';
+import '../widgets/studio_scaffold.dart';
 import '../web_navigation_policy.dart';
 import 'package:liik_mobile/l10n/app_localizations.dart';
 import 'dart:convert';
@@ -20,15 +22,22 @@ class _TypeMeta {
 }
 
 Map<String, _TypeMeta> _typeMeta(BuildContext context) => {
-  'info':    _TypeMeta(AppLocalizations.of(context).announcementInfo,    const Color(0xFF3B82F6), Icons.info_outline),
-  'warning': _TypeMeta(AppLocalizations.of(context).announcementWarning,   const Color(0xFFF59E0B), Icons.warning_amber_outlined),
-  'promo':   _TypeMeta(AppLocalizations.of(context).announcementPromo,const Color(0xFFEC4899), Icons.local_offer_outlined),
-  'feature': _TypeMeta(AppLocalizations.of(context).announcementFeature, const Color(0xFF8B5CF6), Icons.auto_awesome_outlined),
-  'update':  _TypeMeta(AppLocalizations.of(context).announcementUpdate,const Color(0xFF10B981),Icons.system_update_outlined),
-};
+      'info': _TypeMeta(AppLocalizations.of(context).announcementInfo,
+          const Color(0xFF3B82F6), Icons.info_outline),
+      'warning': _TypeMeta(AppLocalizations.of(context).announcementWarning,
+          const Color(0xFFF59E0B), Icons.warning_amber_outlined),
+      'promo': _TypeMeta(AppLocalizations.of(context).announcementPromo,
+          const Color(0xFFEC4899), Icons.local_offer_outlined),
+      'feature': _TypeMeta(AppLocalizations.of(context).announcementFeature,
+          const Color(0xFF8B5CF6), Icons.auto_awesome_outlined),
+      'update': _TypeMeta(AppLocalizations.of(context).announcementUpdate,
+          const Color(0xFF10B981), Icons.system_update_outlined),
+    };
 
 _TypeMeta _meta(BuildContext context, String? type) =>
-    _typeMeta(context)[type] ?? _TypeMeta(AppLocalizations.of(context).announcementTitle, const Color(0xFF6B7280), Icons.campaign_outlined);
+    _typeMeta(context)[type] ??
+    _TypeMeta(AppLocalizations.of(context).announcementTitle,
+        StudioPageStyle.secondary, Icons.campaign_outlined);
 
 // ── Model ─────────────────────────────────────────────────────────────────────
 
@@ -54,15 +63,15 @@ class Announcement {
   });
 
   factory Announcement.fromJson(Map<String, dynamic> j) => Announcement(
-        id:          j['id'] as int,
-        title:       j['title']?.toString() ?? '',
-        body:        j['body']?.toString() ?? '',
-        type:        j['type']?.toString() ?? 'info',
-        iosUrl:      j['ios_url']?.toString(),
-        androidUrl:  j['android_url']?.toString(),
-        isRead:      j['is_read'] == true,
-        createdAt:   DateTime.tryParse(j['created_at']?.toString() ?? '') ??
-                     DateTime.now(),
+        id: j['id'] as int,
+        title: j['title']?.toString() ?? '',
+        body: j['body']?.toString() ?? '',
+        type: j['type']?.toString() ?? 'info',
+        iosUrl: j['ios_url']?.toString(),
+        androidUrl: j['android_url']?.toString(),
+        isRead: j['is_read'] == true,
+        createdAt: DateTime.tryParse(j['created_at']?.toString() ?? '') ??
+            DateTime.now(),
       );
 }
 
@@ -87,7 +96,10 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
   }
 
   Future<void> _load() async {
-    setState(() { _loading = true; _error = null; });
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
     try {
       final res = await authGet(
         Uri.parse('$apiBaseUrl/api/announcements'),
@@ -97,14 +109,17 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
         final data = (jsonDecode(res.body)['data'] as List? ?? []);
         setState(() {
           _items = data
-              .map((e) => Announcement.fromJson(Map<String, dynamic>.from(e as Map)))
+              .map((e) =>
+                  Announcement.fromJson(Map<String, dynamic>.from(e as Map)))
               .toList();
         });
       } else {
-        setState(() => _error = AppLocalizations.of(context).announcementLoadFailed(res.statusCode));
+        setState(() => _error = AppLocalizations.of(context)
+            .announcementLoadFailed(res.statusCode));
       }
     } catch (e) {
-      setState(() => _error = AppLocalizations.of(context).announcementConnectionError);
+      setState(() =>
+          _error = AppLocalizations.of(context).announcementConnectionError);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -136,23 +151,31 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
   String _fmtDate(DateTime dt) {
     final now = DateTime.now();
     final diff = now.difference(dt);
-    if (diff.inMinutes < 60) return AppLocalizations.of(context).announcementMinutesAgo(diff.inMinutes);
-    if (diff.inHours < 24)   return AppLocalizations.of(context).announcementHoursAgo(diff.inHours);
-    if (diff.inDays < 7)     return AppLocalizations.of(context).announcementDaysAgo(diff.inDays);
-    return '${dt.day.toString().padLeft(2,'0')}.${dt.month.toString().padLeft(2,'0')}.${dt.year}';
+    if (diff.inMinutes < 60)
+      return AppLocalizations.of(context)
+          .announcementMinutesAgo(diff.inMinutes);
+    if (diff.inHours < 24)
+      return AppLocalizations.of(context).announcementHoursAgo(diff.inHours);
+    if (diff.inDays < 7)
+      return AppLocalizations.of(context).announcementDaysAgo(diff.inDays);
+    return '${dt.day.toString().padLeft(2, '0')}.${dt.month.toString().padLeft(2, '0')}.${dt.year}';
   }
 
   @override
   Widget build(BuildContext context) {
     final unread = _items.where((a) => !a.isRead).length;
 
-    return Scaffold(
-      backgroundColor: const Color(0xFFF3F4F8),
+    return StudioScaffold(
+      backgroundColor: StudioPageStyle.background,
       appBar: AppBar(
         title: Row(
           children: [
-            Text(AppLocalizations.of(context).announcementsTitle,
-                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
+            Flexible(
+                child: Text(AppLocalizations.of(context).announcementsTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w800, fontSize: 18))),
             if (unread > 0) ...[
               const SizedBox(width: 8),
               Container(
@@ -170,20 +193,20 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
             ],
           ],
         ),
-        backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF1E1E2D),
+        backgroundColor: StudioPageStyle.background,
+        foregroundColor: StudioPageStyle.ink,
         elevation: 0,
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(1),
-          child: Divider(height: 1, color: Color(0xFFE5E7EB)),
+          child: Divider(height: 1, color: StudioPageStyle.border),
         ),
         actions: [
           if (unread > 0)
-            TextButton(
+            IconButton(
               onPressed: _markAllRead,
-              child: Text(AppLocalizations.of(context).announcementReadAll,
-                  style: const TextStyle(
-                      color: const Color(0xFF6366F1), fontWeight: FontWeight.w600)),
+              tooltip: AppLocalizations.of(context).announcementReadAll,
+              icon: const Icon(Icons.done_all_rounded,
+                  color: StudioPageStyle.primary),
             ),
         ],
       ),
@@ -221,11 +244,11 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 250),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: StudioPageStyle.surface,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: item.isRead
-                ? const Color(0xFFE5E7EB)
+                ? StudioPageStyle.border
                 : m.color.withValues(alpha: 0.35),
             width: item.isRead ? 1 : 1.5,
           ),
@@ -256,7 +279,10 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Container(
                         padding: const EdgeInsets.symmetric(
@@ -271,10 +297,9 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700)),
                       ),
-                      const Spacer(),
                       Text(_fmtDate(item.createdAt),
                           style: const TextStyle(
-                              color: Color(0xFF9CA3AF), fontSize: 11)),
+                              color: StudioPageStyle.secondary, fontSize: 11)),
                     ],
                   ),
                   const SizedBox(height: 6),
@@ -282,8 +307,9 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
                     item.title,
                     style: TextStyle(
                       fontSize: 14,
-                      fontWeight: item.isRead ? FontWeight.w500 : FontWeight.w700,
-                      color: const Color(0xFF1E1E2D),
+                      fontWeight:
+                          item.isRead ? FontWeight.w500 : FontWeight.w700,
+                      color: StudioPageStyle.ink,
                     ),
                   ),
                 ],
@@ -312,11 +338,13 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.campaign_outlined, size: 52, color: const Color(0xFFD1D5DB)),
+          const Icon(Icons.campaign_outlined,
+              size: 52, color: StudioPageStyle.border),
           const SizedBox(height: 12),
           Text(AppLocalizations.of(context).announcementEmpty,
-              style:
-                  const TextStyle(color: const Color(0xFF9CA3AF), fontWeight: FontWeight.w500)),
+              style: const TextStyle(
+                  color: StudioPageStyle.secondary,
+                  fontWeight: FontWeight.w500)),
         ],
       ),
     );
@@ -330,10 +358,11 @@ class _AnnouncementsPageState extends State<AnnouncementsPage> {
           const Icon(Icons.error_outline, size: 48, color: Colors.redAccent),
           const SizedBox(height: 12),
           Text(_error!,
-              style: const TextStyle(color: Color(0xFF6B7280))),
+              style: const TextStyle(color: StudioPageStyle.secondary)),
           const SizedBox(height: 16),
           ElevatedButton(
-              onPressed: _load, child: const Text('Tekrar dene')),
+              onPressed: _load,
+              child: Text(AppLocalizations.of(context).customersRetry)),
         ],
       ),
     );
@@ -374,10 +403,10 @@ class _AnnouncementDetailPageState extends State<_AnnouncementDetailPage> {
 <!DOCTYPE html><html><head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-  body { font-family: -apple-system, sans-serif; font-size: 15px;
-         color: #374151; line-height: 1.7; padding: 0 4px; margin: 0; }
+  body { font-family: -apple-system, sans-serif; background: transparent; font-size: 15px;
+         color: #F4F7FC; color-scheme: dark; line-height: 1.7; padding: 0 4px; margin: 0; }
   img  { max-width: 100%; border-radius: 8px; }
-  a    { color: #6366F1; }
+  a    { color: #A8BEFF; }
   p    { margin: 0 0 12px; }
 </style></head><body>$body</body></html>''';
 
@@ -387,32 +416,32 @@ class _AnnouncementDetailPageState extends State<_AnnouncementDetailPage> {
         : widget.item.androidUrl;
     if (url == null || url.isEmpty) return;
     final uri = Uri.parse(url);
-    if (await canLaunchUrl(uri)) launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (await canLaunchUrl(uri))
+      launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
   String _fmtDate(DateTime dt) =>
-      '${dt.day.toString().padLeft(2,'0')}.${dt.month.toString().padLeft(2,'0')}.${dt.year}';
+      '${dt.day.toString().padLeft(2, '0')}.${dt.month.toString().padLeft(2, '0')}.${dt.year}';
 
   @override
   Widget build(BuildContext context) {
     final item = widget.item;
-    final m    = _meta(context, item.type);
+    final m = _meta(context, item.type);
     final isUpdate = item.type == 'update';
     final hasStore = (item.iosUrl?.isNotEmpty ?? false) ||
         (item.androidUrl?.isNotEmpty ?? false);
 
-    return Scaffold(
-      backgroundColor: const Color(0xFFF3F4F8),
+    return StudioScaffold(
+      backgroundColor: StudioPageStyle.background,
       appBar: AppBar(
         title: Text(m.label,
-            style:
-                const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
-        backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF1E1E2D),
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+        backgroundColor: StudioPageStyle.background,
+        foregroundColor: StudioPageStyle.ink,
         elevation: 0,
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(1),
-          child: Divider(height: 1, color: Color(0xFFE5E7EB)),
+          child: Divider(height: 1, color: StudioPageStyle.border),
         ),
       ),
       body: Column(
@@ -420,8 +449,8 @@ class _AnnouncementDetailPageState extends State<_AnnouncementDetailPage> {
           // Başlık kartı
           Container(
             width: double.infinity,
-            color: Colors.white,
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+            color: StudioPageStyle.surface,
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -441,18 +470,18 @@ class _AnnouncementDetailPageState extends State<_AnnouncementDetailPage> {
                           style: const TextStyle(
                               fontSize: 17,
                               fontWeight: FontWeight.w800,
-                              color: Color(0xFF1E1E2D))),
+                              color: StudioPageStyle.ink)),
                     ),
                   ],
                 ),
                 const SizedBox(height: 8),
                 Text(_fmtDate(item.createdAt),
                     style: const TextStyle(
-                        color: Color(0xFF9CA3AF), fontSize: 12)),
+                        color: StudioPageStyle.secondary, fontSize: 12)),
               ],
             ),
           ),
-          const Divider(height: 1, color: Color(0xFFE5E7EB)),
+          const Divider(height: 1, color: StudioPageStyle.border),
 
           // HTML içerik
           Expanded(
@@ -462,7 +491,7 @@ class _AnnouncementDetailPageState extends State<_AnnouncementDetailPage> {
                   padding: const EdgeInsets.all(16),
                   child: Container(
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: StudioPageStyle.surface,
                       borderRadius: BorderRadius.circular(14),
                     ),
                     clipBehavior: Clip.antiAlias,
@@ -480,18 +509,19 @@ class _AnnouncementDetailPageState extends State<_AnnouncementDetailPage> {
             SafeArea(
               top: false,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 16),
                 child: SizedBox(
                   width: double.infinity,
                   child: ElevatedButton.icon(
                     onPressed: _launchStore,
                     icon: const Icon(Icons.system_update_outlined, size: 18),
-                    label: Text(AppLocalizations.of(context).announcementDownload,
+                    label: Text(
+                        AppLocalizations.of(context).announcementDownload,
                         style: const TextStyle(
                             fontWeight: FontWeight.w700, fontSize: 15)),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF10B981),
-                      foregroundColor: Colors.white,
+                      foregroundColor: StudioPageStyle.onPrimary,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12)),

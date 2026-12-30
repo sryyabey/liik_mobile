@@ -1,0 +1,1462 @@
+{
+  "@@locale": "ar",
+  "dashboardReviewAiChanges": "مراجعة تغييرات الذكاء الاصطناعي (المتصفح)",
+  "loginTitle": "تسجيل الدخول",
+  "emailLabel": "البريد الإلكتروني",
+  "passwordLabel": "كلمة المرور",
+  "facebookLogin": "المتابعة باستخدام Facebook",
+  "googleLogin": "المتابعة باستخدام Google",
+  "onboardTitle1": "عالمك.\nفي رابط واحد.",
+  "onboardDesc1": "اجمع روابطك وخدماتك وكل ما يعبّر عنك في صفحتك على Liik.",
+  "onboardTitle2": "موعدك القادم.\nعلى بُعد لمسة.",
+  "onboardDesc2": "شارك أوقات توفرك ودع الزوار يختارون الوقت المناسب، بينما تركز على يومك.",
+  "onboardTitle3": "عرّف بنفسك.\nوابنِ علاقات جديدة.",
+  "onboardDesc3": "أنشئ صفحة تعبّر عنك وشارك رابطها وتواصل مع أشخاص جدد.",
+  "menuTitle": "القائمة",
+  "myLinks": "روابطي",
+  "customersTitle": "عملائي",
+  "customersSessionMissing": "انتهت الجلسة. يُرجى تسجيل الدخول مجددًا.",
+  "customersLoadFailedStatus": "تعذّر تحميل العملاء (HTTP {status}).",
+  "customersLoadFailed": "تعذّر تحميل العملاء: {error}",
+  "customersSearchHint": "البحث بالاسم أو الهاتف أو البريد الإلكتروني",
+  "customersRetry": "إعادة المحاولة",
+  "customersEmpty": "لا يوجد عملاء حتى الآن.",
+  "customersLoadMore": "تحميل المزيد",
+  "customersRefresh": "تحديث",
+  "customersAdd": "إضافة عميل",
+  "customersEdit": "تعديل بيانات العميل",
+  "customersAddSubtitle": "إضافة عميل جديد",
+  "customersEditSubtitle": "تعديل بيانات العميل",
+  "customersDelete": "حذف",
+  "customersDeleteConfirmTitle": "حذف العميل؟",
+  "customersDeleteConfirmBody": "هل أنت متأكد من حذف هذا العميل؟",
+  "customersCancel": "إلغاء",
+  "customersSave": "حفظ",
+  "customersSaving": "جارٍ الحفظ…",
+  "customersName": "الاسم الكامل",
+  "customersPhone": "رقم الهاتف",
+  "customersEmail": "البريد الإلكتروني",
+  "customersAddress": "العنوان",
+  "customersNotes": "ملاحظات",
+  "contactsPhoneOptional": "رقم الهاتف (اختياري)",
+  "contactsEmailOptional": "البريد الإلكتروني (اختياري)",
+  "contactsReuseSuccess": "تم اختيار عميل مسجل.",
+  "customersValidation": "الاسم الكامل مطلوب.",
+  "customersCreateSuccess": "تمت إضافة العميل.",
+  "customersUpdateSuccess": "تم تحديث بيانات العميل.",
+  "customersSaveFailedStatus": "تعذّر الحفظ (HTTP {status}).",
+  "customersSaveFailed": "تعذّر الحفظ: {error}",
+  "customersDeleteSuccess": "تم حذف العميل.",
+  "customersDeleteFailedStatus": "تعذّر حذف العميل (HTTP {status}).",
+  "customersDeleteFailed": "تعذّر حذف العميل: {error}",
+  "customersAppointments": "المواعيد",
+  "customersNoAppointments": "لا توجد مواعيد لهذا العميل.",
+  "customersAppointmentsLoadFailedStatus": "تعذّر تحميل المواعيد (HTTP {status}).",
+  "customersAppointmentsLoadFailed": "تعذّر تحميل المواعيد: {error}",
+  "customersCreateAppointment": "إضافة موعد",
+  "customersAppointmentDate": "التاريخ",
+  "customersAppointmentTime": "الوقت",
+  "customersAppointmentNote": "ملاحظة",
+  "customersAppointmentNoteHint": "أضف ملاحظة للموعد…",
+  "customersEmptyForLetter": "لم يتم العثور على عملاء تبدأ أسماؤهم بحرف «{letter}».",
+  "@customersEmptyForLetter": {
+    "placeholders": {
+      "letter": {}
+    }
+  },
+  "customersFirstAppointment": "هل هذا هو الموعد الأول؟",
+  "customersNoSms": "عدم إرسال رسالة نصية",
+  "customersNoReminder": "عدم إرسال تذكير",
+  "customersCreateAppointmentSuccess": "تم إنشاء الموعد.",
+  "customersCreateAppointmentFailed": "تعذّر إنشاء الموعد.",
+  "themes": "القوالب",
+  "profile": "الملف الشخصي",
+  "support": "الدعم",
+  "exit": "تسجيل الخروج",
+  "loginButton": "تسجيل الدخول",
+  "dashboardTitle": "لوحة التحكم",
+  "dashboardHeroSubtitle": "أدر روابطك ومواعيدك من مكان واحد.",
+  "dashboardQuickActions": "إجراءات سريعة",
+  "dashboardMenuMain": "القائمة الرئيسية",
+  "dashboardMenuManagement": "الإدارة",
+  "dashboardDrawerSubtitle": "أدر مواعيدك وعملاءك هنا",
+  "dashboardTopClicks": "إجمالي النقرات",
+  "dashboardRemainingSms": "الرسائل النصية المتبقية",
+  "dashboardBioPage": "صفحتك الشخصية",
+  "dashboardLinkCopied": "تم نسخ الرابط.",
+  "dashboardShare": "مشاركة",
+  "dashboardDownload": "تنزيل",
+  "dashboardQr": "رمز QR",
+  "dashboardPackageInfo": "تفاصيل الباقة",
+  "dashboardPackageName": "اسم الباقة",
+  "dashboardStart": "البداية",
+  "dashboardEnd": "النهاية",
+  "dashboardDailyClicks": "النقرات اليومية",
+  "dashboardTopLinks": "الروابط الأكثر نقرًا",
+  "dashboardNoClicks": "لا توجد بيانات نقرات حتى الآن.",
+  "dashboardNoLinkClicks": "لم تُسجّل نقرات على الروابط بعد.",
+  "dashboardTodayAppointments": "مواعيد اليوم",
+  "dashboardTodayCount": "عدد مواعيد اليوم: {count}",
+  "dashboardNoAppointmentsData": "لا تتوفر بيانات مواعيد اليوم.",
+  "dashboardNoAppointments": "لا توجد مواعيد اليوم.",
+  "dashboardCustomerFallback": "العميل رقم {id}",
+  "dashboardCalendar": "التقويم",
+  "dashboardAppointments": "المواعيد",
+  "dashboardHome": "الرئيسية",
+  "dashboardWeeklyCalendar": "التقويم الأسبوعي",
+  "dashboardSmsPacks": "بريميوم",
+  "dashboardOrders": "الطلبات",
+  "dashboardWorkingHours": "ساعات العمل",
+  "dashboardSmsTemplates": "قوالب الرسائل النصية",
+  "dashboardRetry": "إعادة المحاولة",
+  "dashboardNoInternet": "يُرجى التحقق من اتصالك بالإنترنت.",
+  "dashboardSessionMissing": "انتهت الجلسة. يُرجى تسجيل الدخول مجددًا.",
+  "dashboardLoadFailedWithStatus": "تعذّر تحميل لوحة التحكم (HTTP {status}).",
+  "dashboardLoadFailed": "تعذّر تحميل لوحة التحكم: {error}",
+  "dashboardQrTitle": "رمز QR لصفحتك",
+  "dashboardShareFailed": "تعذّرت المشاركة: {error}",
+  "dashboardQrDownloadFailed": "تعذّر تنزيل رمز QR: {error}",
+  "dashboardLinkOpenFailed": "تعذّر فتح الرابط.",
+  "dashboardWhatsAppFailed": "تعذّر فتح WhatsApp.",
+  "dashboardWhatsAppFailedWithError": "تعذّر فتح WhatsApp: {error}",
+  "dashboardShareBio": "رابط صفحتي على Liik",
+  "dashboardWhatsappSupport": "الدعم عبر WhatsApp",
+  "appointmentManagement": "إدارة المواعيد",
+  "appointmentSubtitle": "تابع مواعيدك اليومية وأضف مواعيد جديدة بسهولة.",
+  "refresh": "تحديث",
+  "today": "اليوم",
+  "total": "الإجمالي",
+  "quickAppointment": "إضافة موعد",
+  "showFilter": "تصفية",
+  "hideFilter": "إخفاء عوامل التصفية",
+  "refreshList": "تحديث القائمة",
+  "statusPending": "قيد الانتظار",
+  "statusConfirmed": "مؤكد",
+  "statusRescheduled": "أُعيدت جدولته",
+  "statusCompleted": "مكتمل",
+  "statusCancelled": "ملغى",
+  "statusNoShow": "لم يحضر العميل",
+  "customerPreview": "عرض بيانات العميل",
+  "recentAppointments": "المواعيد الأخيرة",
+  "reschedule": "إعادة الجدولة",
+  "date": "التاريخ",
+  "timeSelect": "اختر الوقت",
+  "note": "ملاحظة",
+  "disableSms": "تعطيل الرسائل النصية",
+  "smsOffForAppointment": "الرسائل النصية معطّلة لهذا الموعد.",
+  "disableReminder": "تعطيل التذكير",
+  "reminderOffForAppointment": "إشعار التذكير معطّل لهذا الموعد.",
+  "rescheduleAppointment": "إعادة جدولة الموعد",
+  "editAppointment": "تعديل الموعد",
+  "status": "الحالة",
+  "save": "حفظ",
+  "quickAppointmentTitle": "إضافة موعد",
+  "quickAppointmentSubtitle": "أدخل بيانات العميل والموعد في شاشة واحدة واحفظها بسهولة.",
+  "customerInfo": "بيانات العميل",
+  "appointmentInfo": "بيانات الموعد",
+  "getAvailableTimes": "عرض الأوقات المتاحة",
+  "setWorkingHours": "تحديد ساعات العمل",
+  "sendSms": "إرسال رسالة نصية",
+  "doNotSendSms": "عدم إرسال رسالة نصية",
+  "sendReminder": "إرسال تذكير",
+  "doNotSendReminder": "عدم إرسال تذكير",
+  "googleLoginButton": "تسجيل الدخول باستخدام Google",
+  "googleConnecting": "جارٍ الاتصال…",
+  "createAccountEmail": "إنشاء حساب بالبريد الإلكتروني",
+  "appearanceTitle": "المظهر",
+  "appointmentsListTab": "القائمة",
+  "appointmentsTitle": "المواعيد",
+  "appointmentsEmpty": "لا توجد مواعيد حتى الآن.",
+  "appointmentsCountLabel": "عدد السجلات: {count}",
+  "@appointmentsCountLabel": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "appointmentsFilterSubtitle": "التصفية حسب العميل والتاريخ والنطاق الزمني",
+  "appointmentsPackageRequired": "تتطلب إدارة المواعيد باقة أو اشتراكًا نشطًا. هذا التحقق منفصل عن إرسال الرسائل النصية؛ ولا يُخصم من رصيد الرسائل إلا عند إرسال رسالة أو تذكير فعليًا.",
+  "appointmentsSessionMissingLogin": "انتهت الجلسة. يُرجى تسجيل الدخول مجددًا.",
+  "appointmentsCountriesFetchFailedStatus": "تعذّر تحميل الدول (HTTP {status}).",
+  "@appointmentsCountriesFetchFailedStatus": {
+    "placeholders": {
+      "status": {}
+    }
+  },
+  "appointmentsCountriesFetchFailed": "تعذّر تحميل الدول: {error}",
+  "@appointmentsCountriesFetchFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "appointmentsStatusesFetchFailedStatus": "تعذّر تحميل الحالات (HTTP {status}).",
+  "@appointmentsStatusesFetchFailedStatus": {
+    "placeholders": {
+      "status": {}
+    }
+  },
+  "appointmentsStatusesFetchFailed": "تعذّر تحميل الحالات: {error}",
+  "@appointmentsStatusesFetchFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "appointmentsInvalidStartTime": "وقت البداية غير صحيح. استخدم التنسيق HH:MM",
+  "appointmentsInvalidEndTime": "وقت النهاية غير صحيح. استخدم التنسيق HH:MM",
+  "appointmentsRequiredFields": "الاسم واسم العائلة والتاريخ والوقت مطلوبة.",
+  "appointmentsSelectAvailableTime": "يُرجى اختيار وقت متاح.",
+  "appointmentsCreateSuccess": "تم إنشاء الموعد.",
+  "appointmentsCreateFailedStatus": "تعذّر إنشاء الموعد (HTTP {status}).",
+  "@appointmentsCreateFailedStatus": {
+    "placeholders": {
+      "status": {}
+    }
+  },
+  "appointmentsCreateFailed": "تعذّر إنشاء الموعد: {error}",
+  "@appointmentsCreateFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "appointmentsEnterDateFirst": "أدخل التاريخ أولًا.",
+  "appointmentsSlotsFetchFailedStatus": "تعذّر تحميل الفترات الزمنية (HTTP {status}).",
+  "@appointmentsSlotsFetchFailedStatus": {
+    "placeholders": {
+      "status": {}
+    }
+  },
+  "appointmentsSlotsFetchFailed": "تعذّر تحميل الفترات الزمنية: {error}",
+  "@appointmentsSlotsFetchFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "appointmentsDateTimeRequired": "التاريخ والوقت مطلوبان.",
+  "appointmentsUpdateSuccess": "تم تحديث الموعد.",
+  "appointmentsUpdateFailedStatus": "تعذّر تحديث الموعد (HTTP {status}).",
+  "@appointmentsUpdateFailedStatus": {
+    "placeholders": {
+      "status": {}
+    }
+  },
+  "appointmentsUpdateFailed": "تعذّر تحديث الموعد: {error}",
+  "@appointmentsUpdateFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "appointmentsStatusMissing": "لم يتم العثور على حالة الموعد.",
+  "appointmentsRebookSuccess": "تم إنشاء موعد جديد.",
+  "appointmentsInfoMissing": "لم يتم العثور على بيانات الموعد.",
+  "appointmentsInfoFetchFailedStatus": "تعذّر تحميل البيانات (HTTP {status}).",
+  "@appointmentsInfoFetchFailedStatus": {
+    "placeholders": {
+      "status": {}
+    }
+  },
+  "appointmentsInfoFetchFailed": "تعذّر تحميل البيانات: {error}",
+  "@appointmentsInfoFetchFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "appointmentsNoRecords": "لم يتم العثور على سجلات.",
+  "appointmentsClose": "إغلاق",
+  "appointmentsClear": "مسح",
+  "appointmentsCountry": "الدولة",
+  "appointmentsSelectCountry": "اختر الدولة",
+  "appointmentsFieldName": "الاسم",
+  "appointmentsFieldNameHint": "مثلًا: أحمد",
+  "appointmentsFieldLastName": "اسم العائلة",
+  "appointmentsFieldLastNameHint": "مثلًا: العلي",
+  "appointmentsFieldNameFilterHint": "اسم العميل",
+  "appointmentsFieldLastNameFilterHint": "اسم عائلة العميل",
+  "appointmentsFieldPhone": "رقم الهاتف",
+  "appointmentsFieldPhoneHint": "مثلًا: 5554443322",
+  "appointmentsFieldEmailHint": "اختياري",
+  "appointmentsStatusSelectHint": "اختر الحالة",
+  "appointmentsStartDate": "تاريخ البداية",
+  "appointmentsEndDate": "تاريخ النهاية",
+  "appointmentsStartTime": "وقت البداية",
+  "appointmentsEndTime": "وقت النهاية",
+  "appointmentsBuyPackage": "شراء باقة",
+  "appointmentsFirstAppointment": "هل هذا هو الموعد الأول؟",
+  "appointmentsReminderDisableTitle": "عدم إرسال تذكير",
+  "appointmentsSubmitting": "جارٍ الإرسال…",
+  "appointmentsCustomerPreviewTooltip": "عرض بيانات العميل",
+  "appointmentsRebookTooltip": "حجز موعد جديد",
+  "appointmentsEditTooltip": "تعديل",
+  "appointmentsHomeTooltip": "الرئيسية",
+  "iosSmsPurchaseRestrictionMessage": "شراء باقات الرسائل النصية غير مدعوم في تطبيق iOS وفقًا لسياسات App Store.\nيمكن إتمام الشراء عبر الموقع الإلكتروني.",
+  "appointmentsFetchFailedStatus": "تعذّر تحميل المواعيد (HTTP {status}).",
+  "appointmentsFetchFailed": "تعذّر تحميل المواعيد: {error}",
+  "calendarSessionMissing": "لم يتم العثور على الجلسة.",
+  "calendarFetchFailedStatus": "تعذّر تحميل التقويم الأسبوعي (HTTP {status}).",
+  "calendarFetchFailed": "تعذّر تحميل التقويم الأسبوعي: {error}",
+  "calendarUnexpected": "تنسيق الاستجابة غير متوقع.",
+  "calendarClosed": "غير متاح",
+  "calendarCustomer": "العميل",
+  "calendarWorkingHoursPrompt": "يُرجى تحديد ساعات عملك.",
+  "calendarWorkingHoursButton": "تحديد ساعات العمل",
+  "calendarSessionExpired": "انتهت الجلسة. يُرجى تسجيل الدخول مجددًا.",
+  "calendarTitle": "التقويم الأسبوعي",
+  "calendarPrev": "السابق",
+  "calendarToday": "اليوم",
+  "calendarNext": "التالي",
+  "calendarLoading": "جارٍ التحميل…",
+  "calendarNoData": "لا توجد بيانات لهذا الأسبوع.",
+  "calendarSlotsFilled": "الفترات المحجوزة: {booked} من {total}",
+  "@calendarSlotsFilled": {
+    "placeholders": {
+      "booked": {},
+      "total": {}
+    }
+  },
+  "calendarAddAppointment": "إضافة موعد",
+  "calendarGuideTitle": "دليل الاستخدام",
+  "calendarPerson": "العميل",
+  "calendarExistingPerson": "عميل مسجل",
+  "calendarNewPerson": "عميل جديد",
+  "calendarSelectPerson": "يُرجى اختيار عميل",
+  "calendarDateTimeSection": "التاريخ والوقت",
+  "calendarNoteHint": "أضف ملاحظة…",
+  "calendarSlotBusy": "الفترة الزمنية المحددة محجوزة.",
+  "appointmentsConsecutiveSlotsUnavailable": "لا توجد فترات متتالية متاحة. يُرجى اختيار وقت آخر.",
+  "commonForbiddenAction": "ليست لديك صلاحية لتنفيذ هذا الإجراء.",
+  "commonHolidayDateUnavailable": "التاريخ المحدد يقع خلال إجازة.",
+  "calendarCustomerInfoMissing": "لم يتم العثور على بيانات العميل.",
+  "calendarAppointmentInfoMissing": "لم يتم العثور على بيانات الموعد.",
+  "calendarAppointmentStatusMissing": "لم يتم العثور على حالة الموعد.",
+  "calendarActionNew": "جديد",
+  "calendarActionEdit": "تعديل",
+  "calendarFetchAvailableSlots": "عرض الفترات المتاحة",
+  "calendarDateHint": "اختر من التقويم",
+  "calendarTimeSlotHint": "اختر فترة زمنية",
+  "calendarSelectDateFirst": "اختر التاريخ أولًا.",
+  "calendarDateTimeRequired": "التاريخ والوقت مطلوبان.",
+  "calendarCreateSuccess": "تم إنشاء موعد جديد.",
+  "calendarUpdateSuccess": "تم تحديث الموعد.",
+  "calendarCreateFailed": "تعذّر إنشاء الموعد",
+  "calendarUpdateFailed": "تعذّر تحديث الموعد",
+  "dayMonShort": "الاثنين",
+  "dayTueShort": "الثلاثاء",
+  "dayWedShort": "الأربعاء",
+  "dayThuShort": "الخميس",
+  "dayFriShort": "الجمعة",
+  "daySatShort": "السبت",
+  "daySunShort": "الأحد",
+  "dayMonFull": "الاثنين",
+  "dayTueFull": "الثلاثاء",
+  "dayWedFull": "الأربعاء",
+  "dayThuFull": "الخميس",
+  "dayFriFull": "الجمعة",
+  "daySatFull": "السبت",
+  "daySunFull": "الأحد",
+  "calendarTimeLabel": "الوقت",
+  "profileTitle": "الملف الشخصي",
+  "profileSaved": "تم حفظ الملف الشخصي.",
+  "profileSaveError": "تعذّر حفظ الملف الشخصي.",
+  "profileSessionMissing": "انتهت الجلسة. يُرجى تسجيل الدخول مجددًا.",
+  "profileFetchFailedStatus": "تعذّر تحميل الملف الشخصي (HTTP {status}).",
+  "profileFetchFailed": "تعذّر تحميل الملف الشخصي: {error}",
+  "profileAvatarTooLarge": "يجب أن يكون حجم الصورة الشخصية أقل من 3 ميغابايت.",
+  "profileAvatarInvalidFormat": "يُرجى رفع صورة بصيغة JPG أو PNG أو WEBP.",
+  "profileAvatarPrepareFailed": "تعذّر تجهيز الصورة الشخصية: {error}",
+  "profileUpdateFailedGeneric": "تعذّر التحديث.",
+  "profileUpdateFailed": "تعذّر تحديث الملف الشخصي: {error}",
+  "profilePasswordMismatch": "كلمة المرور الجديدة وتأكيدها غير متطابقين.",
+  "profilePasswordUpdated": "تم تحديث كلمة المرور.",
+  "profilePasswordUpdateFailed": "تعذّر تحديث كلمة المرور.",
+  "profilePasswordUpdateFailedWithError": "تعذّر تحديث كلمة المرور: {error}",
+  "profileAvatarUpload": "رفع صورة شخصية",
+  "profileNameMissing": "لم يُحدّد الاسم",
+  "profileUsernamePlaceholder": "@user",
+  "profileInfoTitle": "بيانات الملف الشخصي",
+  "profileFieldName": "الاسم",
+  "profileFieldUsername": "اسم المستخدم",
+  "profileFieldDescription": "الوصف",
+  "profileFieldFooter": "نص أسفل الصفحة",
+  "profileSeoSectionTitle": "تحسين الظهور في محركات البحث",
+  "profileSeoSubtitle": "العنوان والوصف والكلمات المفتاحية",
+  "profileSeoTitleLabel": "العنوان",
+  "profileSeoDescriptionLabel": "الوصف",
+  "profileSeoKeywordsLabel": "الكلمات المفتاحية",
+  "profileSaving": "جارٍ الحفظ…",
+  "profilePasswordSectionTitle": "تحديث كلمة المرور",
+  "profilePasswordUpdatedSubtitle": "تم التحديث بنجاح",
+  "profileCurrentPassword": "كلمة المرور الحالية",
+  "profileNewPassword": "كلمة المرور الجديدة",
+  "profileConfirmPassword": "تأكيد كلمة المرور الجديدة",
+  "profileChangePasswordSaving": "جارٍ الإرسال…",
+  "profileChangePasswordButton": "تحديث كلمة المرور",
+  "profileSmsCount": "الرسائل النصية: {count}",
+  "myLinksTitle": "روابطي",
+  "myLinksNewLink": "رابط جديد",
+  "myLinksSearchType": "البحث في أنواع الروابط",
+  "myLinksNoResults": "لم يتم العثور على نتائج",
+  "myLinksLinkType": "نوع الرابط",
+  "myLinksTypeMissing": "لم يتم العثور على أنواع روابط. يُرجى مراجعة الإعدادات.",
+  "myLinksTitleLabel": "العنوان",
+  "myLinksUrlLabel": "عنوان الرابط",
+  "myLinksColorLabel": "اللون",
+  "myLinksColorMissing": "لم يتم العثور على قائمة الألوان.",
+  "myLinksAddLink": "إضافة رابط",
+  "myLinksSaving": "جارٍ الحفظ…",
+  "myLinksCreateRequired": "يلزم رمز المصادقة ونوع الرابط ولونه لإضافة الرابط.",
+  "myLinksCreateSuccess": "تمت إضافة الرابط.",
+  "myLinksCreateFailed": "تعذّرت إضافة الرابط.",
+  "myLinksCreateError": "حدث خطأ أثناء إضافة الرابط.",
+  "myLinksTokenMissing": "لم يتم العثور على رمز المصادقة.",
+  "myLinksDeleteSuccess": "تم حذف الرابط.",
+  "myLinksDeleteFailed": "تعذّر حذف الرابط.",
+  "myLinksDeleteError": "حدث خطأ أثناء حذف الرابط.",
+  "myLinksUpdateSuccess": "تم تحديث الرابط.",
+  "myLinksUpdateFailed": "تعذّر تحديث الرابط.",
+  "myLinksUpdateError": "حدث خطأ أثناء تحديث الرابط.",
+  "myLinksEditTitle": "تعديل الرابط",
+  "myLinksUpdateButton": "تحديث",
+  "myLinksTypeFallback": "النوع رقم {id}",
+  "myLinksColorFallback": "اللون رقم {id}",
+  "myLinksNoLinksTitle": "لا توجد روابط حتى الآن",
+  "myLinksNoLinksSubtitle": "ابدأ بإضافة رابط جديد",
+  "myLinksDebugTitle": "بيانات غير مكتملة",
+  "myLinksDebugSubtitle": "لم تُرجع واجهة API القوائم المتوقعة",
+  "myLinksDebugNoLinks": "⚠️ لم تُرجع واجهة API أي روابط.",
+  "myLinksDebugNoTypes": "⚠️ قائمة أنواع الروابط فارغة.",
+  "myLinksDebugNoColors": "⚠️ قائمة الألوان فارغة.",
+  "myLinksOrderSaving": "جارٍ حفظ الترتيب…",
+  "myLinksShowForm": "إضافة رابط جديد",
+  "myLinksHideForm": "إخفاء النموذج",
+  "themesTitle": "القوالب",
+  "themesSessionMissing": "انتهت الجلسة. يُرجى تسجيل الدخول مجددًا.",
+  "themesSessionExpired": "انتهت صلاحية جلستك. يُرجى تسجيل الدخول مجددًا.",
+  "themesLoadFailed": "تعذّر تحميل القوالب: {error}",
+  "themesPreviewError": "حدثت مشكلة أثناء تحميل المعاينة.",
+  "themesSelectTheme": "يُرجى اختيار قالب.",
+  "themesSaveSuccess": "تم تحديث القالب.",
+  "themesSaveFailedStatus": "تعذّر تحديث القالب (HTTP {status}).",
+  "themesSaveError": "حدث خطأ أثناء حفظ القالب: {error}",
+  "themesRefreshTooltip": "تحديث",
+  "themesRetry": "إعادة المحاولة",
+  "themesListTitle": "القوالب",
+  "themesNoThemes": "لا توجد قوالب متاحة.",
+  "themesLivePreview": "معاينة مباشرة",
+  "themesSaving": "جارٍ الحفظ…",
+  "themesSaveButton": "حفظ القالب",
+  "themesPreviewPlaceholder": "اختر قالبًا لمعاينته.",
+  "themesFallbackName": "قالب",
+  "smsPacksTitle": "باقات الرسائل النصية",
+  "smsPacksSessionMissing": "انتهت الجلسة. يُرجى تسجيل الدخول مجددًا.",
+  "smsPacksSessionExpired": "انتهت الجلسة. يُرجى تسجيل الدخول مجددًا.",
+  "smsPacksLoadFailedStatus": "تعذّر تحميل الباقات (HTTP {status}).",
+  "smsPacksLoadFailed": "تعذّر تحميل الباقات: {error}",
+  "smsPacksCountriesFailedStatus": "تعذّر تحميل الدول (HTTP {status}).",
+  "smsPacksCountriesFailed": "تعذّر تحميل الدول: {error}",
+  "smsPacksCitiesFailedStatus": "تعذّر تحميل المدن (HTTP {status}).",
+  "smsPacksCitiesFailed": "تعذّر تحميل المدن: {error}",
+  "smsPacksDistrictsFailedStatus": "تعذّر تحميل المناطق (HTTP {status}).",
+  "smsPacksDistrictsFailed": "تعذّر تحميل المناطق: {error}",
+  "smsPacksAddressesFailedStatus": "تعذّر تحميل العناوين (HTTP {status}).",
+  "smsPacksAddressesFailed": "تعذّر تحميل العناوين: {error}",
+  "smsPacksContentMissing": "لم يتم العثور على المحتوى.",
+  "smsPacksContract": "الاتفاقية",
+  "smsPacksClose": "إغلاق",
+  "smsPacksFeatures": "المزايا",
+  "smsPacksPlanMonthly": "شهري",
+  "smsPacksPlanAnnual": "سنوي",
+  "smsPacksSelectPack": "يُرجى اختيار باقة.",
+  "smsPacksSelectCountry": "يُرجى اختيار الدولة.",
+  "smsPacksSelectCity": "يُرجى اختيار المدينة.",
+  "smsPacksSelectDistrict": "يُرجى اختيار المنطقة.",
+  "smsPacksNameRequired": "الاسم مطلوب.",
+  "smsPacksLastNameRequired": "اسم العائلة مطلوب.",
+  "smsPacksPhoneRequired": "رقم الهاتف مطلوب.",
+  "smsPacksAddressRequired": "العنوان مطلوب.",
+  "smsPacksAgreementRequired": "يجب الموافقة على اتفاقية الشراء.",
+  "smsPacksPurchaseSuccess": "تم إنشاء الطلب. جارٍ الانتقال إلى الدفع.",
+  "smsPacksPurchaseFailedStatus": "تعذّر الشراء (HTTP {status}).",
+  "smsPacksPurchaseError": "حدث خطأ أثناء الشراء: {error}",
+  "smsPacksPaymentStartInvalid": "تعذّر فتح صفحة الدفع بسبب استجابة غير صالحة.",
+  "smsPacksPaymentStartFailedStatus": "تعذّر بدء الدفع (HTTP {status}).",
+  "smsPacksPaymentStartError": "حدث خطأ أثناء بدء الدفع: {error}",
+  "smsPacksPaymentPending": "جارٍ تأكيد الدفع. يُرجى الانتظار.",
+  "smsPacksPaymentVerify403": "تعذّر التحقق من الدفع (403).",
+  "smsPacksPaymentVerify404": "لم يتم العثور على العملية (404).",
+  "smsPacksPaymentVerifyFailedStatus": "تعذّر التحقق من الدفع (HTTP {status}).",
+  "smsPacksPaymentVerifyError": "تعذّر التحقق من الدفع: {error}",
+  "smsPacksPaymentSuccessTitle": "تم الدفع بنجاح",
+  "smsPacksPaymentPendingTitle": "الدفع قيد الانتظار",
+  "smsPacksPaymentFailedTitle": "تعذّر الدفع",
+  "smsPacksPaymentLabel": "الدفع",
+  "smsPacksPackLabel": "الباقة",
+  "smsPacksTypeLabel": "النوع",
+  "smsPacksAmountLabel": "المبلغ",
+  "smsPacksInvoiceLabel": "رقم الفاتورة",
+  "smsPacksPaymentVerifying": "جارٍ التحقق من الدفع…",
+  "smsPacksGoHome": "الانتقال إلى الرئيسية",
+  "smsPacksRetry": "إعادة المحاولة",
+  "smsPacksStepPack": "الباقة",
+  "smsPacksStepInfo": "البيانات",
+  "smsPacksStepSummary": "الملخص",
+  "smsPacksStepPayment": "الدفع",
+  "smsPacksNext": "التالي",
+  "smsPacksBack": "رجوع",
+  "smsPacksBuy": "شراء",
+  "smsPacksDetails": "عرض المزايا",
+  "smsPacksSelectButton": "اختيار الباقة",
+  "smsPacksSelected": "محدد",
+  "smsPacksRefresh": "تحديث",
+  "smsPacksSavedAddresses": "العناوين المحفوظة",
+  "smsPacksNewAddress": "عنوان جديد",
+  "smsPacksAddressTitle": "اسم العنوان",
+  "smsPacksFirstName": "الاسم",
+  "smsPacksLastName": "اسم العائلة",
+  "smsPacksCompany": "الشركة (اختياري)",
+  "smsPacksEmail": "البريد الإلكتروني",
+  "smsPacksCountry": "الدولة",
+  "smsPacksCity": "المدينة",
+  "smsPacksDistrict": "المنطقة",
+  "smsPacksPhone": "رقم الهاتف",
+  "smsPacksIdentity": "رقم الهوية (اختياري)",
+  "smsPacksTaxNumber": "الرقم الضريبي (اختياري)",
+  "smsPacksTaxOffice": "مكتب الضرائب",
+  "smsPacksAddress": "العنوان",
+  "smsPacksPaymentMethod": "طريقة الدفع",
+  "smsPacksNote": "ملاحظة",
+  "smsPacksNoteHint": "ملاحظات أو طلبات خاصة لإضافتها إلى الفاتورة",
+  "smsPacksAgreementTitle": "لقد قرأت اتفاقية الشراء وأوافق عليها.",
+  "smsPacksPaymentSecurityNote": "تُشترى الاشتراكات بأمان من تطبيق Liik عبر App Store أو Google Play.",
+  "smsPacksSummaryTitle": "ملخص الشراء",
+  "smsPacksSummaryPurchaseInfo": "بيانات الشراء",
+  "smsPacksSmsLabel": "الرسائل النصية",
+  "smsPacksCompanyLabel": "الشركة",
+  "smsPacksBuyerLabel": "الاسم الكامل",
+  "smsPacksEmailLabel": "البريد الإلكتروني",
+  "smsPacksCountryLabel": "الدولة",
+  "smsPacksCityLabel": "المدينة",
+  "smsPacksDistrictLabel": "المنطقة",
+  "smsPacksPhoneLabel": "رقم الهاتف",
+  "smsPacksTaxNumberLabel": "الرقم الضريبي",
+  "smsPacksTaxOfficeLabel": "مكتب الضرائب",
+  "smsPacksIdentityLabel": "رقم الهوية",
+  "smsPacksAddressLabel": "العنوان",
+  "smsPacksNoteLabel": "ملاحظة",
+  "smsPacksSubmitLabel": "إرسال",
+  "smsPacksNoPacksForType": "لا توجد باقات متاحة لهذا النوع.",
+  "smsPacksPriceWithTax": "شامل ضريبة القيمة المضافة: ₺⁨{price}⁩",
+  "smsPacksSmsCount": "عدد الرسائل النصية: {count}",
+  "smsPacksSelectPackForSummary": "اختر باقة لعرض الملخص.",
+  "smsPacksRefreshing": "جارٍ التحديث…",
+  "smsPacksSavedAddressesLabel": "العناوين المحفوظة",
+  "smsPacksSelectAddress": "اختيار",
+  "smsPacksPlanLabel": "الخطة",
+  "smsPacksPriceLabel": "السعر",
+  "smsPacksVatIncluded": "شامل ضريبة القيمة المضافة",
+  "smsPacksSubmitting": "جارٍ الإرسال…",
+  "smsPacksAndroidOnlyTitle": "الشراء من تطبيق أندرويد",
+  "smsPacksAndroidOnlyMessage": "خطوات شراء باقات الرسائل النصية متاحة في تطبيق أندرويد فقط. يمكنك عرض الباقات على هذا الجهاز.",
+  "iosPacksPurchaseStreamError": "تعذّرت متابعة عملية الشراء عبر Apple: {error}",
+  "@iosPacksPurchaseStreamError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "iosPacksPackIdMissing": "لم يتم العثور على ios_product_id لهذه الباقة.",
+  "iosPacksPackDetailsLoadFailed": "تعذّر تحميل تفاصيل الباقة: {error}",
+  "@iosPacksPackDetailsLoadFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "iosPacksPackDetailsTitle": "تفاصيل باقة {name}",
+  "@iosPacksPackDetailsTitle": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "iosPacksNoPackDetails": "لم يتم العثور على تفاصيل لهذه الباقة.",
+  "iosPacksInvalidLink": "رابط غير صالح: {value}",
+  "@iosPacksInvalidLink": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "iosPacksLinkOpenFailed": "تعذّر فتح الرابط: {value}",
+  "@iosPacksLinkOpenFailed": {
+    "placeholders": {
+      "value": {}
+    }
+  },
+  "iosPacksStoreKitUnavailable": "خدمة StoreKit غير متاحة. قد لا يكون الجهاز أو حساب App Store جاهزًا.",
+  "iosPacksStoreProductNotFound": "لم يعثر App Store على المنتج «⁨{productId}⁩».",
+  "@iosPacksStoreProductNotFound": {
+    "placeholders": {
+      "productId": {}
+    }
+  },
+  "iosPacksStoreProductMissing": "لم يُحمّل المنتج «⁨{productId}⁩» من App Store.",
+  "@iosPacksStoreProductMissing": {
+    "placeholders": {
+      "productId": {}
+    }
+  },
+  "iosPacksPlanSparkHeadline": "بداية بسيطة وواضحة",
+  "iosPacksPlanBoostHeadline": "أنجز أكثر بمرونة أكبر",
+  "iosPacksPlanPowerHeadline": "مصممة لجدول أكثر انشغالًا",
+  "iosPacksPlanPrimeHeadline": "وصول كامل لتجربة مميزة",
+  "iosPacksPlanDefaultHeadline": "اختر الخطة التي تناسب طريقة عملك",
+  "iosPacksSubscriptionGeneric": "اشتراك",
+  "iosPacksBenefitAppointmentAccess": "تبقى إدارة المواعيد متاحة طوال مدة خطتك: {duration}.",
+  "@iosPacksBenefitAppointmentAccess": {
+    "placeholders": {
+      "duration": {}
+    }
+  },
+  "iosPacksBenefitSecureCheckout": "تتولى Apple عملية الدفع الآمن مباشرةً.",
+  "iosPacksBenefitManageSubscription": "أدر التجديد والإلغاء من حسابك في App Store.",
+  "iosPacksAppleSubscription": "اشتراك Apple",
+  "iosPacksHeroDescription": "اختر فترة الفوترة وراجع السعر وأكمل الشراء بأمان عبر App Store.",
+  "iosPacksStoreProductUnavailable": "منتج App Store هذا غير متاح. {diagnostic}",
+  "@iosPacksStoreProductUnavailable": {
+    "placeholders": {
+      "diagnostic": {}
+    }
+  },
+  "iosPacksPurchaseStartFailed": "تعذّر بدء طلب الشراء من App Store.",
+  "iosPacksPurchaseFailed": "خطأ في الشراء من App Store: {error}",
+  "@iosPacksPurchaseFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "iosPacksRestoreStarted": "جارٍ استعادة مشتريات Apple…",
+  "iosPacksRestoreFailed": "تعذّر بدء الاستعادة: {error}",
+  "@iosPacksRestoreFailed": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "iosPacksRestoreSuccess": "تمت استعادة اشتراك Apple.",
+  "iosPacksPurchaseSuccess": "تم شراء اشتراك Apple بنجاح.",
+  "iosPacksPurchaseUnknownError": "تعذّرت عملية الشراء من App Store.",
+  "iosPacksPurchaseCancelled": "تم إلغاء الشراء.",
+  "iosPacksUnavailableInStore": "غير متاح في App Store",
+  "iosPacksDetailsButton": "تفاصيل الباقة",
+  "iosPacksNoProductsForType": "لم يتم العثور على منتجات لهذا النوع من الخطط.",
+  "iosPacksSelectedPlan": "الخطة المحددة",
+  "iosPacksActivationInfo": "تفعيل فوري بعد الشراء من Apple",
+  "iosPacksAgreementDetails": "التفاصيل",
+  "iosPacksAppointmentPackageInfo": "تتطلب إدارة المواعيد صلاحية الباقة. ولا يُخصم من رصيد الرسائل إلا عند تفعيل إرسال رسالة نصية أو تذكير.",
+  "iosPacksLegalConsent": "بالمتابعة، فإنك توافق على شروط الاستخدام وسياسة الخصوصية.",
+  "iosPacksTermsOfUse": "شروط الاستخدام",
+  "iosPacksPrivacyPolicy": "سياسة الخصوصية",
+  "iosPacksStoreUnavailableNow": "منتجات App Store غير متاحة حاليًا.",
+  "iosPacksRestoreInProgress": "جارٍ الاستعادة…",
+  "iosPacksRestore": "استعادة",
+  "ordersTitle": "الطلبات",
+  "ordersSessionExpired": "انتهت الجلسة. يُرجى تسجيل الدخول مجددًا.",
+  "ordersSessionMissing": "انتهت الجلسة. يُرجى تسجيل الدخول مجددًا.",
+  "ordersFetchFailedStatus": "تعذّر تحميل الطلبات (HTTP {status}).",
+  "ordersFetchFailed": "تعذّر تحميل الطلبات: {error}",
+  "ordersRetry": "إعادة المحاولة",
+  "ordersEmpty": "لا توجد طلبات حتى الآن.",
+  "ordersFilterAll": "الكل",
+  "ordersFilterPaid": "مدفوع",
+  "ordersFilterPending": "قيد الانتظار",
+  "ordersFilterFailed": "فشل",
+  "ordersPrev": "السابق",
+  "ordersNext": "التالي",
+  "ordersPageLabel": "الصفحة {current} من {total}",
+  "ordersPack": "الباقة",
+  "ordersType": "النوع",
+  "ordersStatus": "الحالة",
+  "ordersAmount": "المبلغ",
+  "ordersDate": "التاريخ",
+  "ordersTxnId": "معرّف العملية",
+  "ordersPrice": "السعر",
+  "ordersTax": "الضريبة",
+  "ordersTotal": "الإجمالي",
+  "ordersDetailTitle": "الطلب",
+  "ordersStatusPaid": "مدفوع",
+  "ordersStatusPending": "قيد الانتظار",
+  "ordersStatusFailed": "فشل",
+  "ordersStatusCancelled": "ملغى",
+  "workingPrefsTitle": "ساعات العمل",
+  "workingPrefsSessionMissing": "انتهت الجلسة. يُرجى تسجيل الدخول مجددًا.",
+  "workingPrefsLoadFailedStatus": "تعذّر تحميل ساعات العمل (HTTP {status}).",
+  "workingPrefsLoadFailed": "تعذّر تحميل ساعات العمل: {error}",
+  "workingPrefsSaveSuccess": "تم الحفظ.",
+  "workingPrefsSaveFailedStatus": "تعذّر الحفظ (HTTP {status}).",
+  "workingPrefsSaveFailed": "تعذّر الحفظ: {error}",
+  "workingPrefsRetry": "إعادة المحاولة",
+  "workingPrefsFirstSessionTitle": "عدد فترات الموعد الأول",
+  "workingPrefsSessionLabel": "الفترة",
+  "workingPrefsSelect": "اختيار",
+  "workingPrefsSessionOption": "عدد الفترات: {count}",
+  "workingPrefsDaySubtitle": "حالة التوفر والنطاقات الزمنية",
+  "workingPrefsStatusLabel": "الحالة",
+  "workingPrefsTimeSlotsLabel": "الفترات الزمنية",
+  "workingPrefsWorking": "متاح",
+  "workingPrefsAddSlot": "إضافة فترة زمنية",
+  "workingPrefsStart": "البداية",
+  "workingPrefsEnd": "النهاية",
+  "workingPrefsPeriod": "مدة الفترة بالدقائق",
+  "workingPrefsDelete": "حذف",
+  "workingPrefsSaving": "جارٍ الحفظ…",
+  "workingPrefsSave": "حفظ",
+  "workingPrefsHolidaysTitle": "الإجازات",
+  "workingPrefsHolidaysEmpty": "لم تُضف أي إجازات حتى الآن.",
+  "workingPrefsHolidayAdd": "إضافة إجازة",
+  "workingPrefsHolidayStart": "البداية",
+  "workingPrefsHolidayEnd": "النهاية",
+  "workingPrefsHolidayReason": "السبب (اختياري)",
+  "workingPrefsTemplatesTitle": "قوالب جاهزة",
+  "workingPrefsTemplatesSubtitle": "اختر قالبًا للبدء بسرعة",
+  "workingPrefsTemplatesApply": "تطبيق",
+  "workingPrefsTemplatesApplied": "تم تطبيق القالب «{name}».",
+  "@workingPrefsTemplatesApplied": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workingPrefsTemplatesConfirmTitle": "تطبيق القالب",
+  "workingPrefsTemplatesConfirmBody": "هل تريد تطبيق هذا القالب؟ سيتم استبدال ساعات عملك الحالية.",
+  "workingPrefsTemplatesCancel": "إلغاء",
+  "smsTemplatesTitle": "قوالب الرسائل النصية",
+  "smsTemplatesSessionMissing": "انتهت الجلسة. يُرجى تسجيل الدخول مجددًا.",
+  "smsTemplatesFetchFailedStatus": "تعذّر تحميل القوالب (HTTP {status}).",
+  "smsTemplatesFetchFailed": "تعذّر تحميل القوالب: {error}",
+  "smsTemplatesUpdated": "تم تحديث قوالب الرسائل النصية.",
+  "smsTemplatesSaveFailedStatus": "تعذّر الحفظ (HTTP {status}).",
+  "smsTemplatesSaveFailed": "تعذّر الحفظ: {error}",
+  "smsTemplatesSelect": "اختيار",
+  "smsTemplatesNotFound": "لم يتم العثور على قالب",
+  "smsTemplatesCustomerTemplates": "قوالب الرسائل النصية للعملاء",
+  "smsTemplatesSelectionId": "معرّف الاختيار: {id}",
+  "smsTemplatesMain": "الرسالة الأساسية",
+  "smsTemplatesReminder": "التذكير",
+  "smsTemplatesCancel": "الإلغاء",
+  "smsTemplatesUpdate": "التحديث",
+  "smsTemplatesSave": "حفظ",
+  "smsTemplatesSaving": "جارٍ الحفظ…",
+  "smsTemplatesRefresh": "تحديث",
+  "smsTemplatesFallbackTitle": "القالب رقم {id}",
+  "smsTemplatesGuideTitle": "اختيار القوالب",
+  "smsTemplatesGuideBody": "اختر قالب رسالة نصية لكل فئة.",
+  "smsTemplatesGuideHint": "اضغط على البطاقات لاختيار القوالب. يتم تمييز البطاقة المحددة وعرضها في المعاينة المباشرة أدناه.",
+  "smsTemplatesMainDescription": "الرسالة المُرسلة عند إنشاء موعد جديد.",
+  "smsTemplatesReminderDescription": "الرسالة المُرسلة للتذكير قبل الموعد.",
+  "smsTemplatesCancelDescription": "الرسالة المُرسلة عند إلغاء موعد.",
+  "smsTemplatesUpdateDescription": "الرسالة المُرسلة عند تعديل تاريخ الموعد أو وقته.",
+  "smsTemplatesPreviewTitle": "معاينة مباشرة",
+  "smsTemplatesPreviewEmpty": "لم يُحدّد قالب لهذه الفئة بعد.",
+  "smsTemplatesSelected": "محدد",
+  "supportTitle": "الدعم",
+  "supportSessionMissing": "انتهت الجلسة. يُرجى تسجيل الدخول مجددًا.",
+  "supportFetchFailedStatus": "تعذّر تحميل طلبات الدعم (HTTP {status}).",
+  "supportFetchFailed": "تعذّر تحميل طلبات الدعم: {error}",
+  "supportCreateValidation": "العنوان والرسالة مطلوبان.",
+  "supportCreateSuccess": "تم إنشاء طلب الدعم.",
+  "supportCreateFailedStatus": "تعذّر إنشاء الطلب (HTTP {status}).",
+  "supportCreateFailed": "تعذّر إنشاء الطلب: {error}",
+  "supportRetry": "إعادة المحاولة",
+  "supportEmpty": "لا توجد لديك طلبات دعم حتى الآن.",
+  "supportRefresh": "تحديث",
+  "supportNewTicket": "طلب دعم جديد",
+  "supportTitleLabel": "العنوان",
+  "supportMessageLabel": "رسالتك",
+  "supportSending": "جارٍ الإرسال…",
+  "supportSend": "إرسال",
+  "supportTickets": "طلبات الدعم",
+  "supportMessagesCount": "الرسائل",
+  "supportTicketDetail": "تفاصيل طلب الدعم",
+  "supportTicketNotFound": "لم يتم العثور على الطلب.",
+  "supportMessages": "الرسائل",
+  "supportStatusClosing": "جارٍ الإغلاق",
+  "supportCloseTicket": "إغلاق الطلب",
+  "supportCreatedAt": "تاريخ الإنشاء: {date}",
+  "supportSenderYou": "أنت",
+  "supportSenderSupport": "الدعم",
+  "supportNoMessages": "لا توجد رسائل حتى الآن.",
+  "supportReplyPlaceholder": "رسالتك",
+  "supportReplyClosed": "هذا الطلب مغلق؛ لا يمكنك إرسال رسائل جديدة.",
+  "supportReplySending": "جارٍ الإرسال…",
+  "supportReplySend": "إرسال الرد",
+  "supportReplyEmpty": "لا يمكن ترك الرسالة فارغة.",
+  "supportReplySuccess": "تم إرسال الرد.",
+  "supportReplyFailedStatus": "تعذّر إرسال الرد (HTTP {status}).",
+  "supportReplyFailed": "تعذّر إرسال الرد: {error}",
+  "supportCloseSuccess": "تم إغلاق الطلب.",
+  "supportCloseFailedStatus": "تعذّر إغلاق الطلب (HTTP {status}).",
+  "supportCloseFailed": "تعذّر إغلاق الطلب: {error}",
+  "supportMessagesMeta": "عدد الرسائل: {count} • {date}",
+  "supportStatusOpen": "مفتوح",
+  "supportStatusPending": "قيد الانتظار",
+  "supportStatusClosed": "مغلق",
+  "supportPriority": "الأولوية",
+  "profileLanguage": "لغة التطبيق",
+  "profileLanguageEnglish": "الإنجليزية",
+  "profileLanguageSaved": "تم تحديث اللغة.",
+  "profileDeleteSectionTitle": "حذف الحساب",
+  "profileDeleteSectionSubtitle": "لا يمكن التراجع عن هذا الإجراء.",
+  "profileDeleteConfirmTitle": "حذف الحساب",
+  "profileDeleteConfirmBody": "سيُحذف حسابك وصفحتك العامة وعملاؤك ومواعيدك والبيانات المرتبطة بها نهائيًا. قد يُحتفظ بالحد الأدنى من بيانات الدفع لمدة محدودة. لا يؤدي ذلك إلى إلغاء اشتراكك في App Store أو Google Play؛ يجب إلغاؤه بشكل منفصل من إعدادات المتجر. لا يمكن التراجع عن هذا الإجراء.",
+  "profileDeleteCancel": "إلغاء",
+  "profileDeleteAction": "حذف الحساب",
+  "profileDeleteProcessing": "جارٍ المعالجة…",
+  "profileDeleteSuccess": "تم حذف الحساب بنجاح.",
+  "profileDeleteFailed": "تعذّر تنفيذ طلب حذف الحساب.",
+  "profileDeleteError": "حدث خطأ أثناء حذف الحساب: {error}",
+  "@profileDeleteError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "dashboardNoActivePackage": "ليس لديك باقة نشطة. يُرجى شراء باقة لاستخدام الرسائل النصية.",
+  "dashboardBuyPackage": "شراء باقة",
+  "aiProfileBannerBadge": "مساعد Liik الذكي",
+  "aiProfileBannerTitle": "إنشاء ملف بالذكاء الاصطناعي",
+  "aiProfileBannerDesc": "يكتب الذكاء الاصطناعي ملفًا يساعد على تحويل المتابعين إلى حجوزات؛ ما عليك سوى مشاركة خبرتك.",
+  "aiProfileTitle": "الملف الذكي",
+  "aiProfileAiBadge": "مساعد Liik الذكي",
+  "aiProfileSubtitle": "أنشئ ملفك المهني خلال ثوانٍ",
+  "aiProfileLoading": "جارٍ تحميل الملف الذكي…",
+  "aiProfileRetry": "إعادة المحاولة",
+  "aiProfileSave": "حفظ",
+  "aiProfileSaving": "جارٍ الحفظ…",
+  "aiProfileTabProfile": "الملف الشخصي",
+  "aiProfileTabLinks": "الروابط",
+  "aiProfileTabTheme": "القالب",
+  "aiProfileRemainingNone": "تم",
+  "aiProfileGenerateTitle": "إنشاء بالذكاء الاصطناعي",
+  "aiProfileGenerateSubtitle": "أدخل بياناتك ودع الذكاء الاصطناعي ينشئ ملفك",
+  "aiProfileGenerateButton": "إنشاء بالذكاء الاصطناعي",
+  "aiProfileGenerating": "جارٍ الإنشاء…",
+  "aiProfileGenerateLocked": "نفدت محاولات الإنشاء بالذكاء الاصطناعي",
+  "aiProfileGenerateSuccess": "ملفك جاهز!",
+  "aiProfileGenerateSuccessHint": "يمكنك تعديل المحتوى أدناه",
+  "aiProfileMsgAnalyzing": "جارٍ تحليل ملفك…",
+  "aiProfileMsgPreparing": "جارٍ إعداد محتوى يناسب مهنتك…",
+  "aiProfileMsgSelecting": "جارٍ اختيار أفضل العبارات…",
+  "aiProfileMsgSeo": "جارٍ تحسين الظهور في محركات البحث…",
+  "aiProfileMsgFinalizing": "جارٍ إضافة اللمسات الأخيرة…",
+  "aiProfileMsgWait": "قد يستغرق ذلك بضع ثوانٍ",
+  "aiProfileFieldProfession": "المهنة *",
+  "aiProfileFieldProfessionError": "يُرجى اختيار المهنة",
+  "aiProfileFieldExpertise": "مجال التخصص *",
+  "aiProfileFieldExpertiseHint": "التغذية الرياضية، إدارة الوزن",
+  "aiProfileFieldExpertiseError": "حقل مطلوب",
+  "aiProfileFieldAudience": "الجمهور المستهدف *",
+  "aiProfileFieldAudienceHint": "البالغون الراغبون في تحسين لياقتهم",
+  "aiProfileFieldAudienceError": "حقل مطلوب",
+  "aiProfileFieldExperience": "سنوات الخبرة",
+  "aiProfileFieldExperienceHint": "0–50",
+  "aiProfileFieldExperienceError": "يجب أن تكون القيمة بين 0 و50",
+  "aiProfileFieldTone": "أسلوب الكتابة",
+  "aiProfileFieldAchievement": "إنجاز أو عضوية",
+  "aiProfileFieldAchievementHint": "جمعية مهنية",
+  "aiProfileFieldNote": "ملاحظة إضافية",
+  "aiProfileFieldNoteHint": "اكتب باختصار ووضوح",
+  "aiProfileFieldBio": "النبذة أو الوصف (20 حرفًا على الأقل)",
+  "aiProfileFieldFooter": "نص أسفل الصفحة",
+  "aiProfileSectionSeo": "إعدادات الظهور في محركات البحث",
+  "aiProfileFieldSeoTitle": "عنوان محركات البحث (70 حرفًا كحد أقصى)",
+  "aiProfileFieldSeoDesc": "الوصف التعريفي (170 حرفًا كحد أقصى)",
+  "aiProfileFieldSeoKeywords": "الكلمات المفتاحية — افصل بينها بفواصل (300 حرف كحد أقصى)",
+  "aiProfileLinksSubtitle": "أضف الروابط واختر إظهارها أو إخفاءها.",
+  "aiProfileLinksSave": "حفظ الروابط",
+  "aiProfileLinksSaving": "جارٍ الحفظ…",
+  "aiProfileThemeNoPreview": "اختر قالبًا.",
+  "aiProfileThemeNoUser": "تعذّر تحميل بيانات المستخدم.",
+  "aiProfileReminderTitle": "المحتوى جاهز — لا تنسَ حفظه!",
+  "aiProfileReminderSubtitle": "اضغط على زر الحفظ في أعلى الشاشة",
+  "aiProfileSaveSuccess": "تم الحفظ!",
+  "aiProfileSaveBioMin": "يجب ألا تقل النبذة عن 20 حرفًا.",
+  "aiProfileThemeApplied": "تم تطبيق القالب.",
+  "aiProfileLinksSaved": "تم حفظ الروابط.",
+  "aiProfileLimitReached": "وصلت إلى الحد اليومي لاستخدام الذكاء الاصطناعي.",
+  "aiProfileValidationErrors": "يُرجى تصحيح الأخطاء في النموذج.",
+  "aiProfileSessionMissing": "انتهت الجلسة. يُرجى تسجيل الدخول مجددًا.",
+  "aiProfileRemainingCount": "المتبقي: {count}",
+  "@aiProfileRemainingCount": {
+    "placeholders": {
+      "count": {}
+    }
+  },
+  "aiProfileFetchError": "تعذّر تحميل البيانات (HTTP {status}).",
+  "@aiProfileFetchError": {
+    "placeholders": {
+      "status": {}
+    }
+  },
+  "aiProfileConnectionError": "خطأ في الاتصال: {error}",
+  "@aiProfileConnectionError": {
+    "placeholders": {
+      "error": {}
+    }
+  },
+  "aiProfileGenerateHttpError": "تعذّر الإنشاء (HTTP {status}).",
+  "@aiProfileGenerateHttpError": {
+    "placeholders": {
+      "status": {}
+    }
+  },
+  "aiProfileSaveHttpError": "تعذّر الحفظ (HTTP {status}).",
+  "@aiProfileSaveHttpError": {
+    "placeholders": {
+      "status": {}
+    }
+  },
+  "aiProfileThemeHttpError": "تعذّر حفظ القالب (HTTP {status}).",
+  "@aiProfileThemeHttpError": {
+    "placeholders": {
+      "status": {}
+    }
+  },
+  "aiProfileLinksHttpError": "تعذّر حفظ الروابط (HTTP {status}).",
+  "@aiProfileLinksHttpError": {
+    "placeholders": {
+      "status": {}
+    }
+  },
+  "onboardBadge1": "مساحتك الخاصة",
+  "onboardBadge2": "تنظيم أسهل للمواعيد",
+  "onboardBadge3": "جاهز للمشاركة",
+  "onboardSkip": "تخطي",
+  "onboardContinue": "متابعة",
+  "onboardStart": "ابدأ مع Liik",
+  "onboardLogin": "لديك حساب بالفعل؟ سجّل الدخول",
+  "onboardPreviewName": "مرحبًا، أنا أحمد",
+  "onboardPreviewTagline": "أبدع. أشارك. أتواصل.",
+  "onboardPreviewExplore": "اكتشف عالمي",
+  "onboardPreviewBook": "لنحدّد موعدًا",
+  "onboardPreviewCall": "مكالمة تعارف",
+  "onboardPreviewDuration": "30 دقيقة · عبر الإنترنت",
+  "onboardPreviewReady": "رابط صفحتك جاهز",
+  "onboardPreviewShareHint": "أضفه إلى ملفك ليسهل العثور عليك.",
+  "onboardPreviewConnections": "رابط واحد. علاقات جديدة.",
+  "loginSubtitle": "سجّل الدخول إلى حسابك وتابع من حيث توقفت",
+  "loginOr": "أو",
+  "loginNoAccount": "ليس لديك حساب؟",
+  "registerTitle": "إنشاء حساب",
+  "registerConfirmPassword": "تأكيد كلمة المرور",
+  "registerUsername": "اسم المستخدم (اختياري)",
+  "registerSubmit": "إنشاء الحساب",
+  "registerError": "حدث خطأ أثناء إنشاء الحساب.",
+  "authTokenMissing": "تعذّر الحصول على رمز تسجيل الدخول.",
+  "authUnauthorized": "لم تتم الموافقة على تسجيل الدخول.",
+  "authGoogleCancelled": "تم إلغاء تسجيل الدخول باستخدام Google.",
+  "authGoogleTokenMissing": "تعذّر الحصول على رمز تسجيل الدخول من Google.",
+  "verifyEmailPending": "لم يتم تأكيد البريد الإلكتروني بعد. تحقّق من صندوق الوارد.",
+  "authConnectionError": "تعذّر الاتصال بالخادم.",
+  "verifyEmailResent": "تمت إعادة إرسال رسالة التأكيد.",
+  "commonSendFailed": "تعذّر الإرسال.",
+  "verifyEmailTitle": "تأكيد بريدك الإلكتروني",
+  "verifyEmailCheck": "لقد أكّدت بريدي الإلكتروني",
+  "verifyEmailResend": "إعادة الإرسال",
+  "verifyEmailOtherAccount": "تسجيل الدخول بحساب آخر",
+  "dashboardImageFailed": "تعذّر إنشاء الصورة.",
+  "commonNoResults": "لم يتم العثور على نتائج",
+  "dashboardPackageActivated": "تم تفعيل باقتك! 🎉",
+  "commonError": "حدث خطأ ما.",
+  "dashboardWelcomeGiftTitle": "احصل على هدية الترحيب",
+  "dashboardWelcomeGiftDescription": "أكمل النموذج لتفعيل 100 رسالة نصية مجانية لمدة شهر.",
+  "commonChoose": "اختر…",
+  "dashboardCityRequired": "المدينة *",
+  "dashboardCityHint": "مثلًا: الرياض",
+  "dashboardInstagramOptional": "Instagram (اختياري)",
+  "dashboardActivatePackage": "تفعيل الباقة",
+  "dashboardWelcomeGiftBadge": "هدية الترحيب",
+  "dashboardWelcomeGiftOffer": "100 رسالة نصية مجانية لمدة شهر",
+  "dashboardWelcomeGiftHint": "هديتك بانتظارك. أكمل النموذج لتفعيلها.",
+  "dashboardReviewTitle": "هل تستمتع باستخدام Liik؟",
+  "dashboardReviewHint": "يساعدنا تقييمك على التطور.",
+  "dashboardReviewAction": "تقييم Liik",
+  "commonView": "عرض",
+  "dashboardTopUp": "إضافة رصيد",
+  "dashboardFeedbackTitle": "كيف كانت تجربتك مع Liik؟",
+  "dashboardFeedbackHint": "شارك تجربتك لمساعدتنا على التحسين.",
+  "dashboardFeedbackComment": "تعليقك (اختياري)…",
+  "dashboardFeedbackSubmit": "إرسال التقييم",
+  "commonNotNow": "ليس الآن",
+  "ratingVeryBad": "سيئ جدًا",
+  "ratingBad": "سيئ",
+  "ratingGood": "جيد",
+  "ratingExcellent": "ممتاز!",
+  "ratingSelect": "اختر تقييمًا",
+  "workingTemplateAfternoon": "بعد الظهر",
+  "workingTemplateEvening": "مساءً",
+  "announcementWarning": "تنبيه",
+  "announcementUpdate": "تحديث",
+  "announcementConnectionError": "خطأ في الاتصال.",
+  "announcementReadAll": "تحديد الكل كمقروء",
+  "announcementEmpty": "لا توجد إعلانات حتى الآن",
+  "announcementDownload": "تنزيل التحديث",
+  "blogTitle": "المقالات",
+  "blogViewAll": "عرض الكل",
+  "blogLoadFailed": "تعذّر تحميل المقالات.",
+  "commonAll": "الكل",
+  "blogEmptyCategory": "لا توجد مقالات في هذه الفئة بعد",
+  "blogReadMore": "قراءة المزيد",
+  "aiProfileBioPreview": "معاينة الصفحة الشخصية",
+  "aiProfileConversionPage": "صفحة حجوزاتي",
+  "aiProfileConversionHint": "حوّل المتابعين إلى حجوزات",
+  "aiProfilePageTitle": "عنوان الصفحة",
+  "aiProfileMetaPlaceholder": "يظهر الوصف التعريفي هنا. صِف صفحتك لنتائج البحث.",
+  "aiProfileGooglePreview": "معاينة نتائج بحث Google",
+  "aiProfileIncompleteResponse": "استجابة الذكاء الاصطناعي غير مكتملة. تم الاحتفاظ بمحتواك الحالي. يُرجى المحاولة مجددًا.",
+  "aiProfileSeoScore": "تقييم الظهور في محركات البحث:",
+  "aiProfileSeoWeak": "ضعيف",
+  "aiProfileSeoExcellent": "ممتاز",
+  "aiProfileThemeAutoSave": "اضغط على قالب لحفظه تلقائيًا",
+  "aiProfileEditLinks": "تعديل روابطي",
+  "aiProfilePreviewLoading": "جارٍ تحميل المعاينة…",
+  "aiProfilePreviewFailed": "تعذّر تحميل المعاينة",
+  "professionTrainer": "مدرب شخصي",
+  "professionBeautician": "متخصص في التجميل",
+  "professionCoach": "مدرب واستشاري",
+  "aiProfileProfessionTemplate": "بداية سريعة تناسب مهنتك",
+  "aiProfileReorderLinks": "اسحب الروابط النشطة وأفلتها لإعادة ترتيبها",
+  "appointmentDateTimeHeading": "التاريخ والوقت",
+  "authRegisterFailed": "تعذّر إنشاء الحساب (HTTP {status}).",
+  "@authRegisterFailed": {
+    "placeholders": {
+      "status": {
+        "type": "int"
+      }
+    }
+  },
+  "authLoginFailed": "تعذّر تسجيل الدخول (HTTP {status}).",
+  "@authLoginFailed": {
+    "placeholders": {
+      "status": {
+        "type": "int"
+      }
+    }
+  },
+  "authGoogleFailed": "تعذّر تسجيل الدخول باستخدام Google (HTTP {status}).",
+  "@authGoogleFailed": {
+    "placeholders": {
+      "status": {
+        "type": "int"
+      }
+    }
+  },
+  "authConnectionFailed": "تعذّر الاتصال بالخادم: {error}",
+  "@authConnectionFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "authGoogleError": "تعذّر تسجيل الدخول باستخدام Google: {error}",
+  "@authGoogleError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "authAppleError": "تعذّر تسجيل الدخول باستخدام Apple: {error}",
+  "@authAppleError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "verifyEmailFailed": "تعذّر التحقق من التأكيد (HTTP {status}).",
+  "@verifyEmailFailed": {
+    "placeholders": {
+      "status": {
+        "type": "int"
+      }
+    }
+  },
+  "verifyEmailDescription": "أرسلنا رابط تأكيد إلى ⁨{email}⁩. افتح الرابط ثم اضغط على الزر أدناه.",
+  "@verifyEmailDescription": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "verifyEmailResendCountdown": "إعادة الإرسال ({seconds} ث)",
+  "@verifyEmailResendCountdown": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "announcementInfo": "معلومات",
+  "announcementPromo": "عرض",
+  "announcementFeature": "ميزة جديدة",
+  "announcementTitle": "إعلان",
+  "announcementsTitle": "الإعلانات",
+  "ratingAverage": "متوسط",
+  "workingTemplateStandard": "الجدول المعتاد",
+  "workingTemplateExpert": "الاثنين إلى السبت",
+  "workingTemplateWeekend": "السبت والأحد",
+  "professionDietitian": "اختصاصي تغذية",
+  "professionPsychologist": "اختصاصي نفسي",
+  "professionPhysiotherapist": "اختصاصي علاج طبيعي",
+  "aiToneFriendly": "ودّي",
+  "aiToneFriendlyHint": "لغة دافئة وطبيعية",
+  "aiToneProfessional": "مهني",
+  "aiToneProfessionalHint": "أسلوب رسمي يبعث على الثقة",
+  "aiToneWarm": "دافئ",
+  "aiToneWarmHint": "متفهّم وقريب من الجمهور",
+  "linkLocation": "الموقع الجغرافي",
+  "linkWebsite": "الموقع الإلكتروني",
+  "previewLoadError": "تعذّر تحميل المعاينة: {error}",
+  "@previewLoadError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "announcementLoadFailed": "تعذّر تحميل الإعلانات (HTTP {status}).",
+  "@announcementLoadFailed": {
+    "placeholders": {
+      "status": {
+        "type": "int"
+      }
+    }
+  },
+  "announcementMinutesAgo": "{count, plural, =0{الآن} =1{قبل دقيقة} =2{قبل دقيقتين} few{قبل {count} دقائق} many{قبل {count} دقيقة} other{قبل {count} دقيقة}}",
+  "@announcementMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "announcementHoursAgo": "{count, plural, =0{قبل أقل من ساعة} =1{قبل ساعة} =2{قبل ساعتين} few{قبل {count} ساعات} many{قبل {count} ساعة} other{قبل {count} ساعة}}",
+  "@announcementHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "announcementDaysAgo": "{count, plural, =0{اليوم} =1{قبل يوم} =2{قبل يومين} few{قبل {count} أيام} many{قبل {count} يومًا} other{قبل {count} يوم}}",
+  "@announcementDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardLowSms": "رصيد الرسائل النصية منخفض — المتبقي: {count}.",
+  "@dashboardLowSms": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "workingTemplateStandardDescription": "الاثنين–الجمعة 09:00–12:00 / 13:00–17:00 · 20 دقيقة",
+  "workingTemplateAfternoonDescription": "الاثنين–الجمعة 13:00–17:00 · 20 دقيقة",
+  "workingTemplateExpertDescription": "الاثنين–السبت 09:00–12:00 / 13:00–17:00 · 20 دقيقة",
+  "workingTemplateEveningDescription": "الاثنين–السبت 17:00–21:00 · 45 دقيقة",
+  "workingTemplateWeekendDescription": "السبت–الأحد 10:00–17:00 · 30 دقيقة",
+  "loginWelcome": "مرحبًا بعودتك.",
+  "loginWelcomeDescription": "روابطك وحجوزاتك وعلاقاتك القادمة. كلها في مكان واحد.",
+  "loginEmailHint": "you@example.com",
+  "loginPasswordHint": "أدخل كلمة المرور",
+  "loginShowPassword": "إظهار كلمة المرور",
+  "loginHidePassword": "إخفاء كلمة المرور",
+  "loginEmailValidation": "أدخل بريدًا إلكترونيًا صحيحًا.",
+  "loginPasswordValidation": "أدخل كلمة المرور.",
+  "loginApple": "تسجيل الدخول باستخدام Apple",
+  "dashboardWelcome": "يومك، أكثر ترابطًا.",
+  "dashboardBioHint": "رابط واحد يجمع عالمك. شاركه حيث يتواصل معك الناس.",
+  "dashboardCopyLink": "نسخ الرابط",
+  "dashboardBioEmptyTitle": "علاقتك القادمة تبدأ هنا.",
+  "dashboardBioEmptyHint": "أنشئ صفحتك على Liik لتجمع روابطك وحجوزاتك.",
+  "dashboardScheduleEmptyHint": "لديك وقت متاح اليوم. أضف موعدًا أو شارك صفحة حجوزاتك.",
+  "dashboardViewAppointments": "عرض المواعيد",
+  "dashboardAnnouncements": "إعلانات جديدة: {count}",
+  "@dashboardAnnouncements": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appointmentsHeading": "يومك، أكثر تنظيمًا.",
+  "appointmentsInView": "في هذا العرض",
+  "appointmentsPlanRequired": "خطتك الحالية لا تشمل إدارة المواعيد.",
+  "calendarLoadError": "تعذّر تحميل هذا الأسبوع. يُرجى المحاولة مجددًا.",
+  "contactsSubtitle": "عملاؤك في مكان واحد. اجمع بياناتهم ومواعيدهم.",
+  "contactsAll": "الكل",
+  "contactsCount": "{count, plural, =0{لا يوجد عملاء} =1{عميل واحد} =2{عميلان} few{{count} عملاء} many{{count} عميلًا} other{{count} عميل}}",
+  "@contactsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "contactsNoResults": "لا يوجد عملاء مطابقون. جرّب اسمًا أو رقم هاتف أو بريدًا إلكترونيًا آخر.",
+  "contactsLoadError": "تعذّر تحميل العملاء. يُرجى المحاولة مجددًا.",
+  "contactsSaveError": "تعذّر حفظ بيانات هذا العميل. يُرجى المحاولة مجددًا.",
+  "contactsPhoneInvalid": "أدخل رقم هاتف صحيحًا لا يزيد عن 15 رقمًا.",
+  "contactsEmailInvalid": "أدخل بريدًا إلكترونيًا صحيحًا.",
+  "linksSubtitle": "روابطك بأسلوبك. اجمع كل ما تشاركه في صفحتك على Liik.",
+  "linksFormSubtitle": "اختر نوع الرابط وأضف الوجهة وخصّصه كما تريد.",
+  "linksOrderHint": "اسحب المقبض لتغيير ترتيب الروابط في صفحتك.",
+  "linksOrderError": "تعذّر حفظ الترتيب. تمت استعادة الترتيب السابق.",
+  "linksLoadError": "تعذّر تحميل روابطك.",
+  "linksRetryHint": "تحقّق من اتصالك وحاول مجددًا.",
+  "linksSettingsError": "تعذّر تحميل أنواع الروابط والألوان. يُرجى المحاولة مجددًا.",
+  "linksDeleteTitle": "حذف هذا الرابط؟",
+  "linksDeleteBody": "سيُزال هذا الرابط من صفحتك على Liik.",
+  "linksDestinationRequired": "أدخل وجهة لهذا الرابط.",
+  "linksTextTooLong": "استخدم 255 حرفًا أو أقل.",
+  "linksMoveUp": "نقل لأعلى",
+  "linksMoveDown": "نقل لأسفل",
+  "linksDrag": "اسحب لإعادة الترتيب",
+  "linksActions": "إجراءات الرابط",
+  "themesSubtitle": "اجعل صفحتك على Liik تعبّر عنك. اختر قالبًا وعاين مظهره.",
+  "themesCurrent": "القالب الحالي",
+  "themesUnsaved": "معاينة قالب جديد · لم يُحفظ بعد",
+  "themesApplied": "تم تطبيق القالب",
+  "themesRefreshPreview": "تحديث المعاينة",
+  "themesLoadError": "تعذّر تحميل القوالب. يُرجى المحاولة مجددًا.",
+  "themesSaveErrorMessage": "تعذّر حفظ هذا القالب. يُرجى المحاولة مجددًا.",
+  "themesViewPreview": "عرض المعاينة",
+  "profileTimezone": "المنطقة الزمنية المحلية",
+  "profileTimezoneHint": "تستخدم مواعيدك وساعات عملك هذه المنطقة الزمنية. تتم معالجة تغييرات التوقيت الصيفي تلقائيًا.",
+  "profileTimezoneSearch": "البحث عن مدينة أو منطقة زمنية",
+  "profileTimezoneLoadError": "تعذّر تحميل المناطق الزمنية. يُرجى المحاولة مجددًا.",
+  "supportSubtitle": "هل تحتاج إلى مساعدة؟ تواصل معنا وتابع طلبات الدعم هنا.",
+  "supportFormHint": "أخبرنا بما حدث وكيف يمكننا مساعدتك.",
+  "supportActive": "نشطة",
+  "supportFinished": "تم حلها أو إغلاقها",
+  "supportFilterEmpty": "لا توجد طلبات في هذه الفئة.",
+  "supportLoadError": "تعذّر تحميل طلبات الدعم. يُرجى المحاولة مجددًا.",
+  "supportSendError": "تعذّر إرسال رسالتك. يُرجى المحاولة مجددًا.",
+  "supportCloseError": "تعذّر إغلاق هذا الطلب. يُرجى المحاولة مجددًا.",
+  "supportMessageTooShort": "اكتب 5 أحرف على الأقل.",
+  "supportReplyTooShort": "اكتب حرفين على الأقل.",
+  "supportCloseConfirm": "هل تريد إغلاق هذا الطلب؟ لن تتمكن من الرد عليه بعد ذلك.",
+  "supportInProgress": "قيد المعالجة",
+  "supportResolved": "تم الحل",
+  "supportPriorityLow": "أولوية منخفضة",
+  "supportPriorityMedium": "أولوية عادية",
+  "supportPriorityHigh": "أولوية عالية",
+  "supportPriorityUrgent": "عاجل",
+  "analyticsTitle": "التحليلات",
+  "analyticsIntro": "تعرّف على كيفية وصول الناس إلى ملفك وتفاعلهم مع روابطك.",
+  "analyticsPeriod": "فترة التقرير",
+  "analyticsDays": "{count, plural, =0{0 يوم} =1{يوم واحد} =2{يومان} few{{count} أيام} many{{count} يومًا} other{{count} يوم}}",
+  "@analyticsDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsOverview": "نظرة عامة",
+  "analyticsLinks": "أداء الروابط",
+  "analyticsAudience": "الجمهور",
+  "analyticsConversions": "النقر إلى الوجهة",
+  "analyticsClicks": "نقرات الروابط",
+  "analyticsVisitors": "الزوار الفريدون",
+  "analyticsUniqueClicks": "الأشخاص الذين نقروا",
+  "analyticsRate": "معدل النقر",
+  "analyticsRedirects": "مشاهدات صفحة إعادة التوجيه",
+  "analyticsPrevious": "مقارنة بالفترة السابقة",
+  "analyticsNoPrevious": "لا توجد فترة سابقة للمقارنة",
+  "analyticsUnchanged": "دون تغيير",
+  "analyticsTrend": "نقرات الروابط اليومية",
+  "analyticsTrendHint": "إجمالي النقرات والأشخاص الذين نقروا لكل يوم.",
+  "analyticsEmpty": "لا يوجد نشاط في هذه الفترة",
+  "analyticsEmptyText": "ستظهر الزيارات ونقرات الروابط هنا عند استخدام الناس لصفحتك.",
+  "analyticsTopLinks": "أهم الروابط",
+  "analyticsLink": "الرابط",
+  "analyticsShare": "نسبة النقرات",
+  "analyticsNoLinks": "لم تُسجّل نقرات على الروابط بعد.",
+  "analyticsViews": "الزوار",
+  "analyticsFunnel": "من الملف الشخصي إلى الروابط",
+  "analyticsFunnelHint": "يُحسب الزوار الفريدون والأشخاص الذين نقروا بشكل منفصل للفترة المحددة.",
+  "analyticsManual": "يدوي",
+  "analyticsAutomatic": "تلقائي",
+  "analyticsNavigation": "طرق التنقل",
+  "analyticsNavigationHint": "كيف ينتقل الزوار من صفحات إعادة التوجيه إلى الوجهات.",
+  "analyticsSources": "مصادر الزيارات",
+  "analyticsDevices": "الأجهزة",
+  "analyticsPlatforms": "المنصات",
+  "analyticsBrowsers": "المتصفحات",
+  "analyticsCountries": "الدول",
+  "analyticsHours": "النقرات حسب الساعة",
+  "analyticsWeekdays": "النقرات حسب يوم الأسبوع",
+  "analyticsUnknown": "غير معروف",
+  "analyticsMobile": "هاتف محمول",
+  "analyticsDesktop": "حاسوب",
+  "analyticsTablet": "جهاز لوحي",
+  "analyticsTimezone": "المنطقة الزمنية للتقرير: ⁨{timezone}⁩",
+  "@analyticsTimezone": {
+    "placeholders": {
+      "timezone": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsDataNote": "يُضمّن النشاط المسجّل فقط. تستخدم المقاييس الفريدة معرّفات زوار مجهولة الهوية.",
+  "analyticsRateNote": "عدد الأشخاص الذين نقروا مقسومًا على عدد زوار الملف الفريدين. يقيس ذلك التفاعل مع الروابط.",
+  "analyticsLoadError": "تعذّر تحميل التحليلات. يُرجى المحاولة مجددًا.",
+  "themesFree": "مجاني",
+  "themesPremium": "بريميوم",
+  "themesClassic": "كلاسيكي",
+  "appointmentShare": "مشاركة الموعد",
+  "appointmentCopyLink": "نسخ الرابط",
+  "appointmentLinkCopied": "تم نسخ الرابط",
+  "appointmentCode": "رمز الموعد",
+  "appointmentDetails": "تفاصيل الموعد",
+  "appointmentNotes": "ملاحظات",
+  "appointmentStatusLabel": "الحالة",
+  "appointmentOpenCalendar": "عرض الموعد أو إضافته إلى التقويم",
+  "appointmentHistory": "سجل المواعيد",
+  "appointmentShareFailed": "تعذّرت مشاركة الموعد. جرّب نسخ الرابط.",
+  "appointmentTimezone": "المنطقة الزمنية",
+  "calendarSubtitle": "نظّم أسبوعك واعرض تفاصيل المواعيد وشارك الحجوزات.",
+  "profileDesignIntro": "اجعل ملفك يعبّر عنك. أدر بياناتك وظهورها وإعدادات حسابك.",
+  "premiumTitle": "Liik بريميوم",
+  "premiumIntro": "مساحة أوسع لنمو أعمالك. تشمل الخطتان الشهرية والسنوية المزايا نفسها.",
+  "premiumStatusUnknown": "حالة الاشتراك غير متاحة. حدّث للمحاولة مجددًا.",
+  "premiumCurrentPremium": "خطتك: بريميوم",
+  "premiumCurrentFree": "خطتك: مجاني",
+  "premiumAccessUntil": "الوصول متاح حتى {date}",
+  "@premiumAccessUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumRenewalOff": "التجديد متوقف. يستمر الوصول حتى نهاية الفترة المدفوعة.",
+  "premiumReviewStore": "راجع حالة اشتراكك والدفع في المتجر.",
+  "premiumAppointments": "المواعيد",
+  "premiumCustomers": "العملاء",
+  "premiumAnalytics": "التحليلات",
+  "premiumThemes": "القوالب",
+  "premiumDailyFive": "5 يوميًا",
+  "premiumUnlimited": "غير محدود",
+  "premiumDays": "أيام",
+  "premiumFreeThemes": "القوالب المجانية",
+  "premiumAllThemes": "جميع القوالب",
+  "premiumMonthly": "شهري",
+  "premiumAnnual": "سنوي",
+  "premiumUnavailable": "غير متاح",
+  "premiumStoreNotReady": "هذه الخطة غير متاحة للشراء حاليًا.",
+  "premiumSubscribe": "الاشتراك في بريميوم",
+  "premiumRenewalTerms": "تُخصم الدفعة من حسابك في المتجر. يُجدّد الاشتراك تلقائيًا بالسعر المعروض للفترة الشهرية أو السنوية المحددة ما لم يُلغَ. أدر التجديد أو ألغِه من حسابك في المتجر قبل موعد الفوترة التالي.",
+  "premiumRestore": "استعادة المشتريات",
+  "premiumManage": "إدارة الاشتراك",
+  "premiumPrivacy": "سياسة الخصوصية",
+  "premiumTerms": "شروط الاستخدام",
+  "premiumError": "تعذّر الاتصال. يُرجى المحاولة مجددًا.",
+  "premiumPending": "بانتظار إكمال الدفع من المتجر.",
+  "premiumVerifying": "جارٍ التحقق من عملية الشراء…",
+  "premiumRestoring": "جارٍ التحقق من المشتريات السابقة…",
+  "premiumCancelled": "تم إلغاء الشراء. لم تتغير خطتك.",
+  "premiumVerified": "تم التحقق من عملية الشراء. بريميوم جاهز للاستخدام.",
+  "premiumInactive": "لا تمنح عملية الشراء هذه وصولًا إلى بريميوم حاليًا.",
+  "premiumVerificationFailed": "لم نتمكن من التحقق من عملية الشراء بعد. عُد إلى التطبيق أو استخدم استعادة المشتريات للمحاولة مجددًا.",
+  "premiumAccountMismatch": "عملية الشراء مرتبطة بحساب Liik آخر. سجّل الدخول إلى الحساب الذي استخدمته للشراء.",
+  "premiumRestoreFinished": "اكتمل التحقق من المتجر. يتم التحقق من أي مشتريات مستعادة قبل تغيير خطتك.",
+  "premiumUpgrade": "عرض بريميوم",
+  "premiumLimitReached": "وصلت إلى حد الخطة المجانية. تبقى سجلاتك الحالية متاحة. قم بالترقية لإضافة المزيد.",
+  "premiumLocked": "هذه الميزة متاحة ضمن بريميوم.",
+  "premiumQuota": "{feature}: {used} من {limit}",
+  "@premiumQuota": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      },
+      "feature": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumQuotaDate": "المواعيد بتاريخ {date} (⁨{timezone}⁩)",
+  "@premiumQuotaDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "timezone": {
+        "type": "String"
+      }
+    }
+  },
+  "forgotPasswordTitle": "نسيت كلمة المرور؟",
+  "forgotPasswordIntro": "أدخل بريد حسابك الإلكتروني. سنرسل إليك رابطًا لاختيار كلمة مرور جديدة.",
+  "forgotPasswordSend": "إرسال رابط إعادة التعيين",
+  "forgotPasswordSending": "جارٍ الإرسال…",
+  "forgotPasswordSent": "إذا كان هناك حساب مرتبط بهذا البريد، فسيصلك رابط إعادة التعيين قريبًا. تحقّق أيضًا من مجلد الرسائل غير المرغوب فيها. افتح الرابط واختر كلمة مرور جديدة، ثم عُد إلى Liik لتسجيل الدخول.",
+  "forgotPasswordBack": "العودة إلى تسجيل الدخول",
+  "forgotPasswordThrottled": "يُرجى الانتظار دقيقة قبل المحاولة مجددًا.",
+  "forgotPasswordError": "تعذّر إرسال طلبك. تحقّق من اتصالك وحاول مجددًا.",
+  "contactsInternationalPhoneHint": "لعميل جديد، أدرج علامة + ورمز الاتصال الدولي، مثل +966 50 123 4567.",
+  "customerCsvTitle": "استيراد وتصدير CSV",
+  "customerCsvIntro": "صدّر جميع العملاء المطابقين للبحث الحالي ومرشح الحرف، أو استورد قائمة عملاء.",
+  "customerCsvExport": "تصدير CSV",
+  "customerCsvTemplate": "نموذج CSV",
+  "customerCsvImport": "استيراد CSV",
+  "customerCsvFileLimit": "ملف CSV أو TXT بترميز UTF-8، بحجم أقصى 2 ميغابايت و5,000 عميل. يجب أن يحتوي الصف الأول على عناوين الأعمدة.",
+  "customerCsvChoose": "اختيار ملف",
+  "customerCsvChange": "تغيير الملف",
+  "customerCsvPreview": "المعاينة ومطابقة الأعمدة",
+  "customerCsvProcessing": "جارٍ معالجة ملف CSV…",
+  "customerCsvMapping": "مطابقة الأعمدة",
+  "customerCsvMappingHelp": "اربط كل حقل من حقول العميل بعمود في ملف CSV. الحقول المميزة بالرمز * مطلوبة. يجب أن تكون قيم الدولة رموزًا من حرفين مثل US.",
+  "customerCsvUnmapped": "غير مرتبط",
+  "customerCsvRequired": "اختر عمودًا لهذا الحقل المطلوب.",
+  "customerCsvDuplicate": "استخدم كل عمود مرة واحدة فقط.",
+  "customerCsvSamples": "أمثلة على القيم",
+  "customerCsvSafeHint": "لن تتغير بيانات العملاء الحاليين، بما فيها المؤرشفة. تُتجاوز الأسماء المكررة. وجود خطأ في صف يلغي عملية الاستيراد بالكامل.",
+  "customerCsvFailed": "تعذّرت عملية CSV. تحقّق من اتصالك وحاول مجددًا.",
+  "customerCsvCountry": "الدولة",
+  "customerCsvImported": "تم استيراد {created} من العملاء وتجاوز {skipped} من السجلات المكررة.",
+  "@customerCsvImported": {
+    "placeholders": {
+      "created": {
+        "type": "String"
+      },
+      "skipped": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumFirstYear": "عرض السنة الأولى",
+  "premiumAnnualRenewal": "بعد ذلك ⁨{price}⁩ سنويًا. يُجدّد الاشتراك تلقائيًا ما لم يُلغَ.",
+  "@premiumAnnualRenewal": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumFreeLabel": "مجاني",
+  "premiumPaidLabel": "بريميوم",
+  "profilePublicHint": "تظهر هذه المعلومات في صفحة الحجز العامة.",
+  "profilePreferencesTitle": "التفضيلات",
+  "profilePreferencesHint": "اختر المنطقة الزمنية للحجوزات ولغة التطبيق.",
+  "profileUnsaved": "تغييرات غير محفوظة",
+  "profileUpToDate": "تم حفظ جميع التغييرات",
+  "profileDiscardTitle": "تجاهل التغييرات؟",
+  "profileDiscardBody": "سيؤدي التحديث إلى استبدال تغييرات ملفك الشخصي غير المحفوظة.",
+  "profileDiscardAction": "تجاهل وتحديث",
+  "profileUsernameHint": "يُحدّث رابط صفحتك العامة بعد الحفظ.",
+  "profileLoadError": "تعذّر تحميل ملفك الشخصي. تحقق من اتصالك وحاول مجددًا."
+}

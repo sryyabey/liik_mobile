@@ -1,3 +1,4 @@
+import '../widgets/studio_scaffold.dart';
 import '../billing/billing_service.dart';
 import '../billing/plan_widgets.dart';
 import 'dart:convert';
@@ -451,7 +452,7 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
       ];
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => StudioScaffold(
       backgroundColor: StudioPageStyle.background,
       appBar: AppBar(
           leading: IconButton(
@@ -478,7 +479,8 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                   physics: const AlwaysScrollableScrollPhysics(),
                   children: [
                     Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+                        padding:
+                            const EdgeInsetsDirectional.fromSTEB(20, 12, 20, 8),
                         child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
@@ -527,7 +529,8 @@ class _AnalyticsPageState extends State<AnalyticsPage> {
                             ('conversions', loc.analyticsConversions)
                           ])
                             Padding(
-                                padding: const EdgeInsets.only(right: 8),
+                                padding:
+                                    const EdgeInsetsDirectional.only(end: 8),
                                 child: ChoiceChip(
                                     label: Text(tab.$2),
                                     selected: _tab == tab.$1,

@@ -1,3 +1,5 @@
+// ignore_for_file: text_direction_code_point_in_literal, text_direction_code_point_in_comment
+
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
 import 'app_localizations.dart';
@@ -7,6 +9,9 @@ import 'app_localizations.dart';
 /// The translations for Indonesian (`id`).
 class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
+
+  @override
+  String get dashboardReviewAiChanges => 'Tinjau perubahan AI (browser)';
 
   @override
   String get loginTitle => 'Masuk';
@@ -3692,6 +3697,47 @@ class AppLocalizationsId extends AppLocalizations {
   String premiumAnnualRenewal(String price) {
     return 'Selanjutnya $price/tahun. Diperpanjang otomatis kecuali dibatalkan.';
   }
+
+  @override
+  String get premiumFreeLabel => 'Gratis';
+
+  @override
+  String get premiumPaidLabel => 'Premium';
+
+  @override
+  String get profilePublicHint =>
+      'Informasi ini muncul di halaman pemesanan publik Anda.';
+
+  @override
+  String get profilePreferencesTitle => 'Preferensi';
+
+  @override
+  String get profilePreferencesHint =>
+      'Pilih zona waktu pemesanan dan bahasa aplikasi.';
+
+  @override
+  String get profileUnsaved => 'Perubahan belum disimpan';
+
+  @override
+  String get profileUpToDate => 'Semua perubahan tersimpan';
+
+  @override
+  String get profileDiscardTitle => 'Buang perubahan?';
+
+  @override
+  String get profileDiscardBody =>
+      'Memuat ulang akan mengganti perubahan profil yang belum disimpan.';
+
+  @override
+  String get profileDiscardAction => 'Buang dan muat ulang';
+
+  @override
+  String get profileUsernameHint =>
+      'Tautan publik diperbarui setelah Anda menyimpan.';
+
+  @override
+  String get profileLoadError =>
+      'Tidak dapat memuat profil. Periksa koneksi Anda dan coba lagi.';
 }
 
 /// The translations for Indonesian, as used in Indonesia (`id_ID`).
@@ -3740,4 +3786,45 @@ class AppLocalizationsIdId extends AppLocalizationsId {
   @override
   String get profileDesignIntro =>
       'Sesuaikan profil Anda. Kelola detail, visibilitas, dan pengaturan akun.';
+
+  @override
+  String get premiumFreeLabel => 'Gratis';
+
+  @override
+  String get premiumPaidLabel => 'Premium';
+
+  @override
+  String get profilePublicHint =>
+      'Informasi ini muncul di halaman pemesanan publik Anda.';
+
+  @override
+  String get profilePreferencesTitle => 'Preferensi';
+
+  @override
+  String get profilePreferencesHint =>
+      'Pilih zona waktu pemesanan dan bahasa aplikasi.';
+
+  @override
+  String get profileUnsaved => 'Perubahan belum disimpan';
+
+  @override
+  String get profileUpToDate => 'Semua perubahan tersimpan';
+
+  @override
+  String get profileDiscardTitle => 'Buang perubahan?';
+
+  @override
+  String get profileDiscardBody =>
+      'Memuat ulang akan mengganti perubahan profil yang belum disimpan.';
+
+  @override
+  String get profileDiscardAction => 'Buang dan muat ulang';
+
+  @override
+  String get profileUsernameHint =>
+      'Tautan publik diperbarui setelah Anda menyimpan.';
+
+  @override
+  String get profileLoadError =>
+      'Tidak dapat memuat profil. Periksa koneksi Anda dan coba lagi.';
 }

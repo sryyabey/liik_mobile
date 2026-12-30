@@ -1,3 +1,5 @@
+// ignore_for_file: text_direction_code_point_in_literal, text_direction_code_point_in_comment
+
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
 import 'app_localizations.dart';
@@ -7,6 +9,9 @@ import 'app_localizations.dart';
 /// The translations for English (`en`).
 class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get dashboardReviewAiChanges => 'Review AI changes (browser)';
 
   @override
   String get loginTitle => 'Login';
@@ -3680,6 +3685,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String premiumAnnualRenewal(String price) {
     return 'Then $price/year. Renews automatically unless cancelled.';
   }
+
+  @override
+  String get premiumFreeLabel => 'Free';
+
+  @override
+  String get premiumPaidLabel => 'Premium';
+
+  @override
+  String get profilePublicHint =>
+      'These details appear on your public booking page.';
+
+  @override
+  String get profilePreferencesTitle => 'Preferences';
+
+  @override
+  String get profilePreferencesHint =>
+      'Choose the time zone for bookings and your app language.';
+
+  @override
+  String get profileUnsaved => 'Unsaved changes';
+
+  @override
+  String get profileUpToDate => 'All changes saved';
+
+  @override
+  String get profileDiscardTitle => 'Discard changes?';
+
+  @override
+  String get profileDiscardBody =>
+      'Refreshing will replace your unsaved profile changes.';
+
+  @override
+  String get profileDiscardAction => 'Discard and refresh';
+
+  @override
+  String get profileUsernameHint => 'Your public link updates after you save.';
+
+  @override
+  String get profileLoadError =>
+      'Could not load your profile. Check your connection and try again.';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).
@@ -3744,6 +3789,46 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   @override
   String get profileDesignIntro =>
       'Make your profile yours. Manage your details, visibility and account settings.';
+
+  @override
+  String get premiumFreeLabel => 'Free';
+
+  @override
+  String get premiumPaidLabel => 'Premium';
+
+  @override
+  String get profilePublicHint =>
+      'These details appear on your public booking page.';
+
+  @override
+  String get profilePreferencesTitle => 'Preferences';
+
+  @override
+  String get profilePreferencesHint =>
+      'Choose the time zone for bookings and your app language.';
+
+  @override
+  String get profileUnsaved => 'Unsaved changes';
+
+  @override
+  String get profileUpToDate => 'All changes saved';
+
+  @override
+  String get profileDiscardTitle => 'Discard changes?';
+
+  @override
+  String get profileDiscardBody =>
+      'Refreshing will replace your unsaved profile changes.';
+
+  @override
+  String get profileDiscardAction => 'Discard and refresh';
+
+  @override
+  String get profileUsernameHint => 'Your public link updates after you save.';
+
+  @override
+  String get profileLoadError =>
+      'Could not load your profile. Check your connection and try again.';
 }
 
 /// The translations for English, as used in the United States (`en_US`).
@@ -3791,4 +3876,44 @@ class AppLocalizationsEnUs extends AppLocalizationsEn {
   @override
   String get profileDesignIntro =>
       'Make your profile yours. Manage your details, visibility and account settings.';
+
+  @override
+  String get premiumFreeLabel => 'Free';
+
+  @override
+  String get premiumPaidLabel => 'Premium';
+
+  @override
+  String get profilePublicHint =>
+      'These details appear on your public booking page.';
+
+  @override
+  String get profilePreferencesTitle => 'Preferences';
+
+  @override
+  String get profilePreferencesHint =>
+      'Choose the time zone for bookings and your app language.';
+
+  @override
+  String get profileUnsaved => 'Unsaved changes';
+
+  @override
+  String get profileUpToDate => 'All changes saved';
+
+  @override
+  String get profileDiscardTitle => 'Discard changes?';
+
+  @override
+  String get profileDiscardBody =>
+      'Refreshing will replace your unsaved profile changes.';
+
+  @override
+  String get profileDiscardAction => 'Discard and refresh';
+
+  @override
+  String get profileUsernameHint => 'Your public link updates after you save.';
+
+  @override
+  String get profileLoadError =>
+      'Could not load your profile. Check your connection and try again.';
 }

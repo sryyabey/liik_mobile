@@ -1,3 +1,4 @@
+import 'widgets/studio_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -76,6 +77,7 @@ class LiikAppState extends State<LiikApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Liik',
+      builder: (context, child) => StudioNavigationHost(child: child!),
       debugShowCheckedModeBanner: false,
       theme: StudioPageStyle.theme,
       localizationsDelegates: const [
@@ -174,11 +176,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         constraints: const BoxConstraints(maxWidth: 560),
         child: Column(children: [
           Padding(
-              padding: const EdgeInsets.fromLTRB(24, 12, 16, 4),
+              padding: const EdgeInsetsDirectional.fromSTEB(24, 12, 16, 4),
               child: Row(children: [
                 Expanded(
                     child: Align(
-                        alignment: Alignment.centerLeft,
+                        alignment: AlignmentDirectional.centerStart,
                         child: FittedBox(
                             fit: BoxFit.scaleDown,
                             child:
@@ -208,7 +210,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             onPageChanged: (value) => setState(() => _current = value),
             itemBuilder: (context, index) => LayoutBuilder(
                 builder: (context, size) => SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(28, 16, 28, 20),
+                      padding:
+                          const EdgeInsetsDirectional.fromSTEB(28, 16, 28, 20),
                       child: ConstrainedBox(
                           constraints: BoxConstraints(
                               minHeight: (size.maxHeight - 36)
@@ -226,14 +229,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 const SizedBox(height: 8),
                                 Text(titles[index],
                                     style: const TextStyle(
-                                        color: _ink,
-                                        fontFamily: 'Georgia',
-                                        fontFamilyFallback:
-                                            StudioPageStyle.serif,
-                                        fontSize: 36,
-                                        height: 1.08,
-                                        fontWeight: FontWeight.w700,
-                                        letterSpacing: -.9)),
+                                      color: _ink,
+                                      fontFamily: null,
+                                      fontFamilyFallback: StudioPageStyle.serif,
+                                      fontSize: 36,
+                                      height: 1.08,
+                                      fontWeight: FontWeight.w700,
+                                    )),
                                 const SizedBox(height: 10),
                                 Text(descriptions[index],
                                     style: const TextStyle(
@@ -254,7 +256,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 color: StudioPageStyle.surface,
                 border: Border(top: BorderSide(color: StudioPageStyle.border)),
               ),
-              padding: const EdgeInsets.fromLTRB(28, 12, 28, 8),
+              padding: const EdgeInsetsDirectional.fromSTEB(28, 12, 28, 8),
               child: Column(children: [
                 Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -427,7 +429,7 @@ class _LiikPreview extends StatelessWidget {
                           ]),
                           const SizedBox(height: 8),
                           Align(
-                              alignment: Alignment.centerLeft,
+                              alignment: AlignmentDirectional.centerStart,
                               child: Text(
                                   AppLocalizations.of(context)
                                       .onboardPreviewDuration,

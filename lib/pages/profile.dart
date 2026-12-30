@@ -1,3 +1,6 @@
+import 'dart:ui' as ui;
+import 'package:flutter/services.dart';
+import '../widgets/studio_scaffold.dart';
 import '../widgets/studio_page.dart';
 import '../user_timezone.dart';
 import 'dart:convert';
@@ -11,12 +14,10 @@ import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:liik_mobile/config.dart';
 import '../auth.dart';
-import '../widgets/main_nav.dart';
 import 'package:liik_mobile/l10n/app_localizations.dart';
 import '../main.dart';
 import '../app_locale.dart';
 import '../login_page.dart';
-import '../dashboard_page.dart';
 
 class ProfilePage extends StatefulWidget {
   final bool showBottomNav;
@@ -58,6 +59,55 @@ class _ProfilePageState extends State<ProfilePage> {
   bool _savingProfile = false;
   bool _savingPassword = false;
   String _timezone = 'UTC';
+  String? _savedSnapshot;
+  String _savedUsername = '';
+  String? _loadError;
+
+  List<TextEditingController> get _profileControllers => [
+        _nameController,
+        _usernameController,
+        _descriptionController,
+        _footerController,
+        _seoTitleController,
+        _seoDescriptionController,
+        _seoKeywordsController,
+      ];
+
+  String get _profileSnapshot => jsonEncode([
+        ..._profileControllers.map((controller) => controller.text),
+        _timezone,
+      ]);
+
+  bool get _hasChanges =>
+      _savedSnapshot != null &&
+      (_profileSnapshot != _savedSnapshot || _avatarBytes != null);
+
+  void _onProfileEdited() {
+    if (mounted && !_loadingProfile)
+      setState(() => _profileSavedRecently = false);
+  }
+
+  Future<void> _refreshProfile() async {
+    if (_savingProfile) return;
+    if (_hasChanges) {
+      final discard = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+                  title: Text(loc.profileDiscardTitle),
+                  content: Text(loc.profileDiscardBody),
+                  actions: [
+                    TextButton(
+                        onPressed: () => Navigator.pop(ctx, false),
+                        child: Text(loc.customersCancel)),
+                    TextButton(
+                        onPressed: () => Navigator.pop(ctx, true),
+                        child: Text(loc.profileDiscardAction)),
+                  ]));
+      if (discard != true || !mounted) return;
+    }
+    await _loadProfile();
+  }
+
   String? _avatarUrl;
   Uint8List? _avatarBytes;
   String? _avatarFileName;
@@ -68,6 +118,9 @@ class _ProfilePageState extends State<ProfilePage> {
   @override
   void initState() {
     super.initState();
+    for (final controller in _profileControllers) {
+      controller.addListener(_onProfileEdited);
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadProfile();
     });
@@ -96,11 +149,13 @@ class _ProfilePageState extends State<ProfilePage> {
   Future<void> _loadProfile() async {
     setState(() {
       _loadingProfile = true;
+      _loadError = null;
     });
 
     final token = await _getToken();
     if (token == null || token.isEmpty) {
-      _showSnack(loc.profileSessionMissing);
+      if (!mounted) return;
+      _loadError = loc.profileSessionMissing;
       setState(() {
         _loadingProfile = false;
       });
@@ -135,15 +190,21 @@ class _ProfilePageState extends State<ProfilePage> {
           _seoDescriptionController.text = seo?['description'] ?? '';
           _seoKeywordsController.text = seo?['keywords'] ?? '';
           _avatarUrl = data['avatar']?.toString();
+          _avatarBytes = null;
+          _avatarFileName = null;
+          _savedSnapshot = _profileSnapshot;
+          _savedUsername = _usernameController.text;
           _packInfo = data['pack_info'] is Map<String, dynamic>
               ? Map<String, dynamic>.from(data['pack_info'])
               : null;
         });
       } else {
-        _showSnack(loc.profileFetchFailedStatus(response.statusCode));
+        if (mounted)
+          setState(() =>
+              _loadError = loc.profileFetchFailedStatus(response.statusCode));
       }
     } catch (e) {
-      _showSnack(loc.profileFetchFailed(e.toString()));
+      if (mounted) setState(() => _loadError = loc.profileLoadError);
     } finally {
       if (mounted) {
         setState(() {
@@ -236,7 +297,8 @@ class _ProfilePageState extends State<ProfilePage> {
 
   // Profil bilgilerini ve avatarı multipart POST ile gönderir
   Future<void> _saveProfile() async {
-    if (_savingProfile) return;
+    if (_savingProfile || !_hasChanges) return;
+    FocusManager.instance.primaryFocus?.unfocus();
 
     final token = await _getToken();
     if (token == null || token.isEmpty) {
@@ -289,6 +351,8 @@ class _ProfilePageState extends State<ProfilePage> {
         _showSnack(loc.profileSaved, success: true);
         _avatarBytes = null;
         setState(() {
+          _savedSnapshot = _profileSnapshot;
+          _savedUsername = _usernameController.text;
           _profileSavedRecently = true;
         });
         Future.delayed(const Duration(seconds: 2), () {
@@ -584,8 +648,8 @@ class _ProfilePageState extends State<ProfilePage> {
                       shape: BoxShape.circle,
                       border: Border.all(color: StudioPageStyle.border)),
                   child: ClipOval(child: avatar))),
-          Positioned(
-              right: 0,
+          PositionedDirectional(
+              end: 0,
               bottom: 0,
               child: IconButton.filled(
                   tooltip: loc.profileAvatarUpload,
@@ -611,7 +675,6 @@ class _ProfilePageState extends State<ProfilePage> {
               fontSize: 26,
               height: 1.2,
               fontWeight: FontWeight.w800,
-              letterSpacing: -.5,
               color: StudioPageStyle.ink)),
       const SizedBox(height: 6),
       Text(
@@ -620,6 +683,20 @@ class _ProfilePageState extends State<ProfilePage> {
               : '@${_usernameController.text}',
           style: const TextStyle(
               fontSize: 13, color: _primaryColor, fontWeight: FontWeight.w600)),
+      if (_savedUsername.isNotEmpty) ...[
+        const SizedBox(height: 8),
+        TextButton.icon(
+            onPressed: () async {
+              final username = _savedUsername;
+              await Clipboard.setData(ClipboardData(
+                  text: 'https://liik.net/${Uri.encodeComponent(username)}'));
+              if (mounted) _showSnack(loc.dashboardLinkCopied, success: true);
+            },
+            icon: const Icon(Icons.copy_rounded, size: 16),
+            label: Text('liik.net/$_savedUsername',
+                textDirection: ui.TextDirection.ltr,
+                overflow: TextOverflow.ellipsis)),
+      ],
       if (_packInfo?['active_pack'] != null ||
           _packInfo?['expiry_date'] != null) ...[
         const SizedBox(height: 12),
@@ -701,6 +778,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     prefixIcon: const Icon(Icons.public_outlined),
                     suffixIcon: const Icon(Icons.expand_more_rounded)),
                 child: Text(_timezone.replaceAll('_', ' '),
+                    textDirection: ui.TextDirection.ltr,
                     style: const TextStyle(fontSize: 14)))),
         const SizedBox(height: 8),
         Text(loc.profileTimezoneHint,
@@ -756,7 +834,7 @@ class _ProfilePageState extends State<ProfilePage> {
                           .contains(query.toLowerCase().trim()))
                   .toList();
               return Padding(
-                  padding: EdgeInsets.fromLTRB(
+                  padding: EdgeInsetsDirectional.fromSTEB(
                       20, 16, 20, MediaQuery.viewInsetsOf(ctx).bottom + 16),
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -764,6 +842,8 @@ class _ProfilePageState extends State<ProfilePage> {
                         Row(children: [
                           Expanded(
                               child: Text(loc.profileTimezone,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
                                       color: StudioPageStyle.ink,
                                       fontSize: 22,
@@ -841,25 +921,35 @@ class _ProfilePageState extends State<ProfilePage> {
   Widget _buildProfileForm() {
     return _sectionCard(
       title: loc.profileInfoTitle,
+      subtitle: loc.profilePublicHint,
       icon: Icons.badge_outlined,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           TextField(
             controller: _nameController,
+            textCapitalization: TextCapitalization.words,
+            textInputAction: TextInputAction.next,
+            autofillHints: const [AutofillHints.name],
             decoration: _inputDecoration(loc.profileFieldName),
           ),
           const SizedBox(height: 12),
           TextField(
+            textDirection: ui.TextDirection.ltr,
             controller: _usernameController,
-            decoration: _inputDecoration(loc.profileFieldUsername),
+            textInputAction: TextInputAction.next,
+            autocorrect: false,
+            enableSuggestions: false,
+            decoration: _inputDecoration(loc.profileFieldUsername).copyWith(
+                prefixText: 'liik.net/',
+                helperText: loc.profileUsernameHint,
+                helperMaxLines: 3),
           ),
-          const SizedBox(height: 12),
-          _timezoneSelector(),
           const SizedBox(height: 12),
           TextField(
             controller: _descriptionController,
             maxLines: 3,
+            textCapitalization: TextCapitalization.sentences,
             decoration: _inputDecoration(loc.profileFieldDescription),
           ),
           const SizedBox(height: 12),
@@ -912,18 +1002,21 @@ class _ProfilePageState extends State<ProfilePage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           TextField(
+            textDirection: ui.TextDirection.ltr,
             controller: _currentPasswordController,
             obscureText: true,
             decoration: _inputDecoration(loc.profileCurrentPassword),
           ),
           const SizedBox(height: 12),
           TextField(
+            textDirection: ui.TextDirection.ltr,
             controller: _newPasswordController,
             obscureText: true,
             decoration: _inputDecoration(loc.profileNewPassword),
           ),
           const SizedBox(height: 12),
           TextField(
+            textDirection: ui.TextDirection.ltr,
             controller: _confirmPasswordController,
             obscureText: true,
             decoration: _inputDecoration(loc.profileConfirmPassword),
@@ -1016,7 +1109,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return StudioScaffold(
       backgroundColor: _backgroundColor,
       appBar: AppBar(
         elevation: 0,
@@ -1043,85 +1136,108 @@ class _ProfilePageState extends State<ProfilePage> {
                   style: const TextStyle(
                       fontSize: 17, fontWeight: FontWeight.w700))),
         ]),
-        actions: [
-          IconButton(
-            tooltip: loc.dashboardHome,
-            icon: const Icon(Icons.home_outlined),
-            onPressed: () {
-              Navigator.pushAndRemoveUntil(
-                context,
-                MaterialPageRoute(builder: (_) => const DashboardPage()),
-                (route) => false,
-              );
-            },
-          ),
-        ],
+        actions: [],
       ),
-      body: StudioPageBackground(
-          child: _loadingProfile
-              ? const Center(child: CircularProgressIndicator())
-              : RefreshIndicator(
-                  onRefresh: _loadProfile,
-                  color: _primaryColor,
-                  child: SingleChildScrollView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (_profileSavedRecently)
-                          Container(
-                            margin: const EdgeInsets.only(bottom: 12),
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: StudioPageStyle.mint,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: StudioPageStyle.border),
-                            ),
-                            child: Row(
+      body: AbsorbPointer(
+          absorbing: _savingProfile,
+          child: StudioPageBackground(
+              child: _loadingProfile
+                  ? const Center(child: CircularProgressIndicator())
+                  : _loadError != null
+                      ? Center(
+                          child: Padding(
+                              padding: const EdgeInsets.all(24),
+                              child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(Icons.cloud_off_rounded,
+                                        size: 40,
+                                        color: StudioPageStyle.secondary),
+                                    const SizedBox(height: 16),
+                                    Text(_loadError!,
+                                        textAlign: TextAlign.center),
+                                    const SizedBox(height: 16),
+                                    OutlinedButton.icon(
+                                        onPressed: _loadProfile,
+                                        icon: const Icon(Icons.refresh),
+                                        label: Text(loc.customersRetry)),
+                                  ])))
+                      : RefreshIndicator(
+                          onRefresh: _refreshProfile,
+                          color: _primaryColor,
+                          child: SingleChildScrollView(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                const Icon(Icons.check_circle,
-                                    color: _primaryColor),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    loc.profileSaved,
-                                    style: const TextStyle(
-                                      color: _primaryColor,
-                                      fontWeight: FontWeight.w600,
+                                if (_profileSavedRecently)
+                                  Container(
+                                    margin: const EdgeInsets.only(bottom: 12),
+                                    padding: const EdgeInsets.all(12),
+                                    decoration: BoxDecoration(
+                                      color: StudioPageStyle.mint,
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(
+                                          color: StudioPageStyle.border),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        const Icon(Icons.check_circle,
+                                            color: _primaryColor),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Text(
+                                            loc.profileSaved,
+                                            style: const TextStyle(
+                                              color: _primaryColor,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
-                                ),
+                                _buildHeader(),
+                                const SizedBox(height: 12),
+                                _buildProfileForm(),
+                                const SizedBox(height: 12),
+                                _buildSeoForm(),
+                                const SizedBox(height: 12),
+                                _sectionCard(
+                                    title: loc.profilePreferencesTitle,
+                                    subtitle: loc.profilePreferencesHint,
+                                    icon: Icons.language_rounded,
+                                    child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        children: [
+                                          _timezoneSelector(),
+                                          const SizedBox(height: 20),
+                                          Text(loc.profileLanguage,
+                                              style: const TextStyle(
+                                                  fontWeight: FontWeight.w600)),
+                                          Align(
+                                              alignment: AlignmentDirectional
+                                                  .centerStart,
+                                              child: LiikLanguagePicker(
+                                                  onChanged: (locale) {
+                                                context
+                                                    .findAncestorStateOfType<
+                                                        LiikAppState>()
+                                                    ?.setLocale(locale);
+                                              })),
+                                        ])),
+                                const SizedBox(height: 12),
+                                _buildPasswordForm(),
+                                const SizedBox(height: 12),
+                                _buildDeleteAccountSection(),
                               ],
                             ),
                           ),
-                        StudioPageIntro(loc.profileDesignIntro),
-                        _buildHeader(),
-                        const SizedBox(height: 12),
-                        _buildProfileForm(),
-                        const SizedBox(height: 12),
-                        _buildSeoForm(),
-                        const SizedBox(height: 12),
-                        _sectionCard(
-                            title: loc.profileLanguage,
-                            icon: Icons.language_rounded,
-                            child: Align(
-                                alignment: Alignment.centerLeft,
-                                child: LiikLanguagePicker(onChanged: (locale) {
-                                  context
-                                      .findAncestorStateOfType<LiikAppState>()
-                                      ?.setLocale(locale);
-                                }))),
-                        const SizedBox(height: 12),
-                        _buildPasswordForm(),
-                        const SizedBox(height: 12),
-                        _buildDeleteAccountSection(),
-                      ],
-                    ),
-                  ),
-                )),
+                        ))),
       bottomNavigationBar: Column(mainAxisSize: MainAxisSize.min, children: [
-        if (!_loadingProfile)
+        if (!_loadingProfile && _loadError == null)
           Container(
               decoration: const BoxDecoration(
                   color: StudioPageStyle.surface,
@@ -1129,41 +1245,56 @@ class _ProfilePageState extends State<ProfilePage> {
                       Border(top: BorderSide(color: StudioPageStyle.border))),
               child: SafeArea(
                   top: false,
-                  bottom: !widget.showBottomNav,
+                  bottom: false,
                   minimum: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                  child: SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton.icon(
-                        onPressed: _savingProfile ? null : _saveProfile,
-                        style: ElevatedButton.styleFrom(
-                            backgroundColor: _primaryColor,
-                            foregroundColor: StudioPageStyle.onPrimary,
-                            elevation: 0,
-                            minimumSize: const Size(0, 48),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 18, vertical: 14),
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12))),
-                        icon: _savingProfile
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                    strokeWidth: 2, color: Colors.white))
-                            : Icon(
-                                _profileSavedRecently
-                                    ? Icons.check_circle_outline
-                                    : Icons.save_outlined,
-                                size: 20),
-                        label: Text(
-                            _savingProfile ? loc.profileSaving : loc.save,
-                            textAlign: TextAlign.center),
-                      )))),
-        if (widget.showBottomNav)
-          MainNavBar(
-              currentIndex: 0,
-              onIndexSelected: widget.onTabSelected,
-              allowReselectCurrent: true),
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Semantics(
+                            liveRegion: true,
+                            child: Text(
+                                _hasChanges
+                                    ? loc.profileUnsaved
+                                    : loc.profileUpToDate,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                    color: _hasChanges
+                                        ? StudioPageStyle.ink
+                                        : StudioPageStyle.secondary,
+                                    fontSize: 12))),
+                        const SizedBox(height: 8),
+                        SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton.icon(
+                              onPressed: _savingProfile || !_hasChanges
+                                  ? null
+                                  : _saveProfile,
+                              style: ElevatedButton.styleFrom(
+                                  backgroundColor: _primaryColor,
+                                  foregroundColor: StudioPageStyle.onPrimary,
+                                  elevation: 0,
+                                  minimumSize: const Size(0, 48),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 18, vertical: 14),
+                                  shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12))),
+                              icon: _savingProfile
+                                  ? const SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(
+                                          strokeWidth: 2, color: Colors.white))
+                                  : Icon(
+                                      _profileSavedRecently
+                                          ? Icons.check_circle_outline
+                                          : Icons.save_outlined,
+                                      size: 20),
+                              label: Text(
+                                  _savingProfile ? loc.profileSaving : loc.save,
+                                  textAlign: TextAlign.center),
+                            ))
+                      ]))),
       ]),
     );
   }

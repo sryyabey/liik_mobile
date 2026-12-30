@@ -1,3 +1,5 @@
+import '../widgets/studio_page.dart';
+import '../widgets/studio_scaffold.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -19,8 +21,8 @@ class _SmsTemplatesPageState extends State<SmsTemplatesPage> {
   bool _loading = true;
   bool _saving = false;
   String? _error;
-  static const Color _backgroundColor = Color(0xFFF7F9FC);
-  static const Color _primaryColor = Color(0xFF6366F1);
+  static const Color _backgroundColor = StudioPageStyle.background;
+  static const Color _primaryColor = StudioPageStyle.primary;
 
   List<Map<String, dynamic>> _templates = [];
   Map<String, List<Map<String, dynamic>>> _templatesByCategory = {};
@@ -324,9 +326,9 @@ class _SmsTemplatesPageState extends State<SmsTemplatesPage> {
   }) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: StudioPageStyle.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: StudioPageStyle.border),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.03),
@@ -352,7 +354,7 @@ class _SmsTemplatesPageState extends State<SmsTemplatesPage> {
               padding: const EdgeInsets.only(top: 4, bottom: 10),
               child: Text(
                 subtitle,
-                style: const TextStyle(color: Colors.black54),
+                style: const TextStyle(color: StudioPageStyle.secondary),
               ),
             )
           else if (title != null)
@@ -393,14 +395,14 @@ class _SmsTemplatesPageState extends State<SmsTemplatesPage> {
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF111827),
+                            color: StudioPageStyle.ink,
                           ),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           description,
                           style: const TextStyle(
-                            color: Color(0xFF6B7280),
+                            color: StudioPageStyle.secondary,
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
                           ),
@@ -412,7 +414,7 @@ class _SmsTemplatesPageState extends State<SmsTemplatesPage> {
                     isExpanded
                         ? Icons.keyboard_arrow_up
                         : Icons.keyboard_arrow_down,
-                    color: const Color(0xFF6B7280),
+                    color: StudioPageStyle.secondary,
                   ),
                 ],
               ),
@@ -426,7 +428,7 @@ class _SmsTemplatesPageState extends State<SmsTemplatesPage> {
                   ? Text(
                       loc.smsTemplatesNotFound,
                       style: const TextStyle(
-                        color: Color(0xFF6B7280),
+                        color: StudioPageStyle.secondary,
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
                       ),
@@ -449,12 +451,12 @@ class _SmsTemplatesPageState extends State<SmsTemplatesPage> {
                               decoration: BoxDecoration(
                                 color: isSelected
                                     ? _primaryColor.withValues(alpha: 0.08)
-                                    : Colors.white,
+                                    : StudioPageStyle.surface,
                                 borderRadius: BorderRadius.circular(14),
                                 border: Border.all(
                                   color: isSelected
                                       ? _primaryColor
-                                      : const Color(0xFFD1D5DB),
+                                      : StudioPageStyle.border,
                                   width: isSelected ? 1.4 : 1,
                                 ),
                               ),
@@ -476,7 +478,7 @@ class _SmsTemplatesPageState extends State<SmsTemplatesPage> {
                                             fontSize: 14,
                                             height: 1.35,
                                             fontWeight: FontWeight.w500,
-                                            color: Color(0xFF4B5563),
+                                            color: StudioPageStyle.secondary,
                                           ),
                                         ),
                                         if (isSelected) ...[
@@ -495,7 +497,7 @@ class _SmsTemplatesPageState extends State<SmsTemplatesPage> {
                                             child: Text(
                                               loc.smsTemplatesSelected,
                                               style: const TextStyle(
-                                                color: Color(0xFF4338CA),
+                                                color: StudioPageStyle.deep,
                                                 fontSize: 12,
                                                 fontWeight: FontWeight.w700,
                                               ),
@@ -512,7 +514,7 @@ class _SmsTemplatesPageState extends State<SmsTemplatesPage> {
                                         : Icons.radio_button_off,
                                     color: isSelected
                                         ? _primaryColor
-                                        : const Color(0xFF9CA3AF),
+                                        : StudioPageStyle.secondary,
                                   ),
                                 ],
                               ),
@@ -570,7 +572,7 @@ class _SmsTemplatesPageState extends State<SmsTemplatesPage> {
       child: Text(
         loc.smsTemplatesGuideHint,
         style: const TextStyle(
-          color: Color(0xFF4B5563),
+          color: StudioPageStyle.secondary,
           fontSize: 14,
           fontWeight: FontWeight.w500,
           height: 1.35,
@@ -590,9 +592,9 @@ class _SmsTemplatesPageState extends State<SmsTemplatesPage> {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
+        color: StudioPageStyle.background,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        border: Border.all(color: StudioPageStyle.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -602,7 +604,7 @@ class _SmsTemplatesPageState extends State<SmsTemplatesPage> {
             style: const TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF111827),
+              color: StudioPageStyle.ink,
             ),
           ),
           const SizedBox(height: 6),
@@ -615,8 +617,8 @@ class _SmsTemplatesPageState extends State<SmsTemplatesPage> {
               height: 1.35,
               fontWeight: FontWeight.w500,
               color: selected == null
-                  ? const Color(0xFF6B7280)
-                  : const Color(0xFF1F2937),
+                  ? StudioPageStyle.secondary
+                  : StudioPageStyle.ink,
             ),
           ),
         ],
@@ -676,13 +678,13 @@ class _SmsTemplatesPageState extends State<SmsTemplatesPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return StudioScaffold(
       backgroundColor: _backgroundColor,
       appBar: AppBar(
         automaticallyImplyLeading: false,
         elevation: 0,
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black87,
+        backgroundColor: StudioPageStyle.background,
+        foregroundColor: StudioPageStyle.ink,
         leading: IconButton(
           tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           onPressed: _goBack,
@@ -693,11 +695,6 @@ class _SmsTemplatesPageState extends State<SmsTemplatesPage> {
           style: const TextStyle(fontWeight: FontWeight.w700),
         ),
         actions: [
-          IconButton(
-            tooltip: loc.dashboardHome,
-            onPressed: _goHome,
-            icon: const Icon(Icons.home_outlined),
-          ),
           IconButton(
             onPressed: _fetchTemplates,
             icon: const Icon(Icons.refresh),
@@ -785,7 +782,7 @@ class _SmsTemplatesPageState extends State<SmsTemplatesPage> {
                                 Text(
                                   loc.smsTemplatesSaving,
                                   style: const TextStyle(
-                                    color: Color(0xFF6B7280),
+                                    color: StudioPageStyle.secondary,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),

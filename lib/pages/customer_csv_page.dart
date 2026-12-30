@@ -1,3 +1,4 @@
+import '../widgets/studio_scaffold.dart';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -203,7 +204,8 @@ class _CustomerCsvPageState extends State<CustomerCsvPage> {
     final samples = List<dynamic>.from(_preview?['samples'] ?? []);
     return PopScope(
       canPop: !_busy,
-      child: Scaffold(
+      child: StudioScaffold(
+        navigationIndex: 2,
         backgroundColor: StudioPageStyle.background,
         appBar: AppBar(
             title: Text(loc.customerCsvTitle),

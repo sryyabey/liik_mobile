@@ -1,3 +1,4 @@
+// ignore_for_file: text_direction_code_point_in_literal, text_direction_code_point_in_comment
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -5,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'app_localizations_ar.dart';
 import 'app_localizations_en.dart';
 import 'app_localizations_id.dart';
 import 'app_localizations_pt.dart';
@@ -95,6 +97,7 @@ abstract class AppLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('ar'),
     Locale('en'),
     Locale('en', 'GB'),
     Locale('en', 'US'),
@@ -103,6 +106,12 @@ abstract class AppLocalizations {
     Locale('pt'),
     Locale('pt', 'BR')
   ];
+
+  /// No description provided for @dashboardReviewAiChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Review AI changes (browser)'**
+  String get dashboardReviewAiChanges;
 
   /// No description provided for @loginTitle.
   ///
@@ -6631,6 +6640,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Then {price}/year. Renews automatically unless cancelled.'**
   String premiumAnnualRenewal(String price);
+
+  /// No description provided for @premiumFreeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get premiumFreeLabel;
+
+  /// No description provided for @premiumPaidLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium'**
+  String get premiumPaidLabel;
+
+  /// No description provided for @profilePublicHint.
+  ///
+  /// In en, this message translates to:
+  /// **'These details appear on your public booking page.'**
+  String get profilePublicHint;
+
+  /// No description provided for @profilePreferencesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences'**
+  String get profilePreferencesTitle;
+
+  /// No description provided for @profilePreferencesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the time zone for bookings and your app language.'**
+  String get profilePreferencesHint;
+
+  /// No description provided for @profileUnsaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsaved changes'**
+  String get profileUnsaved;
+
+  /// No description provided for @profileUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'All changes saved'**
+  String get profileUpToDate;
+
+  /// No description provided for @profileDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes?'**
+  String get profileDiscardTitle;
+
+  /// No description provided for @profileDiscardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Refreshing will replace your unsaved profile changes.'**
+  String get profileDiscardBody;
+
+  /// No description provided for @profileDiscardAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard and refresh'**
+  String get profileDiscardAction;
+
+  /// No description provided for @profileUsernameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your public link updates after you save.'**
+  String get profileUsernameHint;
+
+  /// No description provided for @profileLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your profile. Check your connection and try again.'**
+  String get profileLoadError;
 }
 
 class _AppLocalizationsDelegate
@@ -6644,7 +6725,7 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['en', 'id', 'pt'].contains(locale.languageCode);
+      <String>['ar', 'en', 'id', 'pt'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -6683,6 +6764,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
 
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'ar':
+      return AppLocalizationsAr();
     case 'en':
       return AppLocalizationsEn();
     case 'id':

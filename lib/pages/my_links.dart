@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+import '../widgets/studio_scaffold.dart';
 import 'dart:convert';
 import 'package:liik_mobile/auth.dart';
 import 'package:liik_mobile/config.dart';
@@ -384,7 +386,7 @@ class _MyLinksPageState extends State<MyLinksPage> {
               return PopScope(
                   canPop: !saving,
                   child: Padding(
-                      padding: EdgeInsets.fromLTRB(
+                      padding: EdgeInsetsDirectional.fromSTEB(
                           20, 16, 20, MediaQuery.viewInsetsOf(ctx).bottom + 24),
                       child: SingleChildScrollView(
                           child: Form(
@@ -517,6 +519,7 @@ class _MyLinksPageState extends State<MyLinksPage> {
                                                   : null),
                                       const SizedBox(height: 16),
                                       TextFormField(
+                                          textDirection: ui.TextDirection.ltr,
                                           key: const ValueKey('link-url'),
                                           controller: url,
                                           enabled: !saving,
@@ -860,7 +863,7 @@ class _MyLinksPageState extends State<MyLinksPage> {
           ]));
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => StudioScaffold(
       backgroundColor: _background,
       appBar: AppBar(
           backgroundColor: _background,
@@ -894,20 +897,21 @@ class _MyLinksPageState extends State<MyLinksPage> {
                   physics: const AlwaysScrollableScrollPhysics(),
                   slivers: [
                     SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+                        padding: const EdgeInsetsDirectional.fromSTEB(
+                            20, 12, 20, 20),
                         sliver: SliverToBoxAdapter(
                             child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                               Text(loc.myLinksTitle,
                                   style: const TextStyle(
-                                      color: _ink,
-                                      fontFamily: null,
-                                      fontFamilyFallback: StudioPageStyle.serif,
-                                      fontSize: 32,
-                                      height: 1.15,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: -1)),
+                                    color: _ink,
+                                    fontFamily: null,
+                                    fontFamilyFallback: StudioPageStyle.serif,
+                                    fontSize: 32,
+                                    height: 1.15,
+                                    fontWeight: FontWeight.w800,
+                                  )),
                               const SizedBox(height: 9),
                               Text(loc.linksSubtitle,
                                   style: const TextStyle(

@@ -8,7 +8,8 @@ void main() {
       const Locale('en', 'US'),
       const Locale('en', 'GB'),
       const Locale('pt', 'BR'),
-      const Locale('id', 'ID')
+      const Locale('id', 'ID'),
+      const Locale('ar')
     ]);
     for (final locale in liikLocales) {
       expect(parseLiikLocale(locale.toLanguageTag()), locale);

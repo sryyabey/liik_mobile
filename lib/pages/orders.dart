@@ -1,3 +1,5 @@
+import '../widgets/studio_page.dart';
+import '../widgets/studio_scaffold.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -119,14 +121,14 @@ class _OrdersPageState extends State<OrdersPage> {
     switch (status.toLowerCase()) {
       case 'success':
       case 'paid':
-        return Colors.green.shade600;
+        return StudioPageStyle.success;
       case 'pending':
-        return Colors.orange.shade700;
+        return StudioPageStyle.warning;
       case 'failed':
       case 'canceled':
-        return Colors.red.shade600;
+        return StudioPageStyle.danger;
       default:
-        return Colors.grey.shade700;
+        return StudioPageStyle.secondary;
     }
   }
 
@@ -191,7 +193,8 @@ class _OrdersPageState extends State<OrdersPage> {
         return Card(
           clipBehavior: Clip.antiAlias,
           margin: const EdgeInsets.only(bottom: 12),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           child: InkWell(
             onTap: () => _showOrderDetails(order),
             child: Padding(
@@ -210,7 +213,8 @@ class _OrdersPageState extends State<OrdersPage> {
                         ),
                       ),
                       Chip(
-                        backgroundColor: _statusColor(status).withValues(alpha: 0.12),
+                        backgroundColor:
+                            _statusColor(status).withValues(alpha: 0.12),
                         label: Text(
                           _statusLabel(status),
                           style: TextStyle(
@@ -224,11 +228,11 @@ class _OrdersPageState extends State<OrdersPage> {
                   const SizedBox(height: 6),
                   Text(
                     '${loc.ordersType}: ${order['pack_type'] ?? '-'}',
-                    style: const TextStyle(color: Colors.black54),
+                    style: const TextStyle(color: StudioPageStyle.secondary),
                   ),
                   Text(
                     '${loc.ordersDate}: ${_formatDate(order['order_date']?.toString())}',
-                    style: const TextStyle(color: Colors.black54),
+                    style: const TextStyle(color: StudioPageStyle.secondary),
                   ),
                   const SizedBox(height: 8),
                   Row(
@@ -243,14 +247,15 @@ class _OrdersPageState extends State<OrdersPage> {
                       ),
                       Text(
                         '#${order['id'] ?? '-'}',
-                        style: const TextStyle(color: Colors.black45),
+                        style:
+                            const TextStyle(color: StudioPageStyle.secondary),
                       ),
                     ],
                   ),
                   const SizedBox(height: 6),
                   Text(
                     '${loc.ordersTxnId}: ${order['transaction_id'] ?? '-'}',
-                    style: const TextStyle(color: Colors.black54),
+                    style: const TextStyle(color: StudioPageStyle.secondary),
                   ),
                 ],
               ),
@@ -279,7 +284,9 @@ class _OrdersPageState extends State<OrdersPage> {
           ),
           IconButton(
             tooltip: loc.ordersNext,
-            onPressed: (_page + 1) * _pageSize < _filteredOrders.length ? _nextPage : null,
+            onPressed: (_page + 1) * _pageSize < _filteredOrders.length
+                ? _nextPage
+                : null,
             icon: const Icon(Icons.chevron_right),
           ),
         ],
@@ -306,7 +313,7 @@ class _OrdersPageState extends State<OrdersPage> {
                   width: 48,
                   height: 5,
                   decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
+                    color: StudioPageStyle.border,
                     borderRadius: BorderRadius.circular(99),
                   ),
                 ),
@@ -316,7 +323,8 @@ class _OrdersPageState extends State<OrdersPage> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    order['pack_name']?.toString() ?? AppLocalizations.of(context).ordersDetailTitle,
+                    order['pack_name']?.toString() ??
+                        AppLocalizations.of(context).ordersDetailTitle,
                     style: const TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
@@ -341,7 +349,8 @@ class _OrdersPageState extends State<OrdersPage> {
               _detailRow(loc.ordersPrice, order['price']),
               _detailRow(loc.ordersTax, order['tax']),
               _detailRow(loc.ordersTotal, order['total_price']),
-              _detailRow(loc.ordersDate, _formatDate(order['order_date']?.toString())),
+              _detailRow(
+                  loc.ordersDate, _formatDate(order['order_date']?.toString())),
             ],
           ),
         );
@@ -355,11 +364,11 @@ class _OrdersPageState extends State<OrdersPage> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: const TextStyle(color: Colors.black54)),
+          Text(label, style: const TextStyle(color: StudioPageStyle.secondary)),
           Flexible(
             child: Text(
               value?.toString() ?? '-',
-              textAlign: TextAlign.right,
+              textAlign: TextAlign.end,
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
           ),
@@ -382,7 +391,7 @@ class _OrdersPageState extends State<OrdersPage> {
         children: statuses.map((item) {
           final selected = _statusFilter == item['key'];
           return Padding(
-            padding: const EdgeInsets.only(right: 8),
+            padding: const EdgeInsetsDirectional.only(end: 8),
             child: ChoiceChip(
               label: Text(item['label']!),
               selected: selected,
@@ -452,7 +461,8 @@ class _OrdersPageState extends State<OrdersPage> {
                       child: SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
                         child: DataTable(
-                          headingRowColor: WidgetStateProperty.all(Colors.grey.shade200),
+                          headingRowColor:
+                              WidgetStateProperty.all(StudioPageStyle.border),
                           columns: [
                             const DataColumn(label: Text('#')),
                             DataColumn(label: Text(loc.ordersPack)),
@@ -463,12 +473,16 @@ class _OrdersPageState extends State<OrdersPage> {
                             DataColumn(label: Text(loc.ordersTxnId)),
                           ],
                           rows: _pagedOrders.map((order) {
-                            final status = order['payment_status']?.toString() ?? '-';
-                            final total = order['total_price']?.toString() ?? '-';
+                            final status =
+                                order['payment_status']?.toString() ?? '-';
+                            final total =
+                                order['total_price']?.toString() ?? '-';
                             final pack = order['pack_name']?.toString() ?? '-';
                             final type = order['pack_type']?.toString() ?? '-';
-                            final txn = order['transaction_id']?.toString() ?? '-';
-                            final date = _formatDate(order['order_date']?.toString());
+                            final txn =
+                                order['transaction_id']?.toString() ?? '-';
+                            final date =
+                                _formatDate(order['order_date']?.toString());
                             return DataRow(
                               onSelectChanged: (_) => _showOrderDetails(order),
                               cells: [
@@ -481,12 +495,14 @@ class _OrdersPageState extends State<OrdersPage> {
                                       Container(
                                         width: 10,
                                         height: 10,
-                                        margin: const EdgeInsets.only(right: 8),
-                                      decoration: BoxDecoration(
-                                        color: _statusColor(status),
-                                        shape: BoxShape.circle,
+                                        margin:
+                                            const EdgeInsetsDirectional.only(
+                                                end: 8),
+                                        decoration: BoxDecoration(
+                                          color: _statusColor(status),
+                                          shape: BoxShape.circle,
+                                        ),
                                       ),
-                                    ),
                                       Text(_statusLabel(status)),
                                     ],
                                   ),
@@ -513,7 +529,7 @@ class _OrdersPageState extends State<OrdersPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return StudioScaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
         leading: IconButton(
@@ -523,11 +539,6 @@ class _OrdersPageState extends State<OrdersPage> {
         ),
         title: Text(loc.ordersTitle),
         actions: [
-          IconButton(
-            tooltip: loc.dashboardHome,
-            onPressed: _goHome,
-            icon: const Icon(Icons.home_outlined),
-          ),
           IconButton(
             tooltip: loc.ordersRetry,
             onPressed: _loadOrders,

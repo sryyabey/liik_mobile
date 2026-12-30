@@ -1,3 +1,5 @@
+import 'widgets/studio_scaffold.dart';
+import 'widgets/dashboard_motion.dart';
 import 'billing/premium_page.dart';
 import 'widgets/studio_page.dart';
 import 'pages/analytics.dart';
@@ -27,6 +29,7 @@ import 'pages/support.dart';
 import 'pages/working_preferences.dart';
 import 'pages/appointments_section.dart';
 import 'pages/ai_profile_page.dart';
+import 'pages/ai_activity_page.dart';
 import 'pages/announcements_page.dart';
 import 'pages/blog_page.dart';
 import 'widgets/main_nav.dart';
@@ -46,7 +49,31 @@ class DashboardPage extends StatefulWidget {
   State<DashboardPage> createState() => _DashboardPageState();
 }
 
-class _DashboardPageState extends State<DashboardPage> {
+class _DashboardPageState extends State<DashboardPage>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _entry = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 650));
+  bool _entryStarted = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) _entry.value = 1;
+  }
+
+  double get _motion =>
+      MediaQuery.disableAnimationsOf(context) ? 1 : _entry.value;
+
+  Widget _enter(int order, Widget child) {
+    final start = order * .09;
+    final value = Curves.easeOutCubic
+        .transform(((_motion - start) / .62).clamp(0.0, 1.0));
+    return Opacity(
+        opacity: value,
+        child: Transform.translate(
+            offset: Offset(0, 10 * (1 - value)), child: child));
+  }
+
   static const int _maxDashboardTopLinks = 8;
   static const int _maxDashboardAppointments = 6;
   bool _loading = true;
@@ -81,6 +108,7 @@ class _DashboardPageState extends State<DashboardPage> {
 
   @override
   void dispose() {
+    _entry.dispose();
     UserTimeZone.changes.removeListener(_onTimezoneChanged);
     super.dispose();
   }
@@ -219,6 +247,14 @@ class _DashboardPageState extends State<DashboardPage> {
       _noInternet = nextNoInternet;
       _loading = false;
     });
+    if (nextParsedData != null && !_entryStarted) {
+      _entryStarted = true;
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _entry.value = 1;
+      } else {
+        _entry.forward();
+      }
+    }
   }
 
   void _applyDashboardData(Map<String, dynamic> data) {
@@ -423,7 +459,7 @@ class _DashboardPageState extends State<DashboardPage> {
       ),
       builder: (ctx) {
         return Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+          padding: const EdgeInsetsDirectional.fromSTEB(20, 16, 20, 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -528,7 +564,7 @@ class _DashboardPageState extends State<DashboardPage> {
         widget.onTabSelected!(tabIndex);
         return;
       }
-      Navigator.pushReplacement(
+      Navigator.push(
         context,
         MaterialPageRoute(
           builder: (_) => _tabPageForIndex(tabIndex),
@@ -539,7 +575,7 @@ class _DashboardPageState extends State<DashboardPage> {
     }
 
     if (page == null) return;
-    Navigator.pushReplacement(
+    Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => page,
@@ -580,10 +616,9 @@ class _DashboardPageState extends State<DashboardPage> {
               fontFamilyFallback: StudioPageStyle.serif,
               fontSize: 29,
               height: 1.08,
-              letterSpacing: -1.1,
               fontWeight: FontWeight.w700)),
       const SizedBox(height: 14),
-      _buildHeroBioSection(loc),
+      _enter(0, _buildHeroBioSection(loc)),
       const SizedBox(height: 18),
       Text(loc.analyticsTitle,
           style: const TextStyle(
@@ -593,15 +628,27 @@ class _DashboardPageState extends State<DashboardPage> {
         final stack = constraints.maxWidth < 265 ||
             MediaQuery.textScalerOf(context).scale(14) > 21;
         final cards = [
-          _statCard(
-              loc.analyticsVisitors,
-              views == null ? '—' : number.format(views),
-              Icons.visibility_outlined),
-          _statCard(
-              loc.dashboardTopClicks,
-              clicks == null ? _totalClicks : number.format(clicks),
-              Icons.touch_app_outlined,
-              trend: _recentClickTrend()),
+          _enter(
+              1,
+              _statCard(
+                  loc.analyticsVisitors,
+                  views == null
+                      ? '—'
+                      : number.format(
+                          (views * Curves.easeOutCubic.transform(_motion))
+                              .round()),
+                  Icons.visibility_outlined)),
+          _enter(
+              2,
+              _statCard(
+                  loc.dashboardTopClicks,
+                  clicks == null
+                      ? _totalClicks
+                      : number.format(
+                          (clicks * Curves.easeOutCubic.transform(_motion))
+                              .round()),
+                  Icons.touch_app_outlined,
+                  trend: _recentClickTrend())),
         ];
         return stack
             ? Column(children: [cards[0], const SizedBox(height: 10), cards[1]])
@@ -653,7 +700,7 @@ class _DashboardPageState extends State<DashboardPage> {
                 height: 1.1)),
         if (trend.isNotEmpty) ...[
           const SizedBox(height: 8),
-          StudioSparkline(values: trend),
+          StudioSparkline(values: trend, revealProgress: _motion),
         ],
       ]),
     );
@@ -677,8 +724,7 @@ class _DashboardPageState extends State<DashboardPage> {
         ]),
       );
     }
-    return StudioEntrance(
-        child: Container(
+    return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -739,7 +785,7 @@ class _DashboardPageState extends State<DashboardPage> {
               style: OutlinedButton.styleFrom(foregroundColor: _ink)),
         ]),
       ]),
-    ));
+    );
   }
 
   Widget _bioAction(IconData icon, String label, VoidCallback onPressed) =>
@@ -1014,7 +1060,7 @@ class _DashboardPageState extends State<DashboardPage> {
           ]),
         ),
       Align(
-          alignment: Alignment.centerRight,
+          alignment: AlignmentDirectional.centerEnd,
           child: TextButton.icon(
               onPressed: () => _openTabOrPush(1, const AppointmentsSection()),
               icon: const Icon(Icons.arrow_forward_rounded, size: 17),
@@ -1182,8 +1228,8 @@ class _DashboardPageState extends State<DashboardPage> {
         decoration: BoxDecoration(
           gradient: const LinearGradient(
             colors: [_accent, StudioPageStyle.success],
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
+            begin: AlignmentDirectional.centerStart,
+            end: AlignmentDirectional.centerEnd,
           ),
           borderRadius: BorderRadius.circular(12),
           boxShadow: [
@@ -1258,6 +1304,12 @@ class _DashboardPageState extends State<DashboardPage> {
         color: StudioPageStyle.warning,
         onTap: () => _navigateToPage(const ProfilePage(), 'profile')
       ),
+      (
+        icon: Icons.fact_check_outlined,
+        label: loc.dashboardReviewAiChanges,
+        color: _accent,
+        onTap: () => _openBioLink('$apiBaseUrl/studio/management')
+      ),
     ];
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(loc.dashboardQuickActions,
@@ -1274,7 +1326,8 @@ class _DashboardPageState extends State<DashboardPage> {
             children: actions
                 .map((action) => SizedBox(
                     width: width,
-                    child: Material(
+                    child: DashboardPress(
+                        child: Material(
                       color: StudioPageStyle.surface,
                       shape: RoundedRectangleBorder(
                           borderRadius: StudioPageStyle.cardCorners,
@@ -1296,7 +1349,7 @@ class _DashboardPageState extends State<DashboardPage> {
                                             fontSize: 12,
                                             fontWeight: FontWeight.w600))),
                               ]))),
-                    )))
+                    ))))
                 .toList());
       }),
     ]);
@@ -1311,89 +1364,96 @@ class _DashboardPageState extends State<DashboardPage> {
 
   Widget _buildDashboardBody() {
     final loc = AppLocalizations.of(context);
-    return RefreshIndicator(
-      color: _accent,
-      onRefresh: () => _fetchDashboard(force: true),
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
-        children: [
-          _heroSection(),
-          const SizedBox(height: 22),
-          _buildSectionCard(
-              icon: Icons.event_available_outlined,
-              title: loc.dashboardTodayAppointments,
-              child: _buildTodayAppointments(context,
-                  todayCount: _todayAppointmentCount,
-                  appointments: _todayAppointments)),
-          const SizedBox(height: 18),
-          Wrap(spacing: 8, runSpacing: 8, children: [
-            FilledButton.icon(
-              onPressed: () =>
-                  _navigateToPage(const AppearancePage(), 'appearance'),
-              icon: const Icon(Icons.link_rounded, size: 18),
-              label: Text(loc.myLinks),
-              style: FilledButton.styleFrom(
-                backgroundColor: _accent,
-                minimumSize: const Size(0, 44),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10)),
+    return AnimatedBuilder(
+        animation: _entry,
+        builder: (context, _) => RefreshIndicator(
+              color: _accent,
+              onRefresh: () => _fetchDashboard(force: true),
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsetsDirectional.fromSTEB(20, 16, 20, 28),
+                children: [
+                  Stack(children: [
+                    const Positioned.fill(child: DashboardDataFlow()),
+                    _heroSection(),
+                  ]),
+                  const SizedBox(height: 22),
+                  _enter(
+                      3,
+                      _buildSectionCard(
+                          icon: Icons.event_available_outlined,
+                          title: loc.dashboardTodayAppointments,
+                          child: _buildTodayAppointments(context,
+                              todayCount: _todayAppointmentCount,
+                              appointments: _todayAppointments))),
+                  const SizedBox(height: 18),
+                  Wrap(spacing: 8, runSpacing: 8, children: [
+                    FilledButton.icon(
+                      onPressed: () =>
+                          _navigateToPage(const AppearancePage(), 'appearance'),
+                      icon: const Icon(Icons.link_rounded, size: 18),
+                      label: Text(loc.myLinks),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: _accent,
+                        minimumSize: const Size(0, 44),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10)),
+                      ),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: _openQuickAppointment,
+                      icon: const Icon(Icons.add_rounded, size: 18),
+                      label: Text(loc.quickAppointment),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: _accent,
+                        minimumSize: const Size(0, 44),
+                        side: const BorderSide(color: StudioPageStyle.border),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10)),
+                      ),
+                    ),
+                  ]),
+                  const SizedBox(height: 22),
+                  _buildQuickActions(),
+                  const SizedBox(height: 16),
+                  if (_unreadAnnouncementCount > 0) ...[
+                    _buildAnnouncementBanner(),
+                    const SizedBox(height: 20)
+                  ],
+                  const SizedBox(height: 22),
+                  if (!_hasAiProfileContent) ...[
+                    _buildAiProfileBanner(),
+                    const SizedBox(height: 22)
+                  ],
+                  _buildSectionCard(
+                      icon: Icons.bar_chart_rounded,
+                      title: loc.dashboardDailyClicks,
+                      child: _buildDailyClicks(_dailyClicks)),
+                  const SizedBox(height: 16),
+                  _buildSectionCard(
+                      icon: Icons.link_rounded,
+                      title: loc.dashboardTopLinks,
+                      child: Column(children: [
+                        _buildTopLinks(_topLinks),
+                        if (_topLinks.isNotEmpty)
+                          Align(
+                              alignment: AlignmentDirectional.centerEnd,
+                              child: TextButton.icon(
+                                  onPressed: () => _navigateToPage(
+                                      const AppearancePage(), 'appearance'),
+                                  icon: const Icon(Icons.arrow_forward_rounded,
+                                      size: 17),
+                                  label: Text(loc.myLinks))),
+                      ])),
+                  const SizedBox(height: 22),
+                  const BlogHighlightsStrip(),
+                  if (_showRatingCard) ...[
+                    const SizedBox(height: 20),
+                    _buildRatingCard()
+                  ],
+                ],
               ),
-            ),
-            OutlinedButton.icon(
-              onPressed: _openQuickAppointment,
-              icon: const Icon(Icons.add_rounded, size: 18),
-              label: Text(loc.quickAppointment),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: _accent,
-                minimumSize: const Size(0, 44),
-                side: const BorderSide(color: StudioPageStyle.border),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10)),
-              ),
-            ),
-          ]),
-          const SizedBox(height: 22),
-          _buildQuickActions(),
-          const SizedBox(height: 16),
-          if (_unreadAnnouncementCount > 0) ...[
-            _buildAnnouncementBanner(),
-            const SizedBox(height: 20)
-          ],
-          const SizedBox(height: 22),
-          if (!_hasAiProfileContent) ...[
-            _buildAiProfileBanner(),
-            const SizedBox(height: 22)
-          ],
-          _buildSectionCard(
-              icon: Icons.bar_chart_rounded,
-              title: loc.dashboardDailyClicks,
-              child: _buildDailyClicks(_dailyClicks)),
-          const SizedBox(height: 16),
-          _buildSectionCard(
-              icon: Icons.link_rounded,
-              title: loc.dashboardTopLinks,
-              child: Column(children: [
-                _buildTopLinks(_topLinks),
-                if (_topLinks.isNotEmpty)
-                  Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton.icon(
-                          onPressed: () => _navigateToPage(
-                              const AppearancePage(), 'appearance'),
-                          icon:
-                              const Icon(Icons.arrow_forward_rounded, size: 17),
-                          label: Text(loc.myLinks))),
-              ])),
-          const SizedBox(height: 22),
-          const BlogHighlightsStrip(),
-          if (_showRatingCard) ...[
-            const SizedBox(height: 20),
-            _buildRatingCard()
-          ],
-        ],
-      ),
-    );
+            ));
   }
 
   Widget _drawerItem(IconData icon, String label, VoidCallback onTap) =>
@@ -1427,7 +1487,7 @@ class _DashboardPageState extends State<DashboardPage> {
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
-    return Scaffold(
+    return StudioScaffold(
       backgroundColor: StudioPageStyle.background,
       appBar: AppBar(
         elevation: 0,
@@ -1474,7 +1534,8 @@ class _DashboardPageState extends State<DashboardPage> {
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   children: [
                 Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 22),
+                    padding:
+                        const EdgeInsetsDirectional.fromSTEB(20, 8, 20, 22),
                     child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -1522,6 +1583,16 @@ class _DashboardPageState extends State<DashboardPage> {
                     loc.aiProfileTitle,
                     () => _navigateFromDrawer(
                         page: const AiProfilePage(), routeName: 'ai_profile')),
+                _drawerItem(
+                    Icons.fact_check_outlined,
+                    switch (Localizations.localeOf(context).languageCode) {
+                      'pt' => 'Atividade de IA',
+                      'id' => 'Aktivitas AI',
+                      'ar' => 'نشاط الذكاء الاصطناعي',
+                      _ => 'AI activity',
+                    },
+                    () => _navigateFromDrawer(
+                        page: const AiActivityPage(), routeName: 'ai_activity')),
                 const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                     child: Divider(color: StudioPageStyle.border)),
@@ -1659,7 +1730,7 @@ class _RatingModalState extends State<_RatingModal> {
         color: StudioPageStyle.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      padding: EdgeInsets.fromLTRB(24, 20, 24, 24 + bottomPadding),
+      padding: EdgeInsetsDirectional.fromSTEB(24, 20, 24, 24 + bottomPadding),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

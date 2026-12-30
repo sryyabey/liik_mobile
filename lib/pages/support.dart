@@ -1,3 +1,4 @@
+import '../widgets/studio_scaffold.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
@@ -38,7 +39,7 @@ String _status(AppLocalizations loc, dynamic status) => switch (status) {
     };
 Color _statusColor(dynamic status) => switch (status) {
       'open' => _accent,
-      'pending' || 'in_progress' => const Color(0xFFAD6A0B),
+      'pending' || 'in_progress' => StudioPageStyle.warning,
       'resolved' => StudioPageStyle.primary,
       _ => _muted
     };
@@ -294,7 +295,7 @@ class _SupportPageState extends State<SupportPage> {
           ticket['status'] == 'closed' || ticket['status'] == 'resolved';
       return _filter == 'all' || (_filter == 'active' ? !finished : finished);
     }).toList();
-    return Scaffold(
+    return StudioScaffold(
         backgroundColor: _background,
         appBar: AppBar(
             backgroundColor: _background,
@@ -324,21 +325,21 @@ class _SupportPageState extends State<SupportPage> {
                     physics: const AlwaysScrollableScrollPhysics(),
                     slivers: [
                       SliverPadding(
-                          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+                          padding: const EdgeInsetsDirectional.fromSTEB(
+                              20, 12, 20, 20),
                           sliver: SliverToBoxAdapter(
                               child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                 Text(loc.supportTitle,
                                     style: const TextStyle(
-                                        color: _ink,
-                                        fontFamily: null,
-                                        fontFamilyFallback:
-                                            StudioPageStyle.serif,
-                                        fontSize: 30,
-                                        height: 1.15,
-                                        fontWeight: FontWeight.w700,
-                                        letterSpacing: -1)),
+                                      color: _ink,
+                                      fontFamily: null,
+                                      fontFamilyFallback: StudioPageStyle.serif,
+                                      fontSize: 30,
+                                      height: 1.15,
+                                      fontWeight: FontWeight.w700,
+                                    )),
                                 const SizedBox(height: 9),
                                 Text(loc.supportSubtitle,
                                     style: const TextStyle(
@@ -461,7 +462,7 @@ class _NewTicketSheetState extends State<_NewTicketSheet> {
   Widget build(BuildContext context) => PopScope(
       canPop: !_saving,
       child: Padding(
-          padding: EdgeInsets.fromLTRB(
+          padding: EdgeInsetsDirectional.fromSTEB(
               20, 16, 20, MediaQuery.viewInsetsOf(context).bottom + 24),
           child: SingleChildScrollView(
               child: Form(
@@ -526,7 +527,8 @@ class _NewTicketSheetState extends State<_NewTicketSheet> {
                         const SizedBox(height: 24),
                         if (_error != null) ...[
                           Text(_error!,
-                              style: const TextStyle(color: StudioPageStyle.danger)),
+                              style: const TextStyle(
+                                  color: StudioPageStyle.danger)),
                           const SizedBox(height: 16)
                         ],
                         SizedBox(
@@ -683,7 +685,9 @@ class _TicketDetailSheetState extends State<_TicketDetailSheet> {
     return Padding(
         padding: const EdgeInsets.only(bottom: 16),
         child: Align(
-            alignment: own ? Alignment.centerRight : Alignment.centerLeft,
+            alignment: own
+                ? AlignmentDirectional.centerEnd
+                : AlignmentDirectional.centerStart,
             child: FractionallySizedBox(
                 widthFactor: .94,
                 child: Container(
@@ -737,7 +741,8 @@ class _TicketDetailSheetState extends State<_TicketDetailSheet> {
                         top: false,
                         child: Column(children: [
                           Padding(
-                              padding: const EdgeInsets.fromLTRB(20, 12, 12, 8),
+                              padding: const EdgeInsetsDirectional.fromSTEB(
+                                  20, 12, 12, 8),
                               child: Row(children: [
                                 Expanded(
                                     child: Text(loc.supportTicketDetail,
@@ -774,8 +779,8 @@ class _TicketDetailSheetState extends State<_TicketDetailSheet> {
                                                 label: Text(loc.supportRetry))
                                           ]))
                                       : ListView(
-                                          padding: const EdgeInsets.fromLTRB(
-                                              20, 8, 20, 16),
+                                          padding: const EdgeInsetsDirectional
+                                              .fromSTEB(20, 8, 20, 16),
                                           children: [
                                               Text(
                                                   _ticket?['title']
@@ -838,8 +843,8 @@ class _TicketDetailSheetState extends State<_TicketDetailSheet> {
                                             ])),
                           if (_ticket != null && _error == null)
                             Container(
-                                padding:
-                                    const EdgeInsets.fromLTRB(20, 12, 20, 16),
+                                padding: const EdgeInsetsDirectional.fromSTEB(
+                                    20, 12, 20, 16),
                                 decoration: const BoxDecoration(
                                     color: StudioPageStyle.surface,
                                     border: Border(
@@ -856,8 +861,8 @@ class _TicketDetailSheetState extends State<_TicketDetailSheet> {
                                             if (_replyError != null) ...[
                                               Text(_replyError!,
                                                   style: const TextStyle(
-                                                      color:
-                                                          StudioPageStyle.danger)),
+                                                      color: StudioPageStyle
+                                                          .danger)),
                                               const SizedBox(height: 8)
                                             ],
                                             Row(

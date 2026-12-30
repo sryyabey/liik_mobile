@@ -1,3 +1,5 @@
+// ignore_for_file: text_direction_code_point_in_literal, text_direction_code_point_in_comment
+
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
 import 'app_localizations.dart';
@@ -7,6 +9,9 @@ import 'app_localizations.dart';
 /// The translations for Portuguese (`pt`).
 class AppLocalizationsPt extends AppLocalizations {
   AppLocalizationsPt([String locale = 'pt']) : super(locale);
+
+  @override
+  String get dashboardReviewAiChanges => 'Revisar alterações da IA (navegador)';
 
   @override
   String get loginTitle => 'Entrar';
@@ -3704,6 +3709,47 @@ class AppLocalizationsPt extends AppLocalizations {
   String premiumAnnualRenewal(String price) {
     return 'Depois, $price/ano. Renovação automática, salvo cancelamento.';
   }
+
+  @override
+  String get premiumFreeLabel => 'Grátis';
+
+  @override
+  String get premiumPaidLabel => 'Premium';
+
+  @override
+  String get profilePublicHint =>
+      'Estes dados aparecem na sua página pública de agendamento.';
+
+  @override
+  String get profilePreferencesTitle => 'Preferências';
+
+  @override
+  String get profilePreferencesHint =>
+      'Escolha o fuso horário dos agendamentos e o idioma do app.';
+
+  @override
+  String get profileUnsaved => 'Alterações não salvas';
+
+  @override
+  String get profileUpToDate => 'Todas as alterações salvas';
+
+  @override
+  String get profileDiscardTitle => 'Descartar alterações?';
+
+  @override
+  String get profileDiscardBody =>
+      'Atualizar substituirá as alterações não salvas do seu perfil.';
+
+  @override
+  String get profileDiscardAction => 'Descartar e atualizar';
+
+  @override
+  String get profileUsernameHint =>
+      'Seu link público será atualizado após salvar.';
+
+  @override
+  String get profileLoadError =>
+      'Não foi possível carregar seu perfil. Verifique sua conexão e tente novamente.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -3752,4 +3798,45 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String get profileDesignIntro =>
       'Deixe seu perfil com a sua cara. Gerencie seus dados, visibilidade e conta.';
+
+  @override
+  String get premiumFreeLabel => 'Grátis';
+
+  @override
+  String get premiumPaidLabel => 'Premium';
+
+  @override
+  String get profilePublicHint =>
+      'Estes dados aparecem na sua página pública de agendamento.';
+
+  @override
+  String get profilePreferencesTitle => 'Preferências';
+
+  @override
+  String get profilePreferencesHint =>
+      'Escolha o fuso horário dos agendamentos e o idioma do app.';
+
+  @override
+  String get profileUnsaved => 'Alterações não salvas';
+
+  @override
+  String get profileUpToDate => 'Todas as alterações salvas';
+
+  @override
+  String get profileDiscardTitle => 'Descartar alterações?';
+
+  @override
+  String get profileDiscardBody =>
+      'Atualizar substituirá as alterações não salvas do seu perfil.';
+
+  @override
+  String get profileDiscardAction => 'Descartar e atualizar';
+
+  @override
+  String get profileUsernameHint =>
+      'Seu link público será atualizado após salvar.';
+
+  @override
+  String get profileLoadError =>
+      'Não foi possível carregar seu perfil. Verifique sua conexão e tente novamente.';
 }

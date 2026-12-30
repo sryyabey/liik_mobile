@@ -1,3 +1,4 @@
+import 'locale_text.dart';
 import '../user_timezone.dart';
 
 class AppointmentDateUtils {
@@ -13,7 +14,7 @@ class AppointmentDateUtils {
   }
 
   static DateTime parseInputDateOrNow(String value) {
-    final trimmed = value.trim();
+    final trimmed = asciiDigits(value).trim();
     if (trimmed.isEmpty) return UserTimeZone.now();
     final parts = trimmed.split('-');
     if (parts.length == 3) {
@@ -40,7 +41,7 @@ class AppointmentDateUtils {
   }
 
   static String normalizeSlotDate(String rawDate) {
-    final trimmed = rawDate.trim();
+    final trimmed = asciiDigits(rawDate).trim();
     final parts = trimmed.split('-');
     if (parts.length == 3 && parts[0].length == 2 && parts[1].length == 2) {
       return trimmed;
@@ -57,7 +58,7 @@ class AppointmentDateUtils {
   }
 
   static String? normalizeDateToApi(String input) {
-    final trimmed = input.trim();
+    final trimmed = asciiDigits(input).trim();
     if (trimmed.isEmpty) return null;
     final parts = trimmed.split('-');
     try {

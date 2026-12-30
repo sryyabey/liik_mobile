@@ -12,5 +12,17 @@
   "appointmentShareFailed": "Could not share the appointment. Try copying the link.",
   "appointmentTimezone": "Time zone",
   "calendarSubtitle": "Plan your week, view appointment details and share bookings.",
-  "profileDesignIntro": "Make your profile yours. Manage your details, visibility and account settings."
+  "profileDesignIntro": "Make your profile yours. Manage your details, visibility and account settings.",
+  "premiumFreeLabel": "Free",
+  "premiumPaidLabel": "Premium",
+  "profilePublicHint": "These details appear on your public booking page.",
+  "profilePreferencesTitle": "Preferences",
+  "profilePreferencesHint": "Choose the time zone for bookings and your app language.",
+  "profileUnsaved": "Unsaved changes",
+  "profileUpToDate": "All changes saved",
+  "profileDiscardTitle": "Discard changes?",
+  "profileDiscardBody": "Refreshing will replace your unsaved profile changes.",
+  "profileDiscardAction": "Discard and refresh",
+  "profileUsernameHint": "Your public link updates after you save.",
+  "profileLoadError": "Could not load your profile. Check your connection and try again."
 }

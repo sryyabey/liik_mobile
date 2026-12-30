@@ -1,3 +1,4 @@
+import 'dart:ui' as ui;
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -112,6 +113,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                     const SizedBox(height: 24),
                     if (!_sent) ...[
                       TextFormField(
+                        textDirection: ui.TextDirection.ltr,
                         controller: _email,
                         enabled: !_sending,
                         keyboardType: TextInputType.emailAddress,

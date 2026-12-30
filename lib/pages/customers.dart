@@ -1,3 +1,6 @@
+import '../utils/locale_text.dart';
+import 'dart:ui' as ui;
+import '../widgets/studio_scaffold.dart';
 import '../billing/billing_service.dart';
 import '../billing/plan_widgets.dart';
 import '../widgets/studio_page.dart';
@@ -51,8 +54,9 @@ class _CustomersPageState extends State<CustomersPage> {
   final int _perPage = 20;
   final List<Map<String, dynamic>> _customers = [];
   String _selectedLetter = '#';
-  static const List<String> _alphabetLetters = ['#', ...liikAlphabet];
-  static const Set<String> _alphabetLetterSet = {'#', ...liikAlphabet};
+  List<String> get _alphabetLetters =>
+      ['#', ...liikAlphabetFor(Localizations.localeOf(context))];
+  Set<String> get _alphabetLetterSet => _alphabetLetters.toSet();
 
   List<Map<String, dynamic>>? _visibleCustomersCache;
   int _visibleCustomersCacheStamp = -1;
@@ -368,7 +372,9 @@ class _CustomersPageState extends State<CustomersPage> {
       if (response.statusCode == 200 || response.statusCode == 201) {
         _showSnack(
           existing == null
-              ? (response.statusCode == 200 ? loc.contactsReuseSuccess : loc.customersCreateSuccess)
+              ? (response.statusCode == 200
+                  ? loc.contactsReuseSuccess
+                  : loc.customersCreateSuccess)
               : loc.customersUpdateSuccess,
           success: true,
         );
@@ -432,7 +438,7 @@ class _CustomersPageState extends State<CustomersPage> {
               return PopScope(
                   canPop: !saving,
                   child: Padding(
-                      padding: EdgeInsets.fromLTRB(
+                      padding: EdgeInsetsDirectional.fromSTEB(
                           20, 16, 20, MediaQuery.viewInsetsOf(ctx).bottom + 24),
                       child: SingleChildScrollView(
                           child: Form(
@@ -487,6 +493,10 @@ class _CustomersPageState extends State<CustomersPage> {
                                       'notes': loc.customersNotes
                                     }.entries) ...[
                                       TextFormField(
+                                          textDirection:
+                                              ['phone', 'email'].contains(entry.key)
+                                                  ? ui.TextDirection.ltr
+                                                  : Directionality.of(context),
                                           key: ValueKey('contact-${entry.key}'),
                                           controller: fields[entry.key],
                                           enabled: !saving,
@@ -497,12 +507,13 @@ class _CustomersPageState extends State<CustomersPage> {
                                                   : entry.key == 'notes'
                                                       ? TextInputType.multiline
                                                       : TextInputType.text,
-                                          textCapitalization: entry.key == 'name' ||
-                                                  entry.key == 'address'
-                                              ? TextCapitalization.words
-                                              : TextCapitalization.none,
+                                          textCapitalization:
+                                              entry.key == 'name' || entry.key == 'address'
+                                                  ? TextCapitalization.words
+                                                  : TextCapitalization.none,
                                           inputFormatters: entry.key == 'phone'
                                               ? [
+                                                  const LocaleDigitsFormatter(),
                                                   FilteringTextInputFormatter
                                                       .allow(RegExp(
                                                           r'[0-9+(). -]')),
@@ -520,7 +531,8 @@ class _CustomersPageState extends State<CustomersPage> {
                                                 text.isEmpty) {
                                               return loc.customersValidation;
                                             }
-                                            if (entry.key == 'phone' && text.isNotEmpty &&
+                                            if (entry.key == 'phone' &&
+                                                text.isNotEmpty &&
                                                 (text
                                                         .replaceAll(
                                                             RegExp(r'\D'), '')
@@ -559,11 +571,7 @@ class _CustomersPageState extends State<CustomersPage> {
                                                       BorderRadius.circular(12),
                                                   borderSide: const BorderSide(
                                                       color: _borderColor)),
-                                              enabledBorder: OutlineInputBorder(
-                                                  borderRadius:
-                                                      BorderRadius.circular(12),
-                                                  borderSide:
-                                                      const BorderSide(color: _borderColor)))),
+                                              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: _borderColor)))),
                                       const SizedBox(height: 16),
                                     ],
                                     if (error != null) ...[
@@ -830,7 +838,8 @@ class _CustomersPageState extends State<CustomersPage> {
   @override
   Widget build(BuildContext context) {
     final visible = _visibleCustomers();
-    return Scaffold(
+    return StudioScaffold(
+      navigationIndex: 2,
       backgroundColor: _backgroundColor,
       appBar: StudioPageStyle.appBar(
           title: loc.customersTitle,
@@ -847,7 +856,8 @@ class _CustomersPageState extends State<CustomersPage> {
                       physics: const AlwaysScrollableScrollPhysics(),
                       slivers: [
                         SliverPadding(
-                            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                            padding: const EdgeInsetsDirectional.fromSTEB(
+                                16, 16, 16, 0),
                             sliver: SliverToBoxAdapter(
                                 child: Column(
                                     crossAxisAlignment:
@@ -930,6 +940,8 @@ class _CustomersPageState extends State<CustomersPage> {
                                   SizedBox(
                                       height: 48,
                                       child: ListView.separated(
+                                          key: const ValueKey(
+                                              'contacts-alphabet'),
                                           scrollDirection: Axis.horizontal,
                                           itemCount: _alphabetLetters.length,
                                           separatorBuilder: (_, __) =>
@@ -1194,7 +1206,8 @@ class _CustomerAppointmentsSheetState extends State<_CustomerAppointmentsSheet>
                 top: false,
                 child: Column(children: [
                   Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+                      padding:
+                          const EdgeInsetsDirectional.fromSTEB(20, 12, 20, 16),
                       child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -1250,8 +1263,8 @@ class _CustomerAppointmentsSheetState extends State<_CustomerAppointmentsSheet>
                               child: ListView(
                                   physics:
                                       const AlwaysScrollableScrollPhysics(),
-                                  padding:
-                                      const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                                  padding: const EdgeInsetsDirectional.fromSTEB(
+                                      20, 0, 20, 24),
                                   children: [
                                     if (_error != null) ...[
                                       Padding(
