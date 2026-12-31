@@ -5,9 +5,14 @@ import 'package:flutter/material.dart';
 import '../auth.dart';
 import '../config.dart';
 import '../widgets/studio_scaffold.dart';
+import 'ai_activity_widgets.dart';
+import 'ai_batch_page.dart';
+import 'ai_connections_page.dart';
 
 class AiActivityPage extends StatefulWidget {
-  const AiActivityPage({super.key});
+  const AiActivityPage({super.key, this.initialChangeId, this.initialBatchId});
+  final String? initialChangeId;
+  final String? initialBatchId;
 
   @override
   State<AiActivityPage> createState() => _AiActivityPageState();
@@ -15,6 +20,24 @@ class AiActivityPage extends StatefulWidget {
 
 class _AiActivityPageState extends State<AiActivityPage> {
   late Future<Map<String, dynamic>> _activity = _load();
+
+  @override
+  void initState() {
+    super.initState();
+    final id = widget.initialChangeId;
+    final batch = widget.initialBatchId;
+    if (id != null || batch != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (mounted) {
+          await Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => batch != null
+                  ? AiBatchPage(id: batch)
+                  : _ChangeDetailPage(id: id!)));
+          if (mounted) setState(() => _activity = _load());
+        }
+      });
+    }
+  }
 
   Future<Map<String, dynamic>> _load() async {
     final response = await authGet(Uri.parse('$apiBaseUrl/api/ai-activity'));
@@ -63,52 +86,104 @@ class _AiActivityPageState extends State<AiActivityPage> {
           }
           final data = snapshot.data!;
           final changes = (data['changes'] as List? ?? []);
-          final connections = (data['connections'] as List? ?? []);
+          final seenBatches = <String>{};
+          final visibleChanges = changes.where((item) {
+            final batch = item['mcp_batch_id'];
+            return batch == null || seenBatches.add(batch.toString());
+          }).toList();
           return RefreshIndicator(
             onRefresh: () async {
               setState(() => _activity = _load());
               await _activity;
             },
-            child: ListView(padding: const EdgeInsets.all(16), children: [
-              Text(_text('Changes', 'Alterações', 'Perubahan', 'التغييرات'),
-                  style: Theme.of(context).textTheme.titleLarge),
-              const SizedBox(height: 8),
-              Text(_text(
-                  'Review each change before approving or rejecting it.',
-                  'Revise cada alteração antes de aprová-la ou rejeitá-la.',
-                  'Tinjau setiap perubahan sebelum menyetujui atau menolaknya.',
-                  'راجع كل تغيير قبل الموافقة عليه أو رفضه.')),
-              if (changes.isEmpty)
-                ListTile(
-                    title: Text(_text('No changes yet', 'Nenhuma alteração',
-                        'Belum ada perubahan', 'لا توجد تغييرات'))),
-              for (final item in changes)
-                ListTile(
-                    leading: const Icon(Icons.pending_actions_outlined),
-                    title: Text('${item['operation']}'),
-                    subtitle: Text('${item['status']}'),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () async {
-                      await Navigator.of(context).push(MaterialPageRoute<void>(
-                          builder: (_) =>
-                              _ChangeDetailPage(id: item['id'].toString())));
-                      if (mounted) setState(() => _activity = _load());
-                    }),
-              const Divider(),
-              Text(_text('Connections', 'Conexões', 'Koneksi', 'الاتصالات'),
-                  style: Theme.of(context).textTheme.titleLarge),
-              if (connections.isEmpty)
-                ListTile(
-                    title: Text(_text('No connections yet', 'Nenhuma conexão',
-                        'Belum ada koneksi', 'لا توجد اتصالات'))),
-              for (final item in connections)
-                ListTile(
-                    leading: const Icon(Icons.link),
-                    title: Text('${item['name']}'),
-                    subtitle: Text(item['revoked_at'] != null
-                        ? _text('Revoked', 'Revogada', 'Dicabut', 'ملغى')
-                        : '${item['expires_at'] ?? ''}')),
-            ]),
+            child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+                children: [
+                  Text(_text('Changes', 'Alterações', 'Perubahan', 'التغييرات'),
+                      style: Theme.of(context)
+                          .textTheme
+                          .headlineSmall
+                          ?.copyWith(fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 6),
+                  Text(
+                      _text(
+                          'Review each change before approving or rejecting it.',
+                          'Revise cada alteração antes de aprová-la ou rejeitá-la.',
+                          'Tinjau setiap perubahan sebelum menyetujui atau menolaknya.',
+                          'راجع كل تغيير قبل الموافقة عليه أو رفضه.'),
+                      style: TextStyle(
+                          color:
+                              Theme.of(context).colorScheme.onSurfaceVariant)),
+                  const SizedBox(height: 20),
+                  if (changes.isEmpty)
+                    AiPanel(
+                        child: Text(_text('No changes yet', 'Nenhuma alteração',
+                            'Belum ada perubahan', 'لا توجد تغييرات'))),
+                  for (final item in visibleChanges)
+                    Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: AiPanel(
+                            padding: EdgeInsets.zero,
+                            child: ListTile(
+                                contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 16, vertical: 8),
+                                leading: CircleAvatar(
+                                    backgroundColor: Theme.of(context)
+                                        .colorScheme
+                                        .primaryContainer,
+                                    child: Icon(aiIcon('${item['operation']}'),
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .onPrimaryContainer)),
+                                title: Text(
+                                    item['mcp_batch_id'] != null
+                                        ? _text(
+                                            'Grouped changes',
+                                            'Alterações agrupadas',
+                                            'Perubahan berkelompok',
+                                            'تغييرات مجمعة')
+                                        : aiOperation(
+                                            context, '${item['operation']}'),
+                                    style: const TextStyle(
+                                        fontWeight: FontWeight.w700)),
+                                subtitle: Padding(
+                                    padding: const EdgeInsets.only(top: 7),
+                                    child: Align(
+                                        alignment:
+                                            AlignmentDirectional.centerStart,
+                                        child: AiStatusChip(status: '${item['status']}'))),
+                                trailing: const Icon(Icons.chevron_right_rounded),
+                                onTap: () async {
+                                  await Navigator.of(context).push(
+                                      MaterialPageRoute<void>(
+                                          builder: (_) =>
+                                              item['mcp_batch_id'] != null
+                                                  ? AiBatchPage(
+                                                      id: item['mcp_batch_id']
+                                                          .toString())
+                                                  : _ChangeDetailPage(
+                                                      id: item['id']
+                                                          .toString())));
+                                  if (mounted) {
+                                    setState(() => _activity = _load());
+                                  }
+                                }))),
+                  const SizedBox(height: 22),
+                  AiPanel(
+                      padding: EdgeInsets.zero,
+                      child: ListTile(
+                        leading: const Icon(Icons.hub_outlined),
+                        title: Text(_text(
+                            'Manage AI connections',
+                            'Gerenciar conexões de IA',
+                            'Kelola koneksi AI',
+                            'إدارة اتصالات الذكاء الاصطناعي')),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                                builder: (_) => const AiConnectionsPage())),
+                      )),
+                ]),
           );
         },
       ),
@@ -174,38 +249,65 @@ class _ChangeDetailPageState extends State<_ChangeDetailPage> {
             final actionable = change['status'] == 'pending' &&
                 expiry != null &&
                 expiry.isAfter(DateTime.now());
-            const encoder = JsonEncoder.withIndent('  ');
             return ListView(padding: const EdgeInsets.all(16), children: [
-              Text('${change['operation']}',
-                  style: Theme.of(context).textTheme.titleLarge),
-              Text('${change['status']}'),
-              if (expiry != null)
-                Text('${_label('Expires', 'Expira', 'Kedaluwarsa', 'ينتهي')}: '
-                    '${MaterialLocalizations.of(context).formatShortDate(expiry)} '
-                    '${MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(expiry))}'),
-              if (change['status'] == 'pending' && !actionable)
-                Text(expiry == null
-                    ? _label(
-                        'Expiration time unavailable.',
-                        'Horário de expiração indisponível.',
-                        'Waktu kedaluwarsa tidak tersedia.',
-                        'وقت انتهاء الصلاحية غير متاح.')
-                    : _label(
-                        'This proposal has expired.',
-                        'Esta proposta expirou.',
-                        'Usulan ini telah kedaluwarsa.',
-                        'انتهت صلاحية هذا الاقتراح.')),
-              if (change['customer_name'] != null)
-                Text('${change['customer_name']}',
-                    style: Theme.of(context).textTheme.titleMedium),
+              AiPanel(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                    Row(children: [
+                      CircleAvatar(
+                          backgroundColor:
+                              Theme.of(context).colorScheme.primaryContainer,
+                          child: Icon(aiIcon('${change['operation']}'),
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onPrimaryContainer)),
+                      const SizedBox(width: 12),
+                      Expanded(
+                          child: Text(
+                              aiOperation(context, '${change['operation']}'),
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleLarge
+                                  ?.copyWith(fontWeight: FontWeight.w700)))
+                    ]),
+                    const SizedBox(height: 12),
+                    AiStatusChip(status: '${change['status']}'),
+                    if (expiry != null)
+                      Padding(
+                          padding: const EdgeInsets.only(top: 10),
+                          child: Text(
+                              '${_label('Expires', 'Expira', 'Kedaluwarsa', 'ينتهي')}: '
+                              '${MaterialLocalizations.of(context).formatShortDate(expiry)} '
+                              '${MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(expiry))}',
+                              style: TextStyle(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant))),
+                    if (change['status'] == 'pending' && !actionable)
+                      Text(expiry == null
+                          ? _label(
+                              'Expiration time unavailable.',
+                              'Horário de expiração indisponível.',
+                              'Waktu kedaluwarsa tidak tersedia.',
+                              'وقت انتهاء الصلاحية غير متاح.')
+                          : _label(
+                              'This proposal has expired.',
+                              'Esta proposta expirou.',
+                              'Usulan ini telah kedaluwarsa.',
+                              'انتهت صلاحية هذا الاقتراح.')),
+                    if (change['customer_name'] != null)
+                      Text('${change['customer_name']}',
+                          style: Theme.of(context).textTheme.titleMedium),
+                  ])),
               const SizedBox(height: 16),
-              Text(_label('Before', 'Antes', 'Sebelum', 'قبل'),
-                  style: Theme.of(context).textTheme.titleMedium),
-              SelectableText(encoder.convert(change['before'])),
+              AiDataPanel(
+                  title: _label('Before', 'Antes', 'Sebelum', 'قبل'),
+                  data: change['before']),
               const SizedBox(height: 16),
-              Text(_label('Proposed', 'Proposto', 'Usulan', 'المقترح'),
-                  style: Theme.of(context).textTheme.titleMedium),
-              SelectableText(encoder.convert(change['after'])),
+              AiDataPanel(
+                  title: _label('Proposed', 'Proposto', 'Usulan', 'المقترح'),
+                  data: change['after']),
               const SizedBox(height: 16),
               if (actionable) ...[
                 if (change['operation'] != 'theme.custom')
@@ -214,6 +316,7 @@ class _ChangeDetailPageState extends State<_ChangeDetailPage> {
                           _approving ? null : () => _decide(change, true),
                       child: Text(
                           _label('Approve', 'Aprovar', 'Setujui', 'موافقة'))),
+                const SizedBox(height: 8),
                 OutlinedButton(
                     onPressed: _approving ? null : () => _decide(change, false),
                     child: Text(_label('Reject', 'Rejeitar', 'Tolak', 'رفض'))),

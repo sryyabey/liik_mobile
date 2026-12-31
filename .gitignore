@@ -46,5 +46,6 @@ app.*.map.json
 
 # Local provider configuration
 auth-config.local.json
+firebase-ios.local.json
 # Real Google iOS client IDs belong only in this local file.
 /ios/Flutter/Auth.xcconfig

@@ -12,6 +12,7 @@ import 'login_page.dart';
 import 'package:liik_mobile/l10n/app_localizations.dart';
 import 'main_tabs_page.dart';
 import 'widgets/studio_page.dart';
+import 'services/mobile_push_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -39,6 +40,7 @@ class LiikAppState extends State<LiikApp> {
   @override
   void initState() {
     super.initState();
+    MobilePushService.instance.start();
     BillingService.instance.start();
     _initLocale();
     _checkLoginStatus();
@@ -69,6 +71,7 @@ class LiikAppState extends State<LiikApp> {
     final supported = resolveLiikLocale(locale);
     setApiLocale(supported);
     setState(() => _locale = supported);
+    MobilePushService.instance.refreshRegistration();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('preferred_locale', supported.toLanguageTag());
   }
@@ -77,6 +80,8 @@ class LiikAppState extends State<LiikApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Liik',
+      navigatorKey: MobilePushService.instance.navigatorKey,
+      scaffoldMessengerKey: MobilePushService.instance.messengerKey,
       builder: (context, child) => StudioNavigationHost(child: child!),
       debugShowCheckedModeBanner: false,
       theme: StudioPageStyle.theme,

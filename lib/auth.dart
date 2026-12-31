@@ -13,6 +13,9 @@ import 'user_timezone.dart';
 final authSession = ValueNotifier<int>(0);
 bool authSessionReady = true;
 
+/// Optional device cleanup performed before an authenticated session ends.
+Future<void> Function(String? previousAccessToken)? beforeAuthSessionEnds;
+
 const _accessKey = 'bearer_token';
 const _refreshKey = 'refresh_token';
 const _legacyAccessKey = 'authToken';
@@ -33,6 +36,14 @@ Future<void> saveTokens(
   if (newSession && accessToken != null) {
     authSessionReady = false;
     authSession.value++;
+    try {
+      final previous = await getAccessToken();
+      if (previous != null) {
+        await beforeAuthSessionEnds
+            ?.call(previous)
+            .timeout(const Duration(seconds: 5));
+      }
+    } catch (_) {}
   }
   final prefs = await SharedPreferences.getInstance();
   if (accessToken != null) {
@@ -72,6 +83,14 @@ Future<String?> getRefreshToken() async {
 Future<void> clearTokens() async {
   authSessionReady = false;
   authSession.value++;
+  try {
+    final previous = await getAccessToken();
+    await beforeAuthSessionEnds
+        ?.call(previous)
+        .timeout(const Duration(seconds: 5));
+  } catch (_) {
+    // Logging out must remain possible while offline.
+  }
   await UserTimeZone.clear();
   final prefs = await SharedPreferences.getInstance();
   await prefs.remove(_accessKey);

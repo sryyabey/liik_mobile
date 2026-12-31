@@ -5,6 +5,7 @@ import 'widgets/studio_page.dart';
 import 'pages/analytics.dart';
 import 'user_timezone.dart';
 import 'dart:convert';
+import 'dart:async';
 import 'package:intl/intl.dart';
 import 'main.dart' show LiikAppState;
 import 'dart:io';
@@ -28,12 +29,13 @@ import 'pages/profile.dart';
 import 'pages/support.dart';
 import 'pages/working_preferences.dart';
 import 'pages/appointments_section.dart';
-import 'pages/ai_profile_page.dart';
 import 'pages/ai_activity_page.dart';
+import 'pages/ai_connections_page.dart';
 import 'pages/announcements_page.dart';
 import 'pages/blog_page.dart';
 import 'widgets/main_nav.dart';
 import 'package:in_app_review/in_app_review.dart';
+import 'services/mobile_push_service.dart';
 
 class DashboardPage extends StatefulWidget {
   final bool showBottomNav;
@@ -50,7 +52,7 @@ class DashboardPage extends StatefulWidget {
 }
 
 class _DashboardPageState extends State<DashboardPage>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late final AnimationController _entry = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 650));
   bool _entryStarted = false;
@@ -87,18 +89,66 @@ class _DashboardPageState extends State<DashboardPage>
   List<_DashboardTopLink> _topLinks = const [];
   int _todayAppointmentCount = 0;
   List<_DashboardAppointment> _todayAppointments = const [];
-  bool _hasAiProfileContent = false; // true → AI banner gizlenir
   int _unreadAnnouncementCount = 0;
+  int _pendingAiChanges = 0;
+  Timer? _aiRefreshTimer;
+  bool _aiCountLoading = false;
+  bool _isForeground = true;
   bool _showRatingCard = false;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    authSession.addListener(_onAuthSessionChanged);
+    MobilePushService.instance.aiChanges.addListener(_fetchPendingAiChanges);
+    _aiRefreshTimer = Timer.periodic(
+        const Duration(seconds: 30), (_) => _fetchPendingAiChanges());
     UserTimeZone.changes.addListener(_onTimezoneChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       _fetchDashboard();
+      _fetchPendingAiChanges();
       await _checkRatingPrompt();
     });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _isForeground = state == AppLifecycleState.resumed;
+    if (_isForeground) _fetchPendingAiChanges();
+  }
+
+  void _onAuthSessionChanged() {
+    if (!mounted) return;
+    setState(() => _pendingAiChanges = 0);
+    if (authSessionReady) _fetchPendingAiChanges();
+  }
+
+  Future<void> _fetchPendingAiChanges() async {
+    if (_aiCountLoading || !_isForeground || !authSessionReady) return;
+    final session = authSession.value;
+    _aiCountLoading = true;
+    try {
+      final response =
+          await authGet(Uri.parse('$apiBaseUrl/api/ai-activity/pending-count'));
+      if (response.statusCode != 200 ||
+          !mounted ||
+          session != authSession.value ||
+          !authSessionReady) {
+        return;
+      }
+      final body = jsonDecode(response.body) as Map<String, dynamic>;
+      final data = body['data'];
+      final count = data is Map ? data['count'] : null;
+      if (count is int && count >= 0) setState(() => _pendingAiChanges = count);
+    } catch (_) {
+      // Preserve the last known count while the network is unavailable.
+    } finally {
+      _aiCountLoading = false;
+      if (mounted && session != authSession.value && authSessionReady) {
+        _fetchPendingAiChanges();
+      }
+    }
   }
 
   void _onTimezoneChanged() {
@@ -108,6 +158,10 @@ class _DashboardPageState extends State<DashboardPage>
 
   @override
   void dispose() {
+    _aiRefreshTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    authSession.removeListener(_onAuthSessionChanged);
+    MobilePushService.instance.aiChanges.removeListener(_fetchPendingAiChanges);
     _entry.dispose();
     UserTimeZone.changes.removeListener(_onTimezoneChanged);
     super.dispose();
@@ -265,8 +319,6 @@ class _DashboardPageState extends State<DashboardPage>
     _bioPageLink = shortBioPage != null && shortBioPage.isNotEmpty
         ? shortBioPage
         : bioPage;
-    final profileDesc = data['profile_description']?.toString() ?? '';
-    _hasAiProfileContent = profileDesc.isNotEmpty;
     _unreadAnnouncementCount =
         (data['unread_announcements_count'] as int? ?? 0);
     _dailyClicks = data['daily_clicks'] is Map<String, dynamic>
@@ -719,8 +771,8 @@ class _DashboardPageState extends State<DashboardPage>
           const SizedBox(height: 6),
           Text(loc.dashboardBioEmptyHint,
               style: const TextStyle(color: _muted)),
-          _bioAction(Icons.add_rounded, loc.aiProfileBannerTitle,
-              () => _navigateToPage(const AiProfilePage(), 'ai_profile')),
+          _bioAction(Icons.add_rounded, loc.profileTitle,
+              () => _navigateToPage(const ProfilePage(), 'profile')),
         ]),
       );
     }
@@ -746,7 +798,7 @@ class _DashboardPageState extends State<DashboardPage>
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                Text(loc.aiProfileTabProfile,
+                Text(loc.profileTitle,
                     style: const TextStyle(
                         color: _ink,
                         fontSize: 17,
@@ -1091,42 +1143,6 @@ class _DashboardPageState extends State<DashboardPage>
         ]),
       );
 
-  Widget _buildAiProfileBanner() {
-    final loc = AppLocalizations.of(context);
-    return Material(
-        color: StudioPageStyle.mint,
-        borderRadius: BorderRadius.circular(20),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(20),
-          onTap: () => _navigateToPage(const AiProfilePage(), 'ai_profile'),
-          child: Padding(
-              padding: const EdgeInsets.all(18),
-              child:
-                  Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Icon(Icons.auto_awesome_rounded,
-                    color: _accent, size: 25),
-                const SizedBox(width: 14),
-                Expanded(
-                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                      Text(loc.aiProfileBannerTitle,
-                          style: const TextStyle(
-                              color: _ink,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700)),
-                      const SizedBox(height: 6),
-                      Text(loc.aiProfileBannerDesc,
-                          style: const TextStyle(
-                              color: _muted, fontSize: 12, height: 1.5)),
-                    ])),
-                const SizedBox(width: 8),
-                const Icon(Icons.arrow_forward_rounded,
-                    color: _accent, size: 18),
-              ])),
-        ));
-  }
-
   Widget _buildRatingCard() {
     return Container(
       padding: const EdgeInsets.all(16),
@@ -1421,10 +1437,6 @@ class _DashboardPageState extends State<DashboardPage>
                     const SizedBox(height: 20)
                   ],
                   const SizedBox(height: 22),
-                  if (!_hasAiProfileContent) ...[
-                    _buildAiProfileBanner(),
-                    const SizedBox(height: 22)
-                  ],
                   _buildSectionCard(
                       icon: Icons.bar_chart_rounded,
                       title: loc.dashboardDailyClicks,
@@ -1505,6 +1517,23 @@ class _DashboardPageState extends State<DashboardPage>
         ]),
         actions: [
           IconButton(
+              tooltip: switch (Localizations.localeOf(context).languageCode) {
+                'pt' => 'Alterações de IA pendentes',
+                'id' => 'Perubahan AI yang menunggu',
+                'ar' => 'تغييرات الذكاء الاصطناعي المعلقة',
+                _ => 'Pending AI changes',
+              },
+              onPressed: () async {
+                await Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const AiActivityPage()));
+                if (mounted) _fetchPendingAiChanges();
+              },
+              icon: Badge(
+                  isLabelVisible: _pendingAiChanges > 0,
+                  label: Text(
+                      _pendingAiChanges > 99 ? '99+' : '$_pendingAiChanges'),
+                  child: const Icon(Icons.fact_check_outlined))),
+          IconButton(
               tooltip: loc.announcementsTitle,
               onPressed: () async {
                 await Navigator.of(context).push(MaterialPageRoute(
@@ -1579,11 +1608,6 @@ class _DashboardPageState extends State<DashboardPage>
                     () => _navigateFromDrawer(
                         page: const AnalyticsPage(), routeName: 'analytics')),
                 _drawerItem(
-                    Icons.auto_awesome_outlined,
-                    loc.aiProfileTitle,
-                    () => _navigateFromDrawer(
-                        page: const AiProfilePage(), routeName: 'ai_profile')),
-                _drawerItem(
                     Icons.fact_check_outlined,
                     switch (Localizations.localeOf(context).languageCode) {
                       'pt' => 'Atividade de IA',
@@ -1592,7 +1616,19 @@ class _DashboardPageState extends State<DashboardPage>
                       _ => 'AI activity',
                     },
                     () => _navigateFromDrawer(
-                        page: const AiActivityPage(), routeName: 'ai_activity')),
+                        page: const AiActivityPage(),
+                        routeName: 'ai_activity')),
+                _drawerItem(
+                    Icons.hub_outlined,
+                    switch (Localizations.localeOf(context).languageCode) {
+                      'pt' => 'Conexões de IA',
+                      'id' => 'Koneksi AI',
+                      'ar' => 'اتصالات الذكاء الاصطناعي',
+                      _ => 'AI connections',
+                    },
+                    () => _navigateFromDrawer(
+                        page: const AiConnectionsPage(),
+                        routeName: 'ai_connections')),
                 const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                     child: Divider(color: StudioPageStyle.border)),

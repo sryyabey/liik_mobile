@@ -11,7 +11,6 @@ import 'package:liik_mobile/billing/premium_page.dart';
 import 'package:liik_mobile/dashboard_page.dart';
 import 'package:liik_mobile/main_tabs_page.dart';
 import 'package:liik_mobile/l10n/app_localizations.dart';
-import 'package:liik_mobile/pages/ai_profile_page.dart';
 import 'package:liik_mobile/pages/analytics.dart';
 import 'package:liik_mobile/pages/announcements_page.dart';
 import 'package:liik_mobile/pages/appearance_page.dart';
@@ -64,12 +63,6 @@ http.Response screenResponse(http.Request request) {
       'first_appointment_session_count': 1
     });
   if (path == '/api/analytics') return json(analytics.fixture(7));
-  if (path.contains('ai-profile') && path.endsWith('/meta'))
-    return json({
-      'professions': ['Consultant'],
-      'themes': [],
-      'existing_links': {}
-    });
   if (path.endsWith('/tickets')) return json([supportFixture()]);
   if (path.startsWith('/api/blog') ||
       path.contains('announcements') ||
@@ -114,7 +107,6 @@ void main() {
     'Profile': () => const ProfilePage(),
     'Working hours': () => const WorkingPreferencesPage(),
     'Analytics': () => const AnalyticsPage(),
-    'AI profile': () => const AiProfilePage(),
     'Support': () => const SupportPage(),
     'Announcements': () => const AnnouncementsPage(),
     'Blog': () => const BlogPage(),

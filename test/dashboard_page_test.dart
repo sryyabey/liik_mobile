@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:liik_mobile/app_locale.dart';
 import 'package:liik_mobile/dashboard_page.dart';
 import 'package:liik_mobile/l10n/app_localizations.dart';
+import 'package:liik_mobile/pages/profile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -71,6 +72,47 @@ Widget dashboardApp(Locale locale,
 void main() {
   setUp(() =>
       SharedPreferences.setMockInitialValues({'bearer_token': 'test-token'}));
+  testWidgets('AI pending count refreshes on resume and opens review',
+      (tester) async {
+    var count = 2;
+    await http.runWithClient(() async {
+      await tester.pumpWidget(dashboardApp(defaultLiikLocale));
+      await tester.pumpAndSettle();
+      final badgeButton = find.byTooltip('Pending AI changes');
+      expect(find.descendant(of: badgeButton, matching: find.text('2')),
+          findsOneWidget);
+      count = 3;
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(find.descendant(of: badgeButton, matching: find.text('3')),
+          findsOneWidget);
+      await tester.tap(badgeButton);
+      await tester.pumpAndSettle();
+      expect(find.text('AI activity'), findsOneWidget);
+    },
+        () => MockClient((request) async {
+              if (request.url.path == '/api/ai-activity/pending-count') {
+                return http.Response(
+                    jsonEncode({
+                      'data': {'count': count}
+                    }),
+                    200);
+              }
+              if (request.url.path == '/api/ai-activity') {
+                return http.Response(
+                    jsonEncode({
+                      'data': {'changes': [], 'connections': []}
+                    }),
+                    200);
+              }
+              if (request.url.path == '/api/dashboard') {
+                return http.Response(
+                    jsonEncode({'data': dashboardFixture()}), 200);
+              }
+              return http.Response('{"data":[]}', 200);
+            }));
+  });
   for (final locale in liikLocales) {
     for (final scale in [1.0, 1.8]) {
       testWidgets('Dashboard retains data and has no SMS: $locale at $scale',
@@ -146,16 +188,29 @@ void main() {
       await tester.scrollUntilVisible(
           find.text(loc.dashboardNoAppointments), 300);
       expect(find.text(loc.dashboardNoAppointments), findsOneWidget);
+      expect(find.text(loc.aiProfileBannerTitle), findsNothing);
       expect(find.textContaining('SMS'), findsNothing);
       expect(tester.takeException(), isNull);
+      await tester.scrollUntilVisible(find.text(loc.profileTitle), -300);
+      await tester.tap(find.text(loc.profileTitle).first);
+      await tester.pumpAndSettle();
+      expect(find.byType(ProfilePage), findsOneWidget);
     },
         () => MockClient((request) async => http.Response(
             jsonEncode({
               'data': request.url.path == '/api/dashboard'
                   ? dashboardFixture(empty: true)
-                  : request.url.path == '/api/packs/active'
-                      ? {'pack': null}
-                      : []
+                  : request.url.path == '/api/user/profile'
+                      ? {
+                          'id': 1,
+                          'name': 'Alex',
+                          'username': 'alex',
+                          'timezone': 'UTC',
+                          'seo': {}
+                        }
+                      : request.url.path == '/api/packs/active'
+                          ? {'pack': null}
+                          : []
             }),
             200)));
   });
