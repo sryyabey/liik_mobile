@@ -244,6 +244,12 @@ class _AiConnectionsPageState extends State<AiConnectionsPage> {
                                     .colorScheme
                                     .onSurfaceVariant)),
                         const SizedBox(height: 18),
+                        if (data['mcp_plan'] is Map) ...[
+                          AiPlanPanel(
+                              plan: data['mcp_plan'] as Map,
+                              onReturn: _refresh),
+                          const SizedBox(height: 18),
+                        ],
                         Wrap(spacing: 8, children: [
                           ChoiceChip(
                             label: Text(_label(

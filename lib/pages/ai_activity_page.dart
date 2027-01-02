@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../auth.dart';
 import '../config.dart';
+import '../billing/plan_widgets.dart';
 import '../widgets/studio_scaffold.dart';
 import 'ai_activity_widgets.dart';
 import 'ai_batch_page.dart';
@@ -115,6 +116,14 @@ class _AiActivityPageState extends State<AiActivityPage> {
                           color:
                               Theme.of(context).colorScheme.onSurfaceVariant)),
                   const SizedBox(height: 20),
+                  if (data['mcp_plan'] is Map) ...[
+                    AiPlanPanel(
+                        plan: data['mcp_plan'] as Map,
+                        onReturn: () {
+                          if (mounted) setState(() => _activity = _load());
+                        }),
+                    const SizedBox(height: 16),
+                  ],
                   if (changes.isEmpty)
                     AiPanel(
                         child: Text(_text('No changes yet', 'Nenhuma alteração',
@@ -377,6 +386,10 @@ class _ChangeDetailPageState extends State<_ChangeDetailPage> {
           body: jsonEncode(
               {'confirmed': true, 'review_digest': change['review_digest']}));
       final data = jsonDecode(response.body) as Map<String, dynamic>;
+      if (response.statusCode == 422 && data['code'] == 'mcp_plan_limit') {
+        if (mounted) await showPlanUpgrade(context, limit: true);
+        return;
+      }
       if (response.statusCode != 200 ||
           (data['data'] as Map?)?['status'] !=
               (approve ? 'applied' : 'cancelled')) {

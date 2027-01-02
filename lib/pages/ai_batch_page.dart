@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../auth.dart';
 import '../config.dart';
+import '../billing/plan_widgets.dart';
 import '../widgets/studio_scaffold.dart';
 import 'ai_activity_widgets.dart';
 
@@ -170,6 +171,9 @@ class _AiBatchPageState extends State<AiBatchPage> {
               final needsReview = _results.values
                   .where((status) => status == 'needs_review')
                   .length;
+              final planLimit = _results.values
+                  .where((status) => status == 'plan_limit')
+                  .length;
               final count = changes
                   .where((item) =>
                       _selected.contains(item['id']) && _actionable(item))
@@ -202,6 +206,18 @@ class _AiBatchPageState extends State<AiBatchPage> {
                                   '$needsReview precisam de nova revisão',
                                   '$needsReview perlu ditinjau lagi',
                                   '$needsReview تحتاج إلى مراجعة')),
+                            if (planLimit > 0) ...[
+                              Text(t(
+                                  '$planLimit could not be applied because the monthly MCP limit was reached.',
+                                  '$planLimit não foram aplicadas porque o limite mensal de MCP foi atingido.',
+                                  '$planLimit tidak diterapkan karena batas MCP bulanan tercapai.',
+                                  'لم يتم تطبيق $planLimit بسبب بلوغ حد MCP الشهري.')),
+                              TextButton(
+                                  onPressed: () =>
+                                      showPlanUpgrade(context, limit: true),
+                                  child: Text(t('View Premium', 'Ver Premium',
+                                      'Lihat Premium', 'عرض Premium'))),
+                            ],
                           ])),
                       const SizedBox(height: 16),
                     ],
@@ -243,6 +259,14 @@ class _AiBatchPageState extends State<AiBatchPage> {
                                           color: Theme.of(context)
                                               .colorScheme
                                               .error))),
+                            if (_results[item['id']] == 'plan_limit')
+                              Padding(
+                                  padding: const EdgeInsets.only(top: 8),
+                                  child: Text(t(
+                                      'Not applied: monthly MCP limit reached.',
+                                      'Não aplicada: limite mensal de MCP atingido.',
+                                      'Tidak diterapkan: batas MCP bulanan tercapai.',
+                                      'لم يُطبق: تم بلوغ حد MCP الشهري.'))),
                             if (item['customer_name'] != null)
                               Padding(
                                   padding: const EdgeInsets.only(top: 8),
